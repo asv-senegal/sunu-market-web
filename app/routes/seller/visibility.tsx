@@ -113,7 +113,7 @@ export default function Visibility() {
           <div className="card p-5 animate-fade-up">
             <p className="text-sm font-semibold text-indigo mb-3">Aperçu Pour Les Acheteurs</p>
             {kind === 'ad' ? (
-              <div className="relative h-24 rounded-xl overflow-hidden bg-indigo">{banner && <img src={banner} alt="" className="size-full object-cover opacity-70" loading="lazy" decoding="async" />}<span className="absolute top-2 left-2 chip bg-white/20 text-white text-[10px]">Publicité</span></div>
+              <div className="relative h-24 rounded-xl overflow-hidden bg-indigo">{banner && <img src={banner} alt="" className="size-full object-cover opacity-70" loading="lazy" decoding="async" />}<span className="absolute top-2 left-2 chip bg-white/20 text-white text-[11px]">Publicité</span></div>
             ) : l && (
               <div className="w-40 mx-auto">
                 <div className="relative aspect-[4/5] rounded-2xl overflow-hidden"><img src={img(l.photo)} alt="" className="size-full object-cover" loading="lazy" decoding="async" />

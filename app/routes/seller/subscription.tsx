@@ -38,7 +38,7 @@ export default function Subscription() {
         <div className="card p-6 bg-indigo text-white border-indigo relative overflow-hidden animate-fade-up">
           <div className="absolute -right-10 -bottom-10 size-48 rounded-full bg-orange/25 blur-2xl floaty" aria-hidden="true" />
           <div className="flex flex-col sm:flex-row items-start gap-5">
-            <Ring value={left} max={total} color="var(--color-orange)"><span className="font-display text-2xl font-bold">{left}</span><span className="text-[10px] text-white/70">jours</span></Ring>
+            <Ring value={left} max={total} color="var(--color-orange)"><span className="font-display text-2xl font-bold">{left}</span><span className="text-[11px] text-white/70">jours</span></Ring>
             <div className="min-w-0">
               {cur?.kind === 'trial' && <span className="chip bg-white/15 text-white"><Gift className="size-3" />Essai : {left} jours restants</span>}
               <p className="text-white/70 text-sm mt-2">Abonnement Annuel Commerçant</p>
@@ -91,12 +91,12 @@ export default function Subscription() {
         </div>
       </div>
       <h2 className="font-display font-semibold text-ink mt-8 mb-3">Historique</h2>
-      <div className="card overflow-x-auto" data-reveal="">
-        <table className="w-full text-sm">
-          <thead className="text-left text-xs text-muted"><tr><th className="p-3">Type</th><th className="p-3">Montant</th><th className="p-3">Période</th><th className="p-3">Statut</th></tr></thead>
-          <tbody className="divide-y divide-sable-dark">
-            {d.history.map((h: any) => (<tr key={h.id}><td className="p-3">{KIND[h.kind]}</td><td className="p-3">{fcfa(h.amount_fcfa)}</td><td className="p-3">{dateFr(h.starts_at)} – {dateFr(h.ends_at)}</td><td className="p-3">{ST[h.status]}</td></tr>))}
-            {d.payments.filter((p: any) => p.status !== 'paid').map((p: any) => (<tr key={p.ref}><td className="p-3"><Link prefetch="intent" to={`/paiement/${p.ref}`} className="underline">Paiement {p.ref}</Link></td><td className="p-3">{fcfa(p.total_fcfa)}</td><td className="p-3">{dateFr(p.created_at)}</td><td className="p-3">{ST[p.status]}</td></tr>))}
+      <div className="card tbl-box" data-reveal="">
+        <table className="tbl">
+          <thead><tr><th>Type</th><th>Période</th><th>Statut</th><th className="num">Montant</th></tr></thead>
+          <tbody>
+            {d.history.map((h: any) => (<tr key={h.id}><td data-main="" className="font-semibold">{KIND[h.kind]}</td><td data-label="Période">{dateFr(h.starts_at)} – {dateFr(h.ends_at)}</td><td data-label="Statut">{h.status === 'active' && new Date(h.ends_at) < new Date() ? 'Terminé' : h.status === 'active' && new Date(h.starts_at) > new Date() ? 'À Venir' : ST[h.status]}</td><td data-label="Montant" className="num font-semibold">{fcfa(h.amount_fcfa)}</td></tr>))}
+            {d.payments.filter((p: any) => p.status !== 'paid').map((p: any) => (<tr key={p.ref}><td data-main=""><Link prefetch="intent" to={`/paiement/${p.ref}`} className="font-semibold underline">Paiement {p.ref}</Link></td><td data-label="Période">{dateFr(p.created_at)}</td><td data-label="Statut">{ST[p.status]}</td><td data-label="Montant" className="num font-semibold">{fcfa(p.total_fcfa)}</td></tr>))}
           </tbody>
         </table>
       </div>

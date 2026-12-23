@@ -61,13 +61,13 @@ export default function Notifications() {
           <input type="hidden" name="intent" value="prefs" /><input type="hidden" name="prefs" value={JSON.stringify(prefs)} />
           <h2 className="font-display font-semibold text-ink">Canaux</h2>
           <p className="text-xs text-muted mt-0.5 mb-3">Choisissez comment être prévenu, sujet par sujet.</p>
-          <table className="w-full text-[13px]">
-            <thead className="text-[11px] text-muted"><tr><th className="py-1.5 text-left font-medium">Sujet</th>{CHANNELS.map(([c, l, I]) => <th key={c} className="font-medium" title={l}><I className="size-4 mx-auto" aria-label={l} /></th>)}</tr></thead>
+          <table className="w-full text-[13.5px]">
+            <thead className="text-[11px] text-muted"><tr><th className="pb-2 text-left align-bottom font-medium">Sujet</th>{CHANNELS.map(([c, l, I]) => <th key={c} className="w-[68px] pb-2 font-medium" title={l}><I className="size-4 mx-auto mb-0.5" aria-hidden />{l}</th>)}</tr></thead>
             <tbody className="divide-y divide-line">
               {Object.entries(groups).map(([k, g]: any) => (
                 <tr key={k}><td className="py-2.5 pr-2 text-ink-2">{g.label}</td>
                   {CHANNELS.map(([c, l]) => (
-                    <td key={c} className="text-center">
+                    <td key={c} className="text-center align-middle leading-none">
                       <Toggle on={!!prefs[k][c]} disabled={c === 'app'} label={`${g.label} par ${l}`} onChange={(v) => setPrefs({ ...prefs, [k]: { ...prefs[k], [c]: v } })} />
                     </td>
                   ))}

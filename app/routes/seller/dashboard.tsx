@@ -88,22 +88,22 @@ export default function Dashboard() {
         </div>
       </div>
       <div className="grid xl:grid-cols-[1.75fr_1fr] gap-4">
-        <div className="card overflow-hidden" data-reveal="">
+        <div className="card tbl-box" data-reveal="">
           <div className="flex justify-between items-center px-5 pt-5 pb-3"><h3 className="font-display font-semibold text-ink">Dernières Commandes</h3><Link prefetch="intent" to="/ma-boutique/commandes" className="text-[13px] text-orange font-semibold">Voir Tout</Link></div>
           {d.recent.length ? (
-            <div className="overflow-x-auto">
-              <table className="w-full text-[13px] min-w-[560px]">
-                <thead className="bg-sable text-[11.5px] text-muted"><tr><th className="text-left font-medium px-5 py-2">Client</th><th className="text-left font-medium">Article</th><th className="text-left font-medium">Paiement convenu</th><th className="text-left font-medium">État</th><th className="text-right font-medium px-5">Montant</th></tr></thead>
-                <tbody className="divide-y divide-line">
+            <div>
+              <table className="tbl tbl-tight [&_th]:!rounded-none">
+                <thead><tr><th>Client</th><th>Article</th><th>Paiement</th><th>État</th><th className="num">Montant</th></tr></thead>
+                <tbody>
                   {d.recent.map((o: any, i: number) => (
-                    <tr key={o.id} className="hover:bg-sable/50">
-                      <td className="px-5 py-3"><Link prefetch="intent" to={`/commandes/${o.id}`} className="flex items-center gap-2.5">
-                        <span className={`size-8 rounded-full text-white text-[11px] font-semibold flex items-center justify-center ${['bg-orange', 'bg-turquoise', 'bg-indigo'][i % 3]}`}>{o.first_name[0]}{o.last_name[0]}</span>
+                    <tr key={o.id}>
+                      <td data-main=""><Link prefetch="intent" to={`/commandes/${o.id}`} className="flex items-center gap-2.5">
+                        <span className={`size-8 rounded-full text-white text-[11px] font-semibold flex items-center justify-center shrink-0 ${['bg-orange', 'bg-turquoise', 'bg-indigo'][i % 3]}`}>{o.first_name[0]}{o.last_name[0]}</span>
                         <span><b className="block font-semibold">{o.first_name} {o.last_name[0]}.</b><span className="text-[11px] text-muted">{o.ref}</span></span></Link></td>
-                      <td className="max-w-[220px] truncate">{o.title_snapshot}{o.quantity > 1 ? ` x${o.quantity}` : ''}</td>
-                      <td><span className={`chip ${PAY_PILL[o.pay_method]}`}>{PAY[o.pay_method]}</span></td>
-                      <td><span className={`chip ${ORDER_STATUS[o.status].cls}`}>{ORDER_STATUS[o.status].label}</span></td>
-                      <td className="text-right px-5 font-semibold whitespace-nowrap">{fcfa(o.total_fcfa)}</td>
+                      <td data-label="Article"><span className="line-clamp-2">{o.title_snapshot}{o.quantity > 1 ? ` x${o.quantity}` : ''}</span></td>
+                      <td data-label="Paiement"><span className={`chip ${PAY_PILL[o.pay_method]}`}>{PAY[o.pay_method]}</span></td>
+                      <td data-label="État"><span className={`chip ${ORDER_STATUS[o.status].cls}`}>{ORDER_STATUS[o.status].label}</span></td>
+                      <td data-label="Montant" className="num font-semibold">{fcfa(o.total_fcfa)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -124,7 +124,7 @@ export default function Dashboard() {
                       <Link prefetch="intent" to={`/a/${l.id}`} className="text-[13px] font-semibold truncate block hover:underline">{l.title}</Link>
                       <div className="h-1.5 rounded-full bg-sable-2 mt-1.5 overflow-hidden"><span className={`block h-full rounded-full bar-x ${['bg-orange', 'bg-indigo', 'bg-turquoise'][i % 3]}`} style={{ width: `${(v / topMax) * 100}%`, animationDelay: `${i * 80}ms` }} /></div>
                     </div>
-                    <span className="text-[13px] font-semibold w-12 text-right" title={l.sold ? 'Vendus' : 'Vues'}>{v}<span className="block text-[10px] text-muted font-normal">{l.sold ? 'vendus' : 'vues'}</span></span>
+                    <span className="text-[13px] font-semibold w-12 text-right" title={l.sold ? 'Vendus' : 'Vues'}>{v}<span className="block text-[11px] text-muted font-normal">{l.sold ? 'vendus' : 'vues'}</span></span>
                   </li>
                 );
               })}

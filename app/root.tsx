@@ -24,6 +24,8 @@ const SPLASH_CSS = `
 html:not(.js) #splash,html.splash-done #splash{display:none}
 html.splash-out #splash{opacity:0;visibility:hidden}
 html.splash-lock{overflow:hidden}
+/* Les animations de la page attendent que le logo s'efface */
+html.splash-lock body>:not(#splash),html.splash-lock body>:not(#splash) *{animation-play-state:paused!important}
 #splash .sp-icon{width:84px;height:84px;border-radius:22px;box-shadow:0 18px 40px -18px rgb(27 42 107/.55);animation:sp-pop .6s cubic-bezier(.2,.8,.2,1.2) both}
 #splash .sp-logo{font:700 26px/1.2 Poppins,ui-sans-serif,system-ui,sans-serif;color:#1B2A6B;letter-spacing:-.01em;animation:sp-up .5s .15s cubic-bezier(.2,.7,.2,1) both}
 #splash .sp-logo b{color:#C94310}
@@ -36,7 +38,7 @@ html.splash-lock{overflow:hidden}
 `;
 const SPLASH_JS = `
 (function(){var d=document.documentElement,t0=Date.now(),done=false;d.classList.add('splash-lock');
-function end(){if(done)return;done=true;d.classList.add('splash-out');d.classList.remove('splash-lock');
+function end(){if(done)return;done=true;d.classList.add('splash-out');d.classList.remove('splash-lock');dispatchEvent(new Event('sunu:splash-out'));
 setTimeout(function(){d.classList.add('splash-done');dispatchEvent(new Event('sunu:splash-done'));},450);}
 function hide(){setTimeout(end,Math.max(0,1400-(Date.now()-t0)));}
 if(document.readyState==='complete')hide();else addEventListener('load',hide);
@@ -99,7 +101,7 @@ export default function App() {
   const loading = nav.state === 'loading' && !nav.formMethod;
   const path = useLocation().pathname;
   // Espaces « application » (commerçant, administration) et écrans d'inscription : pleine page, sans en-tête ni pied du site
-  if (BARE.test(path)) return (<><NavProgress /><Outlet /></>);
+  if (BARE.test(path)) return (<><NavProgress /><PageSpinner /><Outlet /></>);
   return (
     <>
       <NavProgress />

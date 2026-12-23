@@ -35,7 +35,7 @@ export function AdBanner({ ads }: { ads: any[] }) {
       <img src={a.image_url} alt="" className="h-28 md:h-36 w-full object-cover" loading="lazy" decoding="async" />
       <span className="absolute inset-0 bg-gradient-to-r from-indigo/85 to-transparent" />
       <span className="absolute left-5 top-1/2 -translate-y-1/2 text-white max-w-[70%]">
-        <span className="chip bg-white/20 text-white text-[10px]">Publicité</span>
+        <span className="chip bg-white/20 text-white text-[11px]">Publicité</span>
         <span className="block font-display font-semibold text-lg md:text-xl mt-1">{a.title}</span>
         <span className="text-xs text-white/80">{a.shop_name}</span>
       </span>

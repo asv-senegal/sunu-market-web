@@ -44,27 +44,27 @@ export default function Settings() {
   return (
     <>
       <Toolbar />
-      <div className="flex gap-2 mb-5">{TABS.map(([k, l]) => <Link prefetch="intent" key={k} to={`?vue=${k}`} className={`chip py-1.5 px-3 ${tab === k ? 'bg-indigo text-white' : 'bg-white border border-sable-dark'}`}>{l}</Link>)}</div>
+      <div className="flex flex-wrap gap-2 mb-5">{TABS.map(([k, l]) => <Link prefetch="intent" key={k} to={`?vue=${k}`} className={`chip py-1.5 px-3 ${tab === k ? 'bg-indigo text-white' : 'bg-white border border-sable-dark'}`}>{l}</Link>)}</div>
       {a?.ok && <div className="mb-4"><Alert tone="success">{a.ok}</Alert></div>}
       {a?.error && <div className="mb-4"><Alert>{a.error}</Alert></div>}
       {tab === 'roles' && (
         <div className="space-y-6 animate-fade-up">
-          <Form method="post" className="card overflow-x-auto">
+          <Form method="post" className="card tbl-box">
             <input type="hidden" name="intent" value="perms" />
-            <table className="w-full text-sm">
-              <thead className="text-left text-xs text-muted"><tr><th className="p-3">Rôle</th>{PERMS.map(([, l]) => <th key={l} className="p-3 text-center">{l}</th>)}</tr></thead>
-              <tbody className="divide-y divide-sable-dark">
+            <table className="tbl [&_th]:!whitespace-normal">
+              <thead><tr><th>Rôle</th>{PERMS.map(([, l]) => <th key={l} className="mid">{l}</th>)}</tr></thead>
+              <tbody>
                 {ROLES.map(([r, l]) => (
-                  <tr key={r}><td className="p-3"><b>{l}</b><span className="block text-xs text-muted">{d.members.filter((m: any) => m.role === r).length} membre(s)</span></td>
-                    {PERMS.map(([p]) => <td key={p} className="p-3 text-center">{r === 'admin' ? <Check className="size-4 text-turquoise mx-auto" /> : <input type="checkbox" name={`${r}:${p}`} defaultChecked={(perms[r] || []).includes(p)} className="size-4 accent-turquoise" aria-label={`${l} : ${p}`} />}</td>)}</tr>
+                  <tr key={r}><td data-main=""><b>{l}</b><span className="block text-xs text-muted">{d.members.filter((m: any) => m.role === r).length} membre(s)</span></td>
+                    {PERMS.map(([p, pl]) => <td key={p} data-label={pl} className="mid">{r === 'admin' ? <Check className="size-4 text-turquoise inline-block" /> : <input type="checkbox" name={`${r}:${p}`} defaultChecked={(perms[r] || []).includes(p)} className="size-4 accent-turquoise" aria-label={`${l} : ${p}`} />}</td>)}</tr>
                 ))}
               </tbody>
             </table>
-            <div className="p-3 border-t border-sable-dark"><button className="btn-indigo btn-sm">Enregistrer Les Droits</button></div>
+            <div className="px-5 py-3.5 border-t border-line"><button className="btn-indigo btn-sm">Enregistrer Les Droits</button></div>
           </Form>
           <div className="card p-5">
             <h2 className="font-display font-semibold text-ink mb-3">Équipe</h2>
-            <ul className="divide-y divide-sable-dark text-sm mb-4">{d.members.map((m: any) => <li key={m.id} className="py-2 flex justify-between"><span>{m.first_name} {m.last_name} <span className="text-xs text-muted">{m.phone}</span></span><span className="chip bg-indigo-50 text-indigo">{ROLES.find(([r]) => r === m.role)?.[1]}</span></li>)}</ul>
+            <ul className="divide-y divide-sable-dark text-sm mb-4">{d.members.map((m: any) => <li key={m.id} className="py-2.5 flex items-center justify-between gap-3"><span className="min-w-0"><b className="font-medium">{m.first_name} {m.last_name}</b><span className="block text-xs text-muted">{m.phone}</span></span><span className="chip shrink-0 bg-indigo-50 text-indigo">{ROLES.find(([r]) => r === m.role)?.[1]}</span></li>)}</ul>
             <Form method="post" className="flex flex-wrap gap-2"><input type="hidden" name="intent" value="member" />
               <input name="phone" required placeholder="Numéro d’un compte vérifié" className="input h-9 max-w-xs" />
               <Select name="role" size="sm" defaultValue="moderator" className="w-48" aria-label="Rôle" options={[...ROLES, ['member', 'Retirer De L’Équipe']].map(([r, l]) => ({ value: r, label: l }))} />
@@ -79,13 +79,13 @@ export default function Settings() {
             const s = d.settings[k];
             if (!s) return null;
             return (
-              <Form key={k} method="post" className="p-4 flex flex-wrap items-center gap-3">
+              <Form key={k} method="post" className="px-5 py-4 grid grid-cols-[1fr_auto] md:grid-cols-[1fr_auto_auto_116px_auto] items-center gap-x-4 gap-y-3">
                 <input type="hidden" name="intent" value="tarif" /><input type="hidden" name="key" value={k} />
-                <span className="flex-1 min-w-[200px] text-sm font-medium">{l}</span>
-                <span className="relative"><input name="value" defaultValue={s.value ?? ''} placeholder="[à confirmer]" className="input h-9 w-36 pr-14" /><span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-muted">{u}</span></span>
+                <span className="col-span-2 md:col-span-1 text-sm font-medium">{l}</span>
+                <span className="relative"><input name="value" defaultValue={s.value ?? ''} placeholder="[à confirmer]" className="input h-9 w-48 pr-[76px]" /><span className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-muted pointer-events-none">{u}</span></span>
                 <label className="flex items-center gap-1.5 text-xs"><input type="checkbox" name="confirmed" defaultChecked={s.confirmed} className="accent-turquoise" />Décidé</label>
-                <span className={`chip ${s.confirmed ? 'bg-turquoise-50 text-turquoise' : 'bg-[#FCF1D8] text-[#8A5B00]'}`}>{s.confirmed ? 'Décidé' : 'À Confirmer'}</span>
-                <button className="btn-ghost btn-sm">Enregistrer</button>
+                <span className={`chip justify-self-start ${s.confirmed ? 'bg-turquoise-50 text-turquoise' : 'bg-[#FCF1D8] text-[#8A5B00]'}`}>{s.confirmed ? 'Décidé' : 'À Confirmer'}</span>
+                <button className="btn-ghost btn-sm justify-self-end">Enregistrer</button>
               </Form>
             );
           })}
@@ -94,7 +94,7 @@ export default function Settings() {
       {tab === 'securite' && (
         <div className="card divide-y divide-sable-dark animate-fade-up">
           {[['Vérification d’identité obligatoire', true, 'Imposée par le produit : aucun compte actif sans validation.'], ['Double validation des remboursements', d.settings.refund_double_validation?.value, 'Finance puis administrateur, deux personnes distinctes.'], ['Journal d’audit chaîné', true, 'Ajout seul, empreinte SHA-256 de chaque ligne.'], ['Suppression des pièces après décision', true, 'Minimisation des données (loi n° 2008-12).'], ['Double authentification de l’équipe', false, 'À mettre en place avant l’ouverture au public [à confirmer].']].map(([t, on, s]: any) => (
-            <div key={t} className="p-4 flex items-center gap-3"><span className="flex-1"><b className="text-sm block">{t}</b><span className="text-xs text-muted">{s}</span></span><span className={`chip ${on ? 'bg-turquoise-50 text-turquoise' : 'bg-[#FCF1D8] text-[#8A5B00]'}`}>{on ? 'Actif' : 'À Venir'}</span></div>
+            <div key={t} className="p-4 flex items-center gap-3"><span className="flex-1"><b className="text-sm block">{t}</b><span className="text-xs text-muted">{s}</span></span><span className={`chip shrink-0 ${on ? 'bg-turquoise-50 text-turquoise' : 'bg-[#FCF1D8] text-[#8A5B00]'}`}>{on ? 'Actif' : 'À Venir'}</span></div>
           ))}
         </div>
       )}

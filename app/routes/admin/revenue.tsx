@@ -39,7 +39,7 @@ export default function Revenue() {
       {a?.error && <div className="mb-4"><Alert>{a.error}</Alert></div>}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
         {K.map(([k, l, Icon], i) => (
-          <div key={k} className="card p-4" {...stagger(i)}>
+          <div key={k} className="card p-4 last:col-span-2 lg:last:col-span-1" {...stagger(i)}>
             <p className="text-xs text-muted flex items-center gap-1.5"><Icon className="size-4 text-turquoise" />{l}</p>
             <p className="font-display text-xl font-bold text-indigo mt-1"><CountUp value={kp[k]?.amount || 0} format={fcfa} /></p>
             <p className="text-[11px] text-muted">{kp[k]?.n || 0} paiement(s){k === 'credits' && kp[k] ? `, ${fcfa(kp[k].credits_volume)} rechargés` : ''}</p>
@@ -51,27 +51,27 @@ export default function Revenue() {
         <span className="w-px bg-sable-dark mx-1" />
         {[['', 'Tous États'], ['pending', 'À Vérifier'], ['paid', 'Payés'], ['refund_requested', 'Remboursements']].map(([k, l]) => <Link prefetch="intent" key={l} to={set('statut', k)} className={`chip py-1.5 px-3 ${(sp.get('statut') || '') === k ? 'bg-orange text-white' : 'bg-white border border-sable-dark'}`}>{l}</Link>)}
       </div>
-      <div className="card overflow-x-auto" data-reveal="">
-        <table className="w-full text-sm">
-          <thead className="text-left text-xs text-muted"><tr><th className="p-3">Référence</th><th className="p-3">Commerçant</th><th className="p-3">Service</th><th className="p-3">Moyen</th><th className="p-3">Montant</th><th className="p-3">État</th><th className="p-3">Action</th></tr></thead>
-          <tbody className="divide-y divide-sable-dark">
+      <div className="card tbl-box" data-reveal="">
+        <table className="tbl tbl-wide">
+          <thead><tr><th>Référence</th><th>Commerçant</th><th>Service</th><th>Moyen</th><th className="num">Montant</th><th>État</th><th className="num">Action</th></tr></thead>
+          <tbody>
             {d.items.map((p: any) => (
-              <tr key={p.id} className="hover:bg-sable/50">
-                <td className="p-3 font-mono text-xs">{p.ref}<span className="block text-muted font-sans">{dateFr(p.created_at)}</span></td>
-                <td className="p-3">{p.merchant}</td>
-                <td className="p-3">{p.label}{p.commission_fcfa > 0 && <span className="block text-xs text-muted">commission {fcfa(p.commission_fcfa)}</span>}</td>
-                <td className="p-3">{p.provider === 'manual' ? 'Déclaré' : PAY[p.provider]}{p.provider_ref && <span className="block text-xs font-mono text-muted">{p.provider_ref}</span>}</td>
-                <td className="p-3 font-semibold whitespace-nowrap">{fcfa(p.total_fcfa)}</td>
-                <td className="p-3"><span className={`chip ${ST[p.status]?.[1]}`}>{ST[p.status]?.[0]}</span></td>
-                <td className="p-3">
+              <tr key={p.id}>
+                <td data-main="" className="whitespace-nowrap"><b className="font-semibold text-ink">{p.ref}</b><span className="block text-xs text-muted">{dateFr(p.created_at)}</span></td>
+                <td data-label="Commerçant">{p.merchant}</td>
+                <td data-label="Service"><span>{p.label}{p.commission_fcfa > 0 && <span className="block text-xs text-muted">commission {fcfa(p.commission_fcfa)}</span>}</span></td>
+                <td data-label="Moyen"><span>{p.provider === 'manual' ? 'Déclaré' : PAY[p.provider]}{p.provider_ref && <span className="block text-xs font-mono text-muted break-all">{p.provider_ref}</span>}</span></td>
+                <td data-label="Montant" className="num font-semibold">{fcfa(p.total_fcfa)}</td>
+                <td data-label="État"><span className={`chip ${ST[p.status]?.[1]}`}>{ST[p.status]?.[0]}</span></td>
+                <td data-act="">
                   {p.status === 'pending' && p.provider === 'manual' && (
-                    <Form method="post" className="flex gap-1"><input type="hidden" name="id" value={p.id} />
-                      <button name="accept" value="1" className="btn-primary btn-sm" title="Référence retrouvée sur le relevé"><Check className="size-3.5" /></button>
-                      <button name="accept" value="0" className="btn-ghost btn-sm" title="Paiement introuvable"><X className="size-3.5" /></button></Form>
+                    <Form method="post" className="flex items-center gap-1.5"><input type="hidden" name="id" value={p.id} />
+                      <button name="accept" value="1" className="btn-primary btn-sm" title="Référence retrouvée sur le relevé"><Check className="size-3.5" />Confirmer</button>
+                      <button name="accept" value="0" className="btn-ghost btn-sm" title="Paiement introuvable"><X className="size-3.5" />Rejeter</button></Form>
                   )}
                   {['paid', 'refund_requested'].includes(p.status) && (
-                    <Form method="post" className="flex gap-1"><input type="hidden" name="id" value={p.id} /><input type="hidden" name="intent" value="refund" />
-                      <input name="reason" required minLength={5} placeholder="Motif" className="input h-8 w-24 text-xs" /><button className="btn-ghost btn-sm">{p.status === 'paid' ? 'Rembourser' : 'Valider 2/2'}</button></Form>
+                    <Form method="post" className="flex items-center gap-1.5"><input type="hidden" name="id" value={p.id} /><input type="hidden" name="intent" value="refund" />
+                      <input name="reason" required minLength={5} placeholder="Motif" title="5 caractères minimum" className="input h-9 w-28 text-[13px]" /><button className="btn-ghost btn-sm">{p.status === 'paid' ? 'Rembourser' : 'Valider 2/2'}</button></Form>
                   )}
                 </td>
               </tr>

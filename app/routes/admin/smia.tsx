@@ -37,7 +37,7 @@ export default function AdminSmia() {
     </label>
   );
   const Num = ({ name, label, suffix }: any) => (
-    <label className="block"><span className="label">{label} {s[name] && !s[name].confirmed && <span className="chip bg-[#FCF1D8] text-[#8A5B00] text-[10px]">À Confirmer</span>}</span>
+    <label className="block"><span className="label">{label} {s[name] && !s[name].confirmed && <span className="chip bg-[#FCF1D8] text-[#8A5B00] text-[11px]">À Confirmer</span>}</span>
       <div className="relative"><input name={name} defaultValue={s[name]?.value ?? ''} className="input pr-16" /><span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted">{suffix}</span></div></label>
   );
   return (
@@ -56,18 +56,18 @@ export default function AdminSmia() {
       </div>
       <p className="text-xs text-muted mt-2">Crédits restant dus aux commerçants : {k.credits_outstanding.toLocaleString('fr-FR')}.</p>
       <div className="grid xl:grid-cols-[1.4fr_1fr] gap-6 mt-6">
-        <div className="card p-5" data-reveal="">
-          <h2 className="font-display font-semibold text-ink mb-3">Journal Global Des Actions</h2>
-          <div className="overflow-x-auto"><table className="w-full text-sm">
-            <thead className="text-left text-xs text-muted"><tr><th className="py-2">Heure</th><th>Source</th><th>Action</th><th>Résultat</th></tr></thead>
-            <tbody className="divide-y divide-sable-dark">
+        <div className="card tbl-box" data-reveal="">
+          <h2 className="font-display font-semibold text-ink px-5 pt-5 pb-3">Journal Global Des Actions</h2>
+          <table className="tbl tbl-tight [&_th]:!rounded-none">
+            <thead><tr><th>Heure</th><th>Source</th><th>Action</th><th>Résultat</th></tr></thead>
+            <tbody>
               {d.journal.map((j: any) => (
-                <tr key={j.id}><td className="py-2 text-xs text-muted whitespace-nowrap pr-2">{ago(j.created_at)}</td><td className="pr-2">{SRC[j.source]}{j.shop !== 'Plateforme' && <span className="block text-xs text-muted">{j.shop}</span>}</td>
-                  <td className="pr-2 max-w-xs truncate">{j.summary}</td><td><span className={`chip ${STATUS[j.status]?.[1]}`}>{STATUS[j.status]?.[0]}</span></td></tr>
+                <tr key={j.id}><td data-label="Heure" className="text-muted whitespace-nowrap">{ago(j.created_at)}</td><td data-label="Source"><span>{SRC[j.source]}{j.shop !== 'Plateforme' && <span className="block text-xs text-muted">{j.shop}</span>}</span></td>
+                  <td data-main=""><span className="line-clamp-2">{j.summary}</span></td><td data-label="Résultat"><span className={`chip ${STATUS[j.status]?.[1]}`}>{STATUS[j.status]?.[0]}</span></td></tr>
               ))}
             </tbody>
-          </table></div>
-          {d.byFeature.length > 0 && <p className="text-xs text-muted mt-3">Ce mois : {d.byFeature.map((f: any) => `${SRC[f.feature] || f.feature} ${f.calls} appels (${f.cost_usd.toFixed(4)} $)`).join(' · ')}</p>}
+          </table>
+          {d.byFeature.length > 0 && <p className="text-xs text-muted px-5 py-3.5 border-t border-line">Ce mois : {d.byFeature.map((f: any) => `${SRC[f.feature] || f.feature} ${f.calls} appels (${f.cost_usd.toFixed(4)} $)`).join(' · ')}</p>}
         </div>
         <div className="space-y-5">
           {d.settings ? (

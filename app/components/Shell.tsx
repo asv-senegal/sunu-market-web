@@ -39,11 +39,13 @@ export function Header({ me, cats }: { me: any; cats: Cat[] }) {
   const account = isAccountPath(loc.pathname);
   // En-tête qui se resserre et prend une ombre au défilement
   const [scrolled, setScrolled] = useState(false);
-  useEffect(() => { const f = () => setScrolled(window.scrollY > 12); f(); window.addEventListener('scroll', f, { passive: true }); return () => window.removeEventListener('scroll', f); }, []);
+  // Deux seuils (32 px pour se resserrer, 8 px pour revenir) : pas de clignotement autour de la limite
+  useEffect(() => { const f = () => setScrolled((s) => window.scrollY > (s ? 8 : 32)); f(); window.addEventListener('scroll', f, { passive: true }); return () => window.removeEventListener('scroll', f); }, []);
   return (
-    <header className={`sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-line transition-shadow duration-300 ${scrolled ? 'shadow-[0_8px_24px_-14px_rgb(27_42_107/0.35)]' : ''}`}>
+    <header className={`sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-line transition-[box-shadow,margin] duration-300 ${scrolled ? 'mb-2 shadow-[0_8px_24px_-14px_rgb(27_42_107/0.35)]' : ''}`}>
+      {/* mb-2 rend les 8 px gagnés par le resserrement : la page ne bouge pas sous le doigt */}
       {/* Tablette (768 à 1023 px) : rangée resserrée pour que compte et « Poser une annonce » restent visibles */}
-      <div className={`container-x flex items-center gap-3 md:gap-4 lg:gap-7 transition-[height] duration-300 ${scrolled ? 'h-14 md:h-16' : 'h-16 md:h-[72px]'}`}>
+      <div className={`container-x flex items-center gap-3 max-[359px]:gap-1.5 md:gap-4 lg:gap-7 transition-[height] duration-300 ${scrolled ? 'h-14 md:h-16' : 'h-16 md:h-[72px]'}`}>
         <Link prefetch="intent" to="/categories" className="md:hidden -ml-1 p-2 text-indigo" aria-label="Catégories"><Menu className="size-6" /></Link>
         <Logo />
         <Form action="/recherche" className="hidden md:flex flex-1 min-w-0 max-w-[620px] h-[46px] items-center rounded-full border-[1.5px] border-line bg-white pl-4 pr-1.5 focus-within:border-turquoise transition-colors" role="search">
@@ -69,7 +71,7 @@ export function Header({ me, cats }: { me: any; cats: Cat[] }) {
                 <Link prefetch="intent" to="/inscription" className="hover:text-orange">S’inscrire</Link><span className="mx-1.5">|</span>
                 <Link prefetch="intent" to="/connexion" className="hover:text-orange">Se Connecter</Link>
               </div>
-              <Link prefetch="intent" to="/connexion" className="md:hidden btn-ghost btn-sm">Se Connecter</Link>
+              <Link prefetch="intent" to="/connexion" className="md:hidden btn-ghost btn-sm whitespace-nowrap max-[359px]:px-2"><span className="max-[359px]:hidden">Se Connecter</span><span className="min-[360px]:hidden">Connexion</span></Link>
             </>
           )}
           {/* Bouton complet à partir de 1024 px ; sur tablette, l'icône « + » seule */}

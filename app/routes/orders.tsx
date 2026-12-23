@@ -48,14 +48,14 @@ export default function Orders() {
           {items.map((o: any, i: number) => {
             const st = o.reported ? { label: 'Signalée', cls: 'bg-red-50 text-red-700' } : ORDER_STATUS[o.status];
             return (
-              <div key={o.id} className="card p-4 flex gap-4 items-center" {...stagger(i, 50)}>
+              <div key={o.id} className="card p-4 flex flex-wrap sm:flex-nowrap gap-x-4 gap-y-3 items-start sm:items-center" {...stagger(i, 50)}>
                 <img src={img(o.photo)} alt="" className="size-16 rounded-[14px] object-cover shrink-0 bg-sable-2" loading="lazy" decoding="async" />
                 <div className="flex-1 min-w-0">
-                  <div className="flex flex-wrap items-center gap-2"><p className="font-semibold text-[15px] text-ink truncate">{o.title_snapshot}</p><span className={`chip ${st.cls}`}>{st.label}</span></div>
+                  <div className="flex flex-wrap items-center gap-2"><p className="font-semibold text-[15px] text-ink line-clamp-2">{o.title_snapshot}</p><span className={`chip shrink-0 ${st.cls}`}>{st.label}</span></div>
                   <p className="text-[12.5px] text-muted mt-0.5">Commande {o.ref}, {role === 'buyer' ? o.shop_name : o.buyer_name}</p>
                   <p className="text-[13px] text-ink-2 mt-1.5">{context(o)}</p>
                 </div>
-                <div className="text-right shrink-0 flex flex-col items-end gap-2">
+                <div className="w-full sm:w-auto shrink-0 flex sm:flex-col items-center sm:items-end justify-between gap-2 pt-3 sm:pt-0 border-t border-line sm:border-0">
                   <p className="font-display font-semibold text-ink">{fcfa(o.total_fcfa)}</p>
                   <Link prefetch="intent" to={`/commandes/${o.id}`} viewTransition className="btn btn-sm bg-indigo-50 text-indigo hover:bg-indigo-100">Voir Le Suivi</Link>
                 </div>

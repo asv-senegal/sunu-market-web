@@ -1,7 +1,7 @@
 // P21 : Mes Annonces, filtres et suggestions SM-IA soumises à accord
 import { Form, Link, useLoaderData, useSearchParams, useNavigation, useActionData } from 'react-router';
 import { Megaphone, Sparkles, Check, X, Plus, MoreHorizontal, Pause, Play, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api, apiOrThrow, idemOf, newIdem } from '~/lib/api.server';
 import { fcfa, img } from '~/lib/format';
 import { Alert, Empty, Seg } from '~/components/ui';
@@ -40,29 +40,28 @@ export default function MyListings() {
       {a?.error && <Alert>{a.error}</Alert>}
       {a?.info && <Alert tone="success">{a.info}</Alert>}
       {list.length ? (
-        <div className="card overflow-x-auto">
-          <table className="w-full text-[13px] min-w-[860px]">
-            <thead className="bg-sable text-[11.5px] text-muted">
-              <tr><th className="w-10 pl-4"><span className="sr-only">Sélection</span></th><th className="text-left font-medium py-2.5">Annonce</th><th className="text-left font-medium">Prix</th><th className="text-left font-medium">Stock</th>
-                <th className="text-left font-medium">État</th><th className="text-left font-medium">Visibilité</th><th className="text-left font-medium">Vues</th><th className="text-right font-medium pr-4">Actions</th></tr>
+        <div className="card tbl-box">
+          <table className="tbl tbl-wide">
+            <thead>
+              <tr><th>Annonce</th><th className="num">Prix</th><th className="num">Stock</th>
+                <th>État</th><th>Visibilité</th><th className="num">Vues</th><th className="num">Actions</th></tr>
             </thead>
-            <tbody className="divide-y divide-line">
+            <tbody>
               {list.map((l: any, i: number) => {
                 const days = l.featured && l.featured_until ? Math.max(1, Math.ceil((new Date(l.featured_until).getTime() - Date.now()) / 864e5)) : 0;
                 const low = l.status === 'active' && l.stock <= 3;
                 return (
-                  <tr key={l.id} className="hover:bg-sable/50 transition-colors" {...stagger(i, 30)}>
-                    <td className="pl-4"><input type="checkbox" className="size-4 accent-indigo rounded" aria-label={`Sélectionner ${l.title}`} /></td>
-                    <td className="py-3 pr-3"><div className="flex items-center gap-3">
-                      <img src={img(l.photo)} alt="" className="size-11 rounded-[10px] object-cover bg-sable-2" loading="lazy" decoding="async" />
-                      <div className="min-w-0"><Link prefetch="intent" to={`/a/${l.id}`} className="font-semibold text-ink hover:underline line-clamp-1">{l.title}</Link><p className="text-[11.5px] text-muted">{l.category} / {l.sub}</p></div>
+                  <tr key={l.id} {...stagger(i, 30)}>
+                    <td data-main=""><div className="flex items-center gap-3">
+                      <img src={img(l.photo)} alt="" className="size-12 shrink-0 rounded-[10px] object-cover bg-sable-2" loading="lazy" decoding="async" />
+                      <div className="min-w-0"><Link prefetch="intent" to={`/a/${l.id}`} className="font-semibold text-ink hover:underline line-clamp-2">{l.title}</Link><p className="text-xs text-muted">{l.category} / {l.sub}</p></div>
                     </div></td>
-                    <td className="font-semibold whitespace-nowrap">{fcfa(l.price_fcfa)}</td>
-                    <td className={low ? 'text-orange font-semibold' : ''}>{l.stock}</td>
-                    <td><span className={`chip ${low ? 'bg-red-50 text-red-700' : ST[l.status][1]}`}>{low ? 'Stock Bas' : ST[l.status][0]}</span></td>
-                    <td>{l.featured ? <span className="chip bg-indigo text-white"><Megaphone className="size-3" />Mis En Avant, {days} jour{days > 1 ? 's' : ''}</span> : <span className="text-muted">Standard</span>}</td>
-                    <td>{l.views}</td>
-                    <td className="pr-4"><div className="flex items-center justify-end gap-1.5">
+                    <td data-label="Prix" className="num font-semibold">{fcfa(l.price_fcfa)}</td>
+                    <td data-label="Stock" className={`num ${low ? 'text-orange font-semibold' : ''}`}>{l.stock}</td>
+                    <td data-label="État"><span className={`chip ${low ? 'bg-red-50 text-red-700' : ST[l.status][1]}`}>{low ? 'Stock Bas' : ST[l.status][0]}</span></td>
+                    <td data-label="Visibilité">{l.featured ? <span className="chip bg-indigo text-white"><Megaphone className="size-3" />Mis En Avant, {days} jour{days > 1 ? 's' : ''}</span> : <span className="text-muted">Standard</span>}</td>
+                    <td data-label="Vues" className="num">{l.views}</td>
+                    <td data-act=""><div className="flex items-center gap-1.5">
                       {l.status === 'active' && <Link prefetch="intent" to={`/ma-boutique/visibilite?annonce=${l.id}`} className="btn btn-sm bg-indigo-50 text-indigo hover:bg-indigo-100"><Megaphone className="size-3.5" />Mettre En Avant</Link>}
                       <RowMenu l={l} idem={`${idem}-${l.id}`} />
                     </div></td>
@@ -94,14 +93,22 @@ function RowMenu({ l, idem }: { l: any; idem: string }) {
   const [open, setOpen] = useState(false);
   const [confirmDel, setConfirmDel] = useState(false);
   const busy = useNavigation().state === 'submitting';
+  // Fermeture au clic à l'extérieur ou avec Échap
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const out = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('pointerdown', out); document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('pointerdown', out); document.removeEventListener('keydown', esc); };
+  }, [open]);
   const item = 'w-full flex items-center gap-2 px-3 py-2 rounded-lg text-left text-[13px] hover:bg-sable';
   return (
-    <div className="relative">
-      <button onClick={() => { setOpen(!open); setConfirmDel(false); }} className="size-8 rounded-lg hover:bg-sable flex items-center justify-center text-ink-2" aria-label="Plus d’actions" aria-expanded={open}><MoreHorizontal className="size-4" /></button>
+    <div ref={box} className="relative ml-auto">
+      <button type="button" onClick={() => { setOpen(!open); setConfirmDel(false); }} className="size-9 rounded-lg border border-line hover:bg-sable flex items-center justify-center text-ink-2" aria-label="Plus d’actions" aria-expanded={open}><MoreHorizontal className="size-4" /></button>
       {open && (
         <>
-          <button className="fixed inset-0 z-40 cursor-default" aria-hidden tabIndex={-1} onClick={() => setOpen(false)} />
-          <Form method="post" className="absolute right-0 top-full mt-1 z-50 w-56 card p-1.5 shadow-xl animate-[dropdown_.16s_ease-out]" onSubmit={() => setOpen(false)}>
+          <Form method="post" className="absolute right-0 top-full mt-1 z-50 w-60 max-w-[80vw] card p-1.5 shadow-xl animate-[dropdown_.16s_ease-out]" onSubmit={() => setOpen(false)}>
             <input type="hidden" name="id" value={l.id} /><input type="hidden" name="idem" value={idem} />
             <button name="intent" value="improve" className={`${item} text-turquoise`} disabled={busy}><Sparkles className="size-4" />Améliorer avec SM-IA</button>
             {l.status === 'active' && <button name="status" value="paused" className={item}><Pause className="size-4" />Mettre en pause</button>}

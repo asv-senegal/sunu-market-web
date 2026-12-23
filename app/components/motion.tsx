@@ -1,41 +1,108 @@
 // Effets visuels : apparition au défilement, compteurs animés, carrousels, barre de progression
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation, useNavigation, useFetchers, Link } from 'react-router';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
-// Observe tous les éléments [data-reveal] de la page et les révèle à l'entrée dans l'écran
-export function useRevealOnScroll() {
-  const loc = useLocation();
-  useEffect(() => {
-    const els = document.querySelectorAll<HTMLElement>('[data-reveal]:not(.is-visible)');
-    if (!('IntersectionObserver' in window)) { els.forEach((e) => e.classList.add('is-visible')); return; }
-    const io = new IntersectionObserver((entries) => entries.forEach((en) => {
-      if (en.isIntersecting) { en.target.classList.add('is-visible'); io.unobserve(en.target); }
-    }), { rootMargin: '0px 0px 8% 0px', threshold: 0.01 });
-    els.forEach((e) => io.observe(e));
-    return () => io.disconnect();
-  }, [loc.pathname, loc.search]);
+// Lance fn quand l'écran d'accueil (logo) s'efface : une animation jouée derrière lui ne serait vue par personne.
+export function afterSplash(fn: () => void): () => void {
+  if (!document.documentElement.classList.contains('splash-lock')) { fn(); return () => {}; }
+  window.addEventListener('sunu:splash-out', fn, { once: true });
+  return () => window.removeEventListener('sunu:splash-out', fn);
 }
 
-export const stagger = (i: number, step = 70) => ({ 'data-reveal': '', style: { '--d': `${Math.min(i, 8) * step}ms` } as React.CSSProperties });
+// Apparition au défilement de tous les éléments [data-reveal], y compris ceux ajoutés après coup
+// (commande qui change de colonne, filtre, onglet, réponse d'un formulaire).
+// L'état est noté dans l'attribut data-shown, que React ne gère pas : contrairement à une classe,
+// il n'est pas effacé quand un composant change de className (carte sélectionnée, bascule…).
+//   data-shown="in"  : animé ; data-shown="now" : affiché sans animation (déjà dépassé par le défilement).
+export function useRevealOnScroll() {
+  useEffect(() => {
+    // Le contenu n'est masqué qu'à partir d'ici (classe reveal-on) : tant que React n'a pas démarré
+    // (téléphone lent, réseau coupé), toute la page reste visible et lisible.
+    if (!('IntersectionObserver' in window)) return;
+    const html = document.documentElement;
+    if (!html.classList.contains('splash-lock')) {
+      // Logo déjà effacé : ce que le visiteur a sous les yeux ne doit pas disparaître pour réapparaître
+      document.querySelectorAll('[data-reveal]:not([data-shown])').forEach((e) => { if (e.getBoundingClientRect().top < window.innerHeight) e.setAttribute('data-shown', 'now'); });
+    }
+    html.classList.add('reveal-on');
+    const pending = (e: Element) => !e.hasAttribute('data-shown');
+    const show = (e: HTMLElement, how: 'in' | 'now', rank = 0) => {
+      if (!pending(e)) return;
+      e.style.setProperty('--rd', `${Math.min(rank, 6) * 55}ms`);
+      e.setAttribute('data-shown', how);
+      main.unobserve(e); strip.unobserve(e);
+    };
+    // Déclenchement un peu après l'entrée dans l'écran (7 % du bas). La cascade est calculée sur les éléments
+    // arrivés ensemble : une carte de la 5e rangée n'attend pas son rang dans toute la liste.
+    // La grande marge du haut inclut ce qui a été dépassé d'un coup (touche Fin, retour arrière, lien).
+    const main = new IntersectionObserver((entries) => {
+      let rank = 0;
+      for (const en of entries) {
+        if (!en.isIntersecting) continue;
+        const past = en.boundingClientRect.bottom <= 0;
+        show(en.target as HTMLElement, past ? 'now' : 'in', past ? 0 : rank++);
+      }
+    }, { rootMargin: '100000px 0px -7% 0px' });
+    // Élément qui reste dans la bande du bas (fin de page, page courte) : affiché après un court instant
+    const timers = new Set<ReturnType<typeof setTimeout>>();
+    const strip = new IntersectionObserver((entries) => {
+      const els = entries.filter((en) => en.isIntersecting).map((en) => en.target as HTMLElement);
+      if (!els.length) return;
+      const t = setTimeout(() => {
+        timers.delete(t);
+        let rank = 0;
+        for (const e of els) {
+          if (!pending(e)) continue;
+          const b = e.getBoundingClientRect();
+          if (b.top < window.innerHeight && b.bottom > 0) show(e, 'in', rank++);
+          else { strip.unobserve(e); strip.observe(e); } // sorti entre-temps : on le resurveille
+        }
+      }, 350);
+      timers.add(t);
+    });
+    const watch = (e: Element) => { if (pending(e)) { main.observe(e); strip.observe(e); } };
+    const scan = (n: ParentNode & Node) => {
+      if (n instanceof Element && n.matches('[data-reveal]')) watch(n);
+      n.querySelectorAll?.('[data-reveal]').forEach(watch);
+    };
+    const added = new MutationObserver((list) => {
+      for (const m of list) m.addedNodes.forEach((n) => { if (n instanceof Element) scan(n); });
+    });
+    const cancel = afterSplash(() => { scan(document); added.observe(document.body, { childList: true, subtree: true }); });
+    return () => { html.classList.remove('reveal-on'); cancel(); added.disconnect(); main.disconnect(); strip.disconnect(); timers.forEach(clearTimeout); };
+  }, []);
+}
+
+// Élément d'une série : la cascade est calculée à l'apparition (useRevealOnScroll)
+export const stagger = (_i?: number, _step?: number) => ({ 'data-reveal': '' });
 
 // Nombre qui défile jusqu'à sa valeur quand il devient visible
 export function CountUp({ value, format = (n: number) => n.toLocaleString('fr-FR').replace(/ /g, ' '), duration = 900 }: { value: number; format?: (n: number) => string; duration?: number }) {
   const [n, setN] = useState(value);
   const ref = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
+  const shown = useRef(0); // dernière valeur affichée : un changement (crédits 500 → 497) part de là, pas de zéro
+  useLayoutEffect(() => {
     const el = ref.current;
-    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setN(value); return; }
-    setN(0);
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) { shown.current = value; setN(value); return; }
+    const from = shown.current;
+    if (from === value) { setN(value); return; }
+    setN(from);
+    let raf = 0;
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
       io.disconnect();
       const t0 = performance.now();
-      const tick = (t: number) => { const p = Math.min(1, (t - t0) / duration); setN(Math.round(value * (1 - Math.pow(1 - p, 3)))); if (p < 1) requestAnimationFrame(tick); };
-      requestAnimationFrame(tick);
+      const tick = (t: number) => {
+        const p = Math.min(1, Math.max(0, (t - t0) / duration));
+        shown.current = Math.round(from + (value - from) * (1 - Math.pow(1 - p, 3)));
+        setN(shown.current);
+        if (p < 1) raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
     });
-    io.observe(el);
-    return () => io.disconnect();
+    const cancel = afterSplash(() => io.observe(el));
+    return () => { cancel(); io.disconnect(); cancelAnimationFrame(raf); };
   }, [value, duration]);
   return <span ref={ref}>{format(n)}</span>;
 }
@@ -99,16 +166,25 @@ export function useBusyButtons() {
 export function Carousel({ children, label }: { children: React.ReactNode; label: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ start: true, end: false });
-  const update = () => { const el = ref.current; if (el) setEdges({ start: el.scrollLeft < 8, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 8 }); };
-  useEffect(() => { update(); }, []);
-  const go = (dir: number) => ref.current?.scrollBy({ left: dir * ref.current.clientWidth * 0.85, behavior: 'smooth' });
+  const update = () => {
+    const el = ref.current; if (!el) return;
+    const start = el.scrollLeft < 8, end = el.scrollLeft + el.clientWidth >= el.scrollWidth - 8;
+    setEdges((o) => (o.start === start && o.end === end ? o : { start, end })); // pas de rendu à chaque pixel défilé
+  };
+  useEffect(() => {
+    update();
+    if (!ref.current || !('ResizeObserver' in window)) return;
+    const ro = new ResizeObserver(update); ro.observe(ref.current); // flèches justes après un redimensionnement
+    return () => ro.disconnect();
+  }, [children]);
+  const go = (dir: number) => ref.current?.scrollBy({ left: dir * ref.current.clientWidth * 0.85, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   return (
     <div className="relative group/car" role="region" aria-label={label}>
-      <div ref={ref} onScroll={update} className="flex gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar scroll-smooth pb-2 -mx-4 px-4 md:mx-0 md:px-0">
+      <div ref={ref} onScroll={update} className="flex gap-4 overflow-x-auto snap-x snap-proximity scroll-px-4 md:scroll-px-0 overscroll-x-contain no-scrollbar pt-2 -mt-2 pb-5 -mb-3 -mx-4 px-4 md:mx-0 md:px-0">
         {children}
       </div>
-      {!edges.start && <button onClick={() => go(-1)} aria-label="Précédent" className="hidden md:flex absolute -left-4 top-1/3 size-10 rounded-full bg-white shadow-lg items-center justify-center text-indigo opacity-0 group-hover/car:opacity-100 transition-opacity"><ChevronLeft className="size-5" /></button>}
-      {!edges.end && <button onClick={() => go(1)} aria-label="Suivant" className="hidden md:flex absolute -right-4 top-1/3 size-10 rounded-full bg-white shadow-lg items-center justify-center text-indigo opacity-0 group-hover/car:opacity-100 transition-opacity"><ChevronRight className="size-5" /></button>}
+      {!edges.start && <button onClick={() => go(-1)} aria-label="Précédent" className="hidden md:flex absolute -left-4 top-1/3 size-10 rounded-full bg-white shadow-lg items-center justify-center text-indigo opacity-0 group-hover/car:opacity-100 focus-visible:opacity-100 transition-opacity"><ChevronLeft className="size-5" /></button>}
+      {!edges.end && <button onClick={() => go(1)} aria-label="Suivant" className="hidden md:flex absolute -right-4 top-1/3 size-10 rounded-full bg-white shadow-lg items-center justify-center text-indigo opacity-0 group-hover/car:opacity-100 focus-visible:opacity-100 transition-opacity"><ChevronRight className="size-5" /></button>}
     </div>
   );
 }

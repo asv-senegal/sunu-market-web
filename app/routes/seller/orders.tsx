@@ -35,16 +35,16 @@ export default function SellerOrders() {
       </div>
       {a?.error && <Alert>{a.error}</Alert>}
       {list ? (
-        <div className="card overflow-x-auto animate-fade-up">
-          <table className="w-full text-[13px] min-w-[720px]">
-            <thead className="bg-sable text-[11.5px] text-muted text-left"><tr><th className="px-4 py-2.5 font-medium">Commande</th><th className="font-medium">Article</th><th className="font-medium">Acheteur</th><th className="font-medium">Paiement</th><th className="font-medium">Total</th><th className="font-medium pr-4">État</th></tr></thead>
-            <tbody className="divide-y divide-line">
+        <div className="card tbl-box animate-fade-up">
+          <table className="tbl">
+            <thead><tr><th>Commande</th><th>Article</th><th>Acheteur</th><th>Paiement</th><th>État</th><th className="num">Total</th></tr></thead>
+            <tbody>
               {shown.map((o: any) => (
-                <tr key={o.id} className="hover:bg-sable/50"><td className="px-4 py-3"><Link prefetch="intent" to={`/commandes/${o.id}`} className="font-semibold text-indigo hover:underline">{o.ref}</Link><p className="text-[11px] text-muted">{dateFr(o.created_at)}</p></td>
-                  <td>{o.quantity} × {o.title_snapshot}</td><td>{o.buyer_name}</td><td><span className={`chip ${PAY_PILL[o.pay_method]}`}>{PAY[o.pay_method]}</span></td>
-                  <td className="font-semibold whitespace-nowrap">{fcfa(o.total_fcfa)}</td><td className="pr-4"><span className={`chip ${ORDER_STATUS[o.status].cls}`}>{ORDER_STATUS[o.status].label}</span></td></tr>
+                <tr key={o.id}><td data-main="" className="whitespace-nowrap"><Link prefetch="intent" to={`/commandes/${o.id}`} className="font-semibold text-indigo hover:underline">{o.ref}</Link><p className="text-xs text-muted">{dateFr(o.created_at)}</p></td>
+                  <td data-label="Article"><span className="line-clamp-2">{o.quantity} × {o.title_snapshot}</span></td><td data-label="Acheteur">{o.buyer_name}</td><td data-label="Paiement"><span className={`chip ${PAY_PILL[o.pay_method]}`}>{PAY[o.pay_method]}</span></td>
+                  <td data-label="État"><span className={`chip ${ORDER_STATUS[o.status].cls}`}>{ORDER_STATUS[o.status].label}</span></td><td data-label="Total" className="num font-semibold">{fcfa(o.total_fcfa)}</td></tr>
               ))}
-              {!shown.length && <tr><td colSpan={6} className="p-6 text-center text-muted">Aucune commande sur cette période.</td></tr>}
+              {!shown.length && <tr><td colSpan={6}>Aucune commande sur cette période.</td></tr>}
             </tbody>
           </table>
         </div>

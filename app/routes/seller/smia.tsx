@@ -101,7 +101,7 @@ export default function Smia() {
             {LEVELS.map(([n, t, s]) => (
               <label key={n} className="flex gap-3 rounded-2xl border-2 border-sable-dark p-3 cursor-pointer has-[:checked]:border-indigo has-[:checked]:bg-indigo-50 transition">
                 <input type="radio" name="autonomy" value={n} defaultChecked={st.autonomy === n} className="accent-indigo mt-1" />
-                <span><span className="font-semibold text-sm">{t}</span> <span className="chip bg-sable-dark text-[10px] ml-1">Niveau {n}</span><span className="block text-xs text-muted">{s}</span></span>
+                <span><span className="font-semibold text-sm">{t}</span> <span className="chip bg-sable-dark text-[11px] ml-1">Niveau {n}</span><span className="block text-xs text-muted">{s}</span></span>
               </label>
             ))}
             <h3 className="font-display font-semibold text-ink pt-2">Limites Et Contrôle</h3>

@@ -78,7 +78,7 @@ export default function Thread() {
                     {m.kind === 'order' && <p className="text-[11px] font-semibold text-orange-dark mb-0.5 flex items-center gap-1"><ShoppingBag className="size-3" />Commande</p>}
                     {ai && <p className="text-[11px] font-semibold text-turquoise mb-0.5 flex items-center gap-1"><Sparkles className="size-3" />SM-IA, réponse automatique pour {c.shop_name}</p>}
                     {m.kind === 'image' && m.image_url ? <a href={m.image_url} target="_blank" rel="noreferrer"><img src={m.image_url} alt="Photo envoyée" className="rounded-xl max-h-60 object-cover" loading="lazy" decoding="async" /></a> : <p className="whitespace-pre-line">{m.body}</p>}
-                    <p className={`text-[10px] mt-1 text-right ${mine && m.kind === 'text' || mine && m.kind === 'image' ? 'text-white/60' : 'text-muted'}`}>{timeFr(m.created_at)}</p>
+                    <p className={`text-[11px] mt-1 text-right ${mine && m.kind === 'text' || mine && m.kind === 'image' ? 'text-white/60' : 'text-muted'}`}>{timeFr(m.created_at)}</p>
                   </div>
                 </div>
               )}

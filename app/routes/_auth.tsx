@@ -18,7 +18,7 @@ export function AuthFrame({ title, sub, step, image = 'man_phone_park', caption,
         </Link>
         {caption && <p className="absolute bottom-10 left-8 right-10 text-white font-display text-[26px] font-semibold leading-tight animate-fade-up">{caption}</p>}
       </div>
-      <div className="flex-1 flex flex-col">
+      <div className="flex-1 min-w-0 flex flex-col">
         <div className="lg:hidden px-5 pt-5"><Link to="/" className="font-display font-bold text-xl text-indigo"><span className="text-orange">&lt;</span>Sunu-Market<span className="text-orange">/&gt;</span></Link></div>
         <main className="flex-1 flex items-center justify-center px-5 py-8 md:py-12">
           <div className="w-full max-w-[420px] animate-fade-up">
@@ -36,11 +36,11 @@ export function AuthFrame({ title, sub, step, image = 'man_phone_park', caption,
 
 function Stepper({ step }: { step: number }) {
   return (
-    <ol className="flex items-center gap-2 mb-7" aria-label={`Étape ${step} sur 3`}>
+    <ol className="flex items-center gap-1.5 sm:gap-2 mb-7" aria-label={`Étape ${step} sur 3`}>
       {STEPS.map((l, i) => {
         const n = i + 1, done = n < step, on = n === step;
         return (
-          <li key={l} className="flex items-center gap-2 flex-1 last:flex-none">
+          <li key={l} className="flex items-center gap-1.5 sm:gap-2 flex-1 min-w-0 last:flex-none">
             <span className={`size-6 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 ${done ? 'bg-turquoise text-white' : on ? 'bg-orange text-white' : 'bg-sable-2 text-muted'}`}>{done ? <Check className="size-3.5" strokeWidth={3} /> : n}</span>
             <span className={`text-[11.5px] leading-tight ${on ? 'font-semibold text-ink' : 'text-muted'}`}>{l}</span>
             {n < 3 && <span className={`h-0.5 flex-1 min-w-3 rounded ${done ? 'bg-turquoise' : 'bg-line'}`} />}
@@ -98,13 +98,13 @@ export function OtpInput({ name = 'code', label = 'Code reçu par SMS', error, h
     <div>
       <span className="label">{label}</span>
       <input type="hidden" name={name} value={v.join('')} />
-      <div className="flex gap-2.5" role="group" aria-label={label}>
+      <div className="flex gap-2 sm:gap-2.5" role="group" aria-label={label}>
         {v.map((c, i) => (
           <input key={i} ref={(el) => { refs.current[i] = el; }} value={c} inputMode="numeric" autoComplete={i === 0 ? 'one-time-code' : 'off'} maxLength={6}
             aria-label={`Chiffre ${i + 1}`} onChange={(e) => set(i, e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Backspace' && !c && i > 0) refs.current[i - 1]?.focus(); }}
             onFocus={(e) => e.target.select()}
-            className={`size-12 rounded-xl border bg-white text-center font-display text-lg font-semibold outline-none transition focus:border-indigo focus:ring-2 focus:ring-indigo/15 ${error ? 'border-red-400' : 'border-line'}`} />
+            className={`h-12 w-12 min-w-0 shrink rounded-xl border bg-white text-center font-display text-lg font-semibold outline-none transition focus:border-indigo focus:ring-2 focus:ring-indigo/15 ${error ? 'border-red-400' : 'border-line'}`} />
         ))}
       </div>
       {hint && !error && <span className="mt-1.5 block text-xs text-muted">{hint}</span>}
