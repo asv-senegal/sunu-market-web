@@ -1,4 +1,5 @@
 // Application installable (PWA) : enregistrement du service worker et fenêtre d'installation.
+import { useTr } from '~/lib/i18n';
 import { useEffect, useState } from 'react';
 import { Download, Share, SquarePlus, X } from 'lucide-react';
 
@@ -27,6 +28,7 @@ const isMacSafari = () => /Macintosh/.test(navigator.userAgent) && /Safari/.test
 // Proposée à chaque ouverture ou actualisation du site (jamais dans l'application déjà installée),
 // une fois l'écran d'accueil terminé.
 export function InstallPrompt() {
+  const { tr } = useTr();
   const [mode, setMode] = useState<null | 'native' | 'ios' | 'mac'>(null);
   const [open, setOpen] = useState(false);
 
@@ -79,25 +81,25 @@ export function InstallPrompt() {
         <div className="flex items-start gap-3">
           <img src="/icons/icon-192.png" alt="" className="size-12 rounded-xl shrink-0" loading="eager" decoding="async" />
           <div className="min-w-0 flex-1">
-            <p id="install-title" className="font-display font-semibold text-titre">Installer Tsena Market</p>
-            <p className="text-sm text-muted mt-0.5">Ouvrez la boutique en un geste depuis votre écran d’accueil, plein écran et plus rapide.</p>
+            <p id="install-title" className="font-display font-semibold text-titre">{tr('Installer Tsena Market')}</p>
+            <p className="text-sm text-muted mt-0.5">{tr('Ouvrez la boutique en un geste depuis votre écran d’accueil, plein écran et plus rapide.')}</p>
           </div>
-          <button type="button" onClick={() => setOpen(false)} className="-mr-1 -mt-1 p-2 rounded-full text-muted hover:bg-sable" aria-label="Fermer"><X className="size-4" /></button>
+          <button type="button" onClick={() => setOpen(false)} className="-mr-1 -mt-1 p-2 rounded-full text-muted hover:bg-sable" aria-label={tr('Fermer')}><X className="size-4" /></button>
         </div>
         {mode === 'native' && (
           <div className="mt-4 flex gap-2">
-            <button type="button" onClick={install} className="btn-primary flex-1"><Download className="size-4" />Installer</button>
-            <button type="button" onClick={() => setOpen(false)} className="btn-ghost">Plus Tard</button>
+            <button type="button" onClick={install} className="btn-primary flex-1"><Download className="size-4" />{tr('Installer')}</button>
+            <button type="button" onClick={() => setOpen(false)} className="btn-ghost">{tr('Plus Tard')}</button>
           </div>
         )}
         {mode === 'ios' && (
           <ol className="mt-3 space-y-2 text-sm text-ink">
-            <li className="flex items-center gap-2"><span className="size-6 rounded-full bg-indigo-50 text-titre text-xs font-bold flex items-center justify-center">1</span>Touchez <Share className="size-4 text-titre" aria-label="Partager" /> en bas de Safari</li>
-            <li className="flex items-center gap-2"><span className="size-6 rounded-full bg-indigo-50 text-titre text-xs font-bold flex items-center justify-center">2</span>Choisissez <SquarePlus className="size-4 text-titre" /> « Sur l’écran d’accueil »</li>
+            <li className="flex items-center gap-2"><span className="size-6 rounded-full bg-indigo-50 text-titre text-xs font-bold flex items-center justify-center">1</span>{tr('Touchez')} <Share className="size-4 text-titre" aria-label={tr('Partager')} /> {tr('en bas de Safari')}</li>
+            <li className="flex items-center gap-2"><span className="size-6 rounded-full bg-indigo-50 text-titre text-xs font-bold flex items-center justify-center">2</span>{tr('Choisissez')} <SquarePlus className="size-4 text-titre" /> {tr('« Sur l’écran d’accueil »')}</li>
           </ol>
         )}
         {mode === 'mac' && (
-          <p className="mt-3 text-sm text-ink">Dans Safari, ouvrez le menu <b>Fichier</b> puis <b>Ajouter au Dock</b>.</p>
+          <p className="mt-3 text-sm text-ink">{tr('Dans Safari, ouvrez le menu')} <b>{tr('Fichier')}</b> {tr('puis')} <b>{tr('Ajouter au Dock')}</b>.</p>
         )}
       </div>
     </div>
@@ -106,11 +108,12 @@ export function InstallPrompt() {
 
 // Bouton de la page d'accueil : rouvre la fenêtre du navigateur, ou explique le geste à faire
 export function InstallButton({ className = 'btn-primary', children }: { className?: string; children: React.ReactNode }) {
+  const { tr } = useTr();
   const [help, setHelp] = useState('');
   const click = async () => {
     const e = window.__bip;
     if (e) { await e.prompt(); await e.userChoice.catch(() => null); window.__bip = null; return; }
-    setHelp(isStandalone() ? 'Tsena Market est déjà installé.' : isIOS() ? 'Dans Safari, touchez Partager puis « Sur l’écran d’accueil ».' : 'Ouvrez le menu de votre navigateur, puis choisissez « Installer l’application ».');
+    setHelp(isStandalone() ? tr('Tsena Market est déjà installé.') : isIOS() ? tr('Dans Safari, touchez Partager puis « Sur l’écran d’accueil ».') : tr('Ouvrez le menu de votre navigateur, puis choisissez « Installer l’application ».'));
   };
   return <span className="inline-flex flex-col gap-1 max-w-full"><button type="button" onClick={click} className={className}>{children}</button>{help && <span role="status" className="text-[13px] text-muted max-w-[260px]">{help}</span>}</span>;
 }

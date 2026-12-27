@@ -18,6 +18,19 @@ const { createRequestHandler } = require('@react-router/express');
 const production = process.env.NODE_ENV === 'production';
 const client = path.join(__dirname, 'build', 'client');
 
+// Un marché par pays et par langue, dans l'adresse : /sn, /sn/en, /ci, /ci/en…
+const ZONE = /^\/([a-z]{2})(\/en)?(?=\/|$)/i;
+const COOKIE = /(?:^|;\s*)tsena_zone=([a-z]{2})-(fr|en)(?:;|$)/;
+// Fichiers et adresses techniques : pas de pays devant
+const SANS_ZONE = /^\/((files|assets)\/|favicon\.ico$)/;
+
+/** Marché à ouvrir quand l'adresse n'en porte pas : le dernier visité, sinon le Sénégal dans la langue du navigateur. */
+function zoneParDefaut(req) {
+  const m = COOKIE.exec(req.headers.cookie || '');
+  const [pays, langue] = m ? [m[1], m[2]] : ['sn', req.acceptsLanguages('fr', 'en') === 'en' ? 'en' : 'fr'];
+  return `/${pays}${langue === 'en' ? '/en' : ''}`;
+}
+
 async function start() {
   const build = await import(pathToFileURL(path.join(__dirname, 'build', 'server', 'index.js')).href);
   const app = express();
@@ -66,7 +79,37 @@ async function start() {
   app.use('/assets', express.static(path.join(client, 'assets'), { immutable: true, maxAge: '1y' }));
   app.use(express.static(client, { maxAge: '1h' }));
   app.use(morgan('tiny'));
-  app.all('*', createRequestHandler({ build, mode: process.env.NODE_ENV }));
+
+  // Une même application sert tous les marchés ; seule la base des adresses change.
+  // Vingt marchés gardés en mémoire au plus : n'importe quel code de deux lettres peut être demandé.
+  const mode = process.env.NODE_ENV;
+  const sansZone = createRequestHandler({ build, mode });
+  const marches = new Map();
+  const marche = (basename) => {
+    const handler = marches.get(basename) || createRequestHandler({ build: { ...build, basename }, mode });
+    marches.delete(basename);
+    marches.set(basename, handler);
+    if (marches.size > 20) marches.delete(marches.keys().next().value);
+    return handler;
+  };
+  app.all('*', (req, res, next) => {
+    if (SANS_ZONE.test(req.path)) return sansZone(req, res, next);
+    const m = ZONE.exec(req.path);
+    if (!m) {
+      res.set('Cache-Control', 'no-store').vary('Cookie').vary('Accept-Language');
+      // 307 garde la méthode et le contenu d'un formulaire
+      return res.redirect(req.method === 'GET' || req.method === 'HEAD' ? 302 : 307, zoneParDefaut(req) + (req.url.startsWith('/?') ? req.url.slice(1) : req.url === '/' ? '' : req.url));
+    }
+    const base = m[0].toLowerCase(), reste = req.url.slice(m[0].length);
+    // Une seule adresse par page : /SN et /sn/fr mènent à /sn
+    if (m[0] !== base) return res.redirect(301, base + reste);
+    if (!m[2] && /^\/fr(\/|\?|$)/.test(reste)) return res.redirect(301, base + reste.slice(3));
+    const zone = `${m[1]}-${m[2] ? 'en' : 'fr'}`;
+    if (!(req.headers.cookie || '').includes(`tsena_zone=${zone}`)) {
+      res.cookie('tsena_zone', zone, { path: '/', maxAge: 365 * 86_400_000, sameSite: 'lax', httpOnly: true, secure: req.secure });
+    }
+    return marche(base)(req, res, next);
+  });
 
   // Passenger choisit lui-même le port ; PORT sert aux essais en local
   const port = Number(process.env.PORT) || 3000;

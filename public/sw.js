@@ -3,7 +3,7 @@
 //   hors connexion, page « Vous êtes hors ligne ».
 // - Fichiers statiques (code, styles, icônes, photos de démonstration, polices) : cache, puis mise à jour en arrière-plan.
 // - Tout le reste (données des pages, API, images privées) passe directement par le réseau.
-const VERSION = 'v2';
+const VERSION = 'v3';
 const STATIC = `tsena-static-${VERSION}`;
 const OFFLINE = '/offline.html';
 const PRECACHE = [OFFLINE, '/favicon.svg', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];

@@ -4,13 +4,13 @@ export type InfoPage = { title: string; text: string; img: string; img2: string;
 
 const WA = 'https://wa.me/221781223778';
 export const FAQ: [string, string][] = [
-  ['Combien Coûte Une Boutique ?', '2 500 FCFA par an, après 14 jours d’essai gratuit. Il n’y a aucune commission sur vos ventes. Acheter est gratuit.'],
+  ['Combien Coûte Une Boutique ?', '{abonnement} par an, après 14 jours d’essai gratuit. Il n’y a aucune commission sur vos ventes. Acheter est gratuit.'],
   ['À Qui Est-Ce Que Je Paie Un Article ?', 'Au vendeur, directement. Tsena Market ne garde jamais l’argent d’une vente. Chaque signalement est examiné par une personne de l’équipe.'],
   ['Pourquoi Vérifier Mon Identité & Mon Visage ?', 'Pour que chaque membre soit une vraie personne. La vérification est obligatoire à l’inscription, puis les images sont supprimées après la décision.'],
   ['Qui Peut Donner Une Note ?', 'Seulement deux membres qui ont terminé une commande ensemble. L’acheteur note le vendeur et le vendeur note l’acheteur.'],
   ['Quand Un Avis Devient-Il Visible ?', 'Dès que vous avez noté tous les deux. Si l’un des deux ne note pas, l’avis s’ouvre après 14 jours.'],
   ['Que Faire Si Un Article Ne Correspond Pas ?', 'Ouvrez la commande et choisissez « Signaler Un Problème ». Un modérateur lit les échanges et vous répond.'],
-  ['Que Fait Tsena IA ?', 'Pour les commerçants, elle répond aux clients et rédige les annonces, dans les limites que vous fixez. Elle fonctionne avec des crédits : 1 000 FCFA donnent 4 000 crédits.'],
+  ['Que Fait Tsena IA ?', 'Pour les commerçants, elle répond aux clients et rédige les annonces, dans les limites que vous fixez. Elle fonctionne avec des crédits : {mille} donnent {credits} crédits.'],
 ];
 
 export const PAGES: Record<string, InfoPage> = {
@@ -29,11 +29,11 @@ export const PAGES: Record<string, InfoPage> = {
     ['plus', 'Publiez Votre Première Annonce', 'Une photo, un prix, un texte. Tsena IA peut rédiger avec vous.']] },
   campagnes: { title: 'Lancer Une Campagne', text: 'Votre prix réduit apparaît dans « Campagnes En Cours », dès la page d’accueil.', img: 'bn_tissus', img2: 'bn_artisan', cta: ['Lancer Une Campagne', '/ma-boutique/visibilite'], blocs: [
     ['tags', 'Choisissez L’Article & Le Prix', 'L’ancien prix reste affiché, barré, à côté du prix réduit.'],
-    ['clock', 'Choisissez La Durée', '100 FCFA par jour. Le total s’affiche avant le paiement.'],
+    ['clock', 'Choisissez La Durée', '{jour} par jour. Le total s’affiche avant le paiement.'],
     ['hand-coins', 'Vendez Au Prix Réduit', 'Le prix de la campagne s’applique à chaque commande, sans commission.']] },
   'mise-en-avant': { title: 'Mettre Un Produit En Avant', text: 'Votre article passe devant les autres.', img: 'bn_perles', img2: 'bn_telephone', cta: ['Mettre En Avant', '/ma-boutique/visibilite'], blocs: [
     ['megaphone', 'En Tête Des Recherches', 'L’article s’affiche en premier dans les résultats et sur l’accueil, avec la mention « En Avant ».'],
-    ['clock', '100 FCFA Par Jour', 'Vous choisissez le nombre de jours. Le total s’affiche avant le paiement.']] },
+    ['clock', '{jour} Par Jour', 'Vous choisissez le nombre de jours. Le total s’affiche avant le paiement.']] },
   faq: { title: 'Aide & Contact', text: 'Une réponse rapide, ou une personne qui vous écrit.', img: 'bn_telephone', img2: 'bn_couture', faq: FAQ, cta: ['Écrire Sur WhatsApp', WA] },
   'devenir-partenaire': { title: 'Devenir Partenaire', text: 'Transporteurs, écoles, associations, enseignes : construisons ensemble.', img: 'bn_artisan', img2: 'bn_perles', cta: ['Nous Écrire', WA], blocs: [
     ['truck', 'Transport', 'Livrez les commandes de nos vendeurs dans votre zone.'], ['graduation-cap', 'Formation', 'Accompagnez de nouveaux vendeurs vers leur première vente.'], ['plug', 'Technologie', 'Reliez votre application au marché avec notre API.']] },
@@ -53,15 +53,15 @@ export const PAGES: Record<string, InfoPage> = {
   soutenir: { title: 'Soutenir Tsena Market', text: 'Trois façons d’aider le marché à grandir.', img: 'bn_lagos', img2: 'bn_livreur', cta: ['Donner Une Idée', WA], blocs: [
     ['share-2', 'Parlez-En', 'Partagez une boutique que vous aimez.'], ['lightbulb', 'Donnez Une Idée', 'Chaque proposition est lue par l’équipe.'], ['hand-heart', 'Participez', 'Rejoignez TontFunding, le financement participatif d’African Silicon Valley.']] },
   cookies: { title: 'Cookies', text: 'Ce que le site garde sur votre appareil.', img: 'bn_tissus', img2: 'bn_telephone', cta: ['Lire La Confidentialité', '/pages/confidentialite'], blocs: [
-    ['shield-check', 'Votre Connexion', 'Un seul cookie, nécessaire, qui vous garde connecté 7 jours.'], ['moon', 'Votre Affichage', 'Le mode clair ou sombre que vous avez choisi reste sur votre appareil.'], ['gauge', 'Ni Publicité, Ni Suivi', 'Aucun cookie publicitaire ni mesure d’audience.']] },
+    ['shield-check', 'Votre Connexion', 'Un cookie nécessaire, qui vous garde connecté 7 jours.'], ['map-pin', 'Votre Pays & Votre Langue', 'Un cookie nécessaire, qui se souvient du marché et de la langue que vous avez choisis.'], ['moon', 'Votre Affichage', 'Le mode clair ou sombre que vous avez choisi reste sur votre appareil.'], ['gauge', 'Ni Publicité, Ni Suivi', 'Aucun cookie publicitaire ni mesure d’audience.']] },
   confidentialite: { title: 'Confidentialité', text: 'Vos données servent au service, et à rien d’autre.', img: 'bn_couture', img2: 'bn_telephone', cta: ['Gérer Mes Données', '/compte/securite'], blocs: [
-    ['shield-check', 'Vos Données', 'Nous gardons votre numéro, votre nom, vos annonces et vos messages pour faire fonctionner le service, selon la loi sénégalaise n° 2008-12.'],
+    ['shield-check', 'Vos Données', 'Nous gardons votre numéro, votre nom, vos annonces et vos messages pour faire fonctionner le service, selon {loi} sur les données personnelles.'],
     ['id-card', 'Votre Identité', 'Les images de votre pièce d’identité et de votre visage sont supprimées après la décision.'],
     ['circle-user', 'Vos Droits', 'Vous pouvez consulter, corriger ou supprimer vos données depuis votre compte.']] },
   conditions: { title: 'Conditions', text: 'Les règles du marché, en clair.', img: 'bn_epices', img2: 'bn_artisan', cta: ['Poser Une Question', '/pages/faq'], blocs: [
     ['hand-coins', 'Les Ventes', 'La vente se conclut entre l’acheteur et le vendeur. Tsena Market ne reçoit pas l’argent des articles.'],
     ['ban', 'Les Produits Interdits', 'Alcool, médicaments, armes, contrefaçons et animaux protégés sont refusés.'],
-    ['store', 'Les Boutiques', '14 jours d’essai, puis 2 500 FCFA par an. Une boutique dont l’abonnement a expiré n’est plus visible.']] },
+    ['store', 'Les Boutiques', '14 jours d’essai, puis {abonnement} par an. Une boutique dont l’abonnement a expiré n’est plus visible.']] },
 };
 
 export const BLOG = [

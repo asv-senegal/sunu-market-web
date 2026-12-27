@@ -1,18 +1,19 @@
 // Contrôle des écrans : aucun débordement, aucune erreur, textes lisibles, à toutes les largeurs, en clair et en sombre.
-// Usage : SITE=http://localhost:5173 TEL=77… MDP=… node scripts/controle-ecrans.mjs [dossier-des-captures]
+// Usage : SITE=http://localhost:5173/sn/en TEL=77… MDP=… node scripts/controle-ecrans.mjs [dossier-des-captures]
 // TEL et MDP : compte de test commerçant ; TEL_ADMIN (facultatif) : compte de l'équipe, même mot de passe.
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
-const SITE = process.env.SITE || 'http://localhost:5173';
+const SITE = process.env.SITE || 'http://localhost:5173/sn';
+const BASE = new URL(SITE).pathname.replace(/\/$/, '');
 const OUT = process.argv[2];
 const WIDTHS = [320, 360, 390, 601, 768, 1280, 1366, 1920];
 const SHOT = [390, 1366];
 const INFO = ['a-propos', 'comment-ca-marche', 'abonnement', 'campagnes', 'mise-en-avant', 'faq', 'devenir-partenaire', 'devenir-investisseur', 'parrainage', 'formation', 'tutoriels', 'demos', 'api', 'temoignages', 'soutenir', 'cookies', 'confidentialite', 'conditions'];
-const PUBLIC = ['/', '/categories', '/recherche', '/recherche?promo=1', '/c/femmes', '/boutiques', '/connexion', '/inscription', '/mot-de-passe-oublie', '/blog', '/blog/photos', '/page-inconnue', ...INFO.map((x) => `/pages/${x}`)];
-const MEMBER = ['/compte', '/compte/avis', '/compte/avis?vue=vendeur', '/compte/favoris', '/compte/securite', '/commandes', '/signalements', '/notifications', '/messages', '/ma-boutique', '/ma-boutique/annonces', '/ma-boutique/annonces/nouvelle', '/ma-boutique/commandes', '/ma-boutique/commandes?vue=liste', '/ma-boutique/abonnement', '/ma-boutique/visibilite', '/ma-boutique/tsena-ia', '/ma-boutique/tsena-ia/commandes', '/ma-boutique/tsena-ia/recharger', '/ma-boutique/avis', '/ma-boutique/parametres', '/ma-boutique/tsena-chat'];
-const ADMIN = ['/admin', '/admin/verifications', '/admin/annonces', '/admin/signalements', '/admin/revenus', '/admin/tsena-ia', '/admin/journal', '/admin/parametres'];
+const PUBLIC = ['/', '/categories', '/recherche', '/recherche?promo=1', '/c/femmes', '/boutiques', '/connexion', '/inscription', '/mot-de-passe-oublie', '/pays', '/blog', '/blog/photos', '/page-inconnue', ...INFO.map((x) => `/pages/${x}`)];
+const MEMBER = ['/compte', '/compte/avis', '/compte/avis?vue=vendeur', '/compte/favoris', '/compte/securite', '/compte/pays', '/compte/demenager', '/commandes', '/signalements', '/notifications', '/messages', '/ma-boutique', '/ma-boutique/annonces', '/ma-boutique/annonces/nouvelle', '/ma-boutique/commandes', '/ma-boutique/commandes?vue=liste', '/ma-boutique/abonnement', '/ma-boutique/visibilite', '/ma-boutique/tsena-ia', '/ma-boutique/tsena-ia/commandes', '/ma-boutique/tsena-ia/recharger', '/ma-boutique/avis', '/ma-boutique/parametres', '/ma-boutique/tsena-chat'];
+const ADMIN = ['/admin', '/admin/verifications', '/admin/annonces', '/admin/signalements', '/admin/revenus', '/admin/tsena-ia', '/admin/journal', '/admin/pays', '/admin/pays?pays=CI', '/admin/pays?pays=GH', '/admin/parametres'];
 
 const browser = await chromium.launch();
 if (OUT) mkdirSync(OUT, { recursive: true });
@@ -22,7 +23,7 @@ const add = (page, kind, detail, where) => { const k = `${page} | ${kind} | ${de
 async function login(phone) {
   const c = await browser.newContext(); const p = await c.newPage();
   await p.goto(`${SITE}/connexion`); await p.fill('input[name=phone]', phone); await p.fill('input[name=password]', process.env.MDP);
-  await Promise.all([p.waitForURL((u) => !u.pathname.startsWith('/connexion')), p.click('main button.btn-primary, form button.btn-primary')]);
+  await Promise.all([p.waitForURL((u) => !u.pathname.endsWith('/connexion')), p.click('main button.btn-primary, form button.btn-primary')]);
   const state = await c.storageState(); await c.close(); return state;
 }
 // Dans la page : débordement, contraste des textes, zones tactiles, images cassées, champs sans nom
@@ -63,7 +64,7 @@ function inspect() {
 const jobs = [];
 const seller = process.env.TEL && await login(process.env.TEL);
 const staff = process.env.TEL_ADMIN && await login(process.env.TEL_ADMIN);
-const first = async (state, path, sel) => { const c = await browser.newContext({ storageState: state || undefined }); const p = await c.newPage(); await p.goto(SITE + path); const h = await p.locator(sel).first().getAttribute('href').catch(() => null); await c.close(); return h; };
+const first = async (state, path, sel) => { const c = await browser.newContext({ storageState: state || undefined }); const p = await c.newPage(); await p.goto(SITE + path); const h = await p.locator(sel.replace('"/', `"${BASE}/`)).first().getAttribute('href').catch(() => null); await c.close(); return h?.slice(BASE.length); };
 const extra = [await first(null, '/recherche', 'a[href^="/a/"]'), await first(null, '/boutiques', 'a[href^="/b/"]')].filter(Boolean);
 for (const [who, state, paths] of [['visiteur', null, [...PUBLIC, ...extra]], ['membre', seller, [...MEMBER]], ['equipe', staff, [...ADMIN]]]) {
   if (who !== 'visiteur' && !state) continue;

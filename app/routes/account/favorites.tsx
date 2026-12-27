@@ -1,12 +1,13 @@
 // Favoris : annonces enregistrées avec le cœur
+import { titre, useTr } from '~/lib/i18n';
 import { Link, useFetcher, useLoaderData } from 'react-router';
 import { Heart } from 'lucide-react';
 import { api, apiOrThrow, requireMe } from '~/lib/api.server';
-import { fcfa, img } from '~/lib/format';
+import { img } from '~/lib/format';
 import { Empty } from '~/components/ui';
 import { stagger } from '~/components/motion';
 
-export const meta = () => [{ title: 'Favoris | Tsena Market' }];
+export const meta = titre('Favoris');
 export async function loader({ request }: any) { await requireMe(request, { verified: false }); return apiOrThrow(request, '/me/favorites'); }
 export async function action({ request }: any) {
   const f = await request.formData();
@@ -15,23 +16,25 @@ export async function action({ request }: any) {
 }
 
 export default function Favorites() {
+  const { tr } = useTr();
   const { items } = useLoaderData<typeof loader>();
   return (
     <>
       <div className="flex items-end justify-between gap-3">
-        <div><h1 className="font-display text-2xl md:text-[28px] font-semibold text-ink animate-fade-up">Favoris</h1>
-          <p className="text-sm text-muted mt-1">{items.length} article{items.length > 1 ? 's' : ''} enregistré{items.length > 1 ? 's' : ''}</p></div>
+        <div><h1 className="font-display text-2xl md:text-[28px] font-semibold text-ink animate-fade-up">{tr('Favoris')}</h1>
+          <p className="text-sm text-muted mt-1">{tr('{length} article{s} enregistré{s2}', { length: items.length, s: items.length > 1 ? 's' : '', s2: items.length > 1 ? 's' : '' })}</p></div>
       </div>
       {items.length ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-6">
           {items.map((l: any, i: number) => <Fav key={l.id} l={l} i={i} />)}
         </div>
-      ) : <Empty title="Aucun Favori" text="Touchez le cœur d’une annonce pour la retrouver ici." action={<Link prefetch="intent" to="/recherche" className="btn-primary">Parcourir Les Articles</Link>} />}
+      ) : <Empty title={tr('Aucun Favori')} text={tr('Touchez le cœur d’une annonce pour la retrouver ici.')} action={<Link prefetch="intent" to="/recherche" className="btn-primary">{tr('Parcourir Les Articles')}</Link>} />}
     </>
   );
 }
 
 function Fav({ l, i }: { l: any; i: number }) {
+  const { tr, fcfa } = useTr();
   const f = useFetcher();
   if (f.state !== 'idle') return null; // retrait immédiat (optimiste)
   return (
@@ -43,7 +46,7 @@ function Fav({ l, i }: { l: any; i: number }) {
       </Link>
       <f.Form method="post" className="absolute top-2 right-2">
         <input type="hidden" name="id" value={l.id} />
-        <button className="size-11 md:size-9 rounded-full bg-surf/95 shadow flex items-center justify-center text-accent hover:scale-110 transition-transform" aria-label="Retirer des favoris"><Heart className="size-[18px] fill-current" /></button>
+        <button className="size-11 md:size-9 rounded-full bg-surf/95 shadow flex items-center justify-center text-accent hover:scale-110 transition-transform" aria-label={tr('Retirer des favoris')}><Heart className="size-[18px] fill-current" /></button>
       </f.Form>
     </div>
   );
