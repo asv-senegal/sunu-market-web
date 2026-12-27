@@ -44,7 +44,7 @@ export default function Dashboard() {
     sub?.kind === 'trial' && { icon: Gift, tone: 'bg-warnf text-warn', t: tr('Essai : {daysLeft} jours restants', { daysLeft }), sub: tr('Abonnement annuel'), to: '/ma-boutique/abonnement', cta: tr('Activer') },
     s.unread_messages > 0 && { icon: MessageCircle, tone: 'bg-indigo-50 text-titre', t: tr('{unread_messages} message{s} non lu{s2}', { unread_messages: s.unread_messages, s: s.unread_messages > 1 ? 's' : '', s2: s.unread_messages > 1 ? 's' : '' }), sub: tr('Dans Tsena Chat'), to: '/ma-boutique/tsena-chat', cta: tr('Lire') },
     s.low_stock > 0 && { icon: Package, tone: 'bg-errf text-err', t: tr('{low_stock} annonce{s} en stock bas', { low_stock: s.low_stock, s: s.low_stock > 1 ? 's' : '' }), sub: tr('3 articles ou moins'), to: '/ma-boutique/annonces?filtre=stock-bas', cta: tr('Voir') },
-    { icon: Coins, tone: 'bg-indigo-50 text-titre', t: tr('Crédits Tsena IA : {n}', { n: nb(d.credits) }), sub: tr('Facturation à l’usage réel'), to: '/ma-boutique/tsena-ia/recharger', cta: tr('Recharger') },
+    { icon: Coins, tone: 'bg-indigo-50 text-titre', t: tr('Crédits Tsena IA : {n}', { n: nb(d.credits) }), sub: tr('Voir le détail et recharger'), to: '/ma-boutique/tsena-ia/recharger', cta: tr('Recharger') },
   ].filter(Boolean) as any[];
   const topMax = Math.max(1, ...d.top.map((l: any) => l.sold || l.views));
   return (

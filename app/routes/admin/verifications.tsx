@@ -2,7 +2,7 @@
 import { useTr } from '~/lib/i18n';
 import { useHref, Form, useActionData, useLoaderData, useNavigation, useSearchParams, Link } from 'react-router';
 import { useState } from 'react';
-import { Sparkles, Lock, Check, X, RefreshCw, TriangleAlert, IdCard, ScanFace } from 'lucide-react';
+import { Sparkles, Lock, Check, X, RefreshCw, TriangleAlert, IdCard, ScanFace, Eye } from 'lucide-react';
 import { api, apiOrThrow } from '~/lib/api.server';
 import { Alert, Empty, Seg } from '~/components/ui';
 
@@ -54,12 +54,14 @@ function Dossier({ v }: { v: any }) {
   const [mode, setMode] = useState<null | 'reject' | 'resubmit'>(null);
   const busy = useNavigation().state === 'submitting';
   const a = useActionData<typeof action>() as { error?: string } | null; // refus de l'API (ex. motif manquant)
-  const p = v.ai_precheck || {};
+  // Avis du service de vérification, quand il est activé ; sinon l'équipe contrôle elle-même
+  const c = v.auto_checks || {};
+  const avis = (l: string, k: string): [string, any, boolean | null] => [l, c[k] == null ? tr('À contrôler') : c[k] ? tr('Oui') : tr('À revoir'), c[k] ?? null];
   const checks: [string, any, boolean | null][] = [
-    [tr('Pièce lisible et exploitable'), p.document_lisible == null ? tr('Non évalué') : p.document_lisible ? tr('Oui') : tr('À revoir'), p.document_lisible ?? null],
-    [tr('Selfie : un seul visage net'), p.selfie_un_seul_visage == null ? tr('Non évalué') : p.selfie_un_seul_visage ? tr('Oui') : tr('À revoir'), p.selfie_un_seul_visage ?? null],
+    avis(tr('Pièce authentique et lisible'), 'document'), avis(tr('Nom identique à l’inscription'), 'nom'), avis(tr('Pièce jamais utilisée'), 'unique'),
+    avis(tr('Personne présente devant la caméra'), 'vivant'), avis(tr('Visage identique à la pièce'), 'visage'),
     [tr('Numéro confirmé par SMS'), v.phone_verified ? tr('Oui') : tr('Non'), !!v.phone_verified],
-    [tr('Type de pièce détecté'), p.type_document || tr(DOC[v.doc_type]), true],
+    [tr('Type de pièce déclaré'), tr(DOC[v.doc_type]), true],
   ];
   return (
     <>
@@ -85,11 +87,11 @@ function Dossier({ v }: { v: any }) {
           <h3 className="font-display font-semibold text-ink mb-2">{tr('Contrôles Automatiques')}</h3>
           <ul className="divide-y divide-line text-[13px]">
             {checks.map(([l, val, ok]) => (
-              <li key={l} className="flex items-center gap-2 py-3">{ok === false ? <TriangleAlert className="size-4 text-warn" /> : <Check className="size-4 text-ok" />}<span className="flex-1 text-ink-2">{l}</span>
+              <li key={l} className="flex items-center gap-2 py-3">{ok === false ? <TriangleAlert className="size-4 text-warn" /> : ok == null ? <Eye className="size-4 text-muted" /> : <Check className="size-4 text-ok" />}<span className="flex-1 text-ink-2">{l}</span>
                 <b className={ok === false ? 'text-warn' : ok == null ? 'text-muted' : 'text-ok'}>{val}</b></li>
             ))}
           </ul>
-          {p.problemes?.length > 0 && <p className="text-[12px] text-muted mt-2 flex gap-1"><Sparkles className="size-3.5 shrink-0 mt-0.5" />{tr('Points relevés par le pré-contrôle : {join}.', { join: p.problemes.join(', ') })}</p>}
+          <p className="text-[12px] text-muted mt-2 flex gap-1"><Sparkles className="size-3.5 shrink-0 mt-0.5" />{v.auto_status === 'waiting' ? tr('Contrôle automatique en cours.') : c.indisponible ? tr('Le service de vérification n’a pas répondu : décidez à la main.') : v.auto_status ? tr('Avis du service de vérification.') : tr('Contrôle automatique inactif : comparez la pièce et le selfie.')}</p>
         </div>
         {v.status === 'pending' && (
           <Form method="post" className="card p-5 space-y-2.5" data-reveal="">

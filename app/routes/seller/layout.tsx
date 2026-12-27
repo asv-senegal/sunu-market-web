@@ -2,7 +2,7 @@
 import { useTr } from '~/lib/i18n';
 import { Link, Outlet, useLoaderData } from 'react-router';
 import {
-  LineChart, Package, ListChecks, MessageCircle, Star, Megaphone, Sparkles, Bot, Coins, CreditCard, Settings, Bell, BadgeCheck, Gift, Store,
+  LineChart, Package, ListChecks, MessageCircle, Star, Megaphone, Sparkles, Bot, Coins, CreditCard, Settings, Bell, Tags, BadgeCheck, Gift, Store,
 } from 'lucide-react';
 import { requireMe } from '~/lib/api.server';
 import { img } from '~/lib/format';
@@ -31,6 +31,7 @@ export default function SellerLayout() {
     { title: tr('Tsena IA'), items: [
       { to: '/ma-boutique/tsena-ia', label: tr('Assistant Tsena IA'), icon: Sparkles, end: true },
       { to: '/ma-boutique/tsena-ia/commandes', label: tr('Tsena IA Commandes'), icon: Bot },
+      { to: '/ma-boutique/tsena-ia/prix', label: tr('Mes Prix Minimum'), icon: Tags },
       { to: '/ma-boutique/tsena-ia/recharger', label: tr('Crédits Tsena IA'), icon: Coins },
     ] },
     { title: tr('Compte'), items: [

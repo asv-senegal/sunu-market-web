@@ -65,7 +65,7 @@ export default function Profile() {
             <div>
               <p className="text-xs text-muted">{tr('Crédits Tsena IA')}</p>
               <p className="font-semibold text-sm mt-1">{tr('{n} Crédits', { n: nb((me.credits || 0)) })}</p>
-              {me.shop && <Link prefetch="intent" to="/ma-boutique/tsena-ia/recharger" className="btn btn-sm mt-2 bg-indigo-50 text-titre hover:bg-indigo-100"><Coins className="size-3.5" />{tr('Recharger')}</Link>}
+              <Link prefetch="intent" to="/compte/credits" className="btn btn-sm mt-2 bg-indigo-50 text-titre hover:bg-indigo-100"><Coins className="size-3.5" />{tr('Recharger')}</Link>
             </div>
           </div>
           <div className="card p-5" data-reveal="">

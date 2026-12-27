@@ -83,3 +83,16 @@ export async function requireMe(request: Request, opts: { verified?: boolean; ro
 
 // Convertit la réponse d'erreur de l'API pour un formulaire
 export const formError = (r: ApiResult) => ({ error: r.data?.error || 'Une erreur est survenue.', fields: r.data?.fields || {} });
+
+// Lance l'IA de l'acheteur sur une annonce, puis ouvre la discussion. Une négociation déjà ouverte est rouverte, sans nouveau débit.
+export async function negocier(request: Request, listingId: string, f: FormData, idem?: string) {
+  const r = await api(request, '/me/ia/negotiations', { json: { listingId, budget: Number(f.get('budget')) }, idem });
+  if (r.ok) return redirect(`/messages/${r.data.negotiation.conversationId}`);
+  if (r.status === 403 && r.data?.code === 'not_verified') return redirect('/verification');
+  if (r.data?.code === 'negotiation_open') {
+    const m = await api(request, '/me/ia');
+    const n = m.ok && m.data.negotiations.find((x: any) => x.role === 'buyer' && x.listingId === listingId && ['running', 'agreed'].includes(x.status));
+    if (n) return redirect(`/messages/${n.conversationId}`);
+  }
+  return formError(r);
+}

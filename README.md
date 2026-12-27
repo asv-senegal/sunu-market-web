@@ -75,4 +75,4 @@ Pour juger la fluidité, utilisez `npm run preview` : le mode `dev` compile chaq
 - Montants, dates et numéros passent par `useTr()` (`fcfa`, `dateFr`, `telephone`…) : monnaie, fuseau et indicatif viennent du pays.
 - Un pays s'ouvre dans Espace Administrateur, Pays & Langues. Tant qu'il est fermé, son adresse affiche « Bientôt Disponible ».
 - `npm run dev` sert un seul marché, sans préfixe. Pour essayer les pays et l'anglais : `npm run preview`.
-- Parcours à rejouer avant une mise en ligne (base de test) : `scripts/parcours.mjs`, `scripts/parcours-pays.mjs`, et `scripts/controle-ecrans.mjs` avec `SITE=…/sn` puis `SITE=…/sn/en`.
+- Parcours à rejouer avant une mise en ligne (base de test) : `scripts/parcours.mjs`, `scripts/parcours-pays.mjs`, `scripts/parcours-ia.mjs` (IA simulée), et `scripts/controle-ecrans.mjs` avec `SITE=…/sn` puis `SITE=…/sn/en`.

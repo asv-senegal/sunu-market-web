@@ -77,7 +77,7 @@ export default function OrderNew() {
             <div className="flex justify-between border-t border-sable-dark pt-2 font-display font-bold text-lg"><dt>{tr('À Régler Au Commerçant')}</dt><dd className="text-accent">{fcfa(unit * qty)}</dd></div>
           </dl>
           <button className="btn-primary w-full press" disabled={busy}><Send className="size-4" />{busy ? tr('Envoi…') : tr('Envoyer La Commande')}</button>
-          <p className="text-xs text-muted">{tr('La commande est envoyée dans Tsena Chat. Le commerçant, ou son assistant Tsena IA, l’accepte et fixe la remise avec vous.')}</p>
+          <p className="text-xs text-muted">{tr('La commande est envoyée dans Tsena Chat. Le commerçant l’accepte et fixe la remise avec vous.')}</p>
           <p className="text-xs flex gap-2 rounded-xl bg-turquoise-50 text-ok p-3"><ShieldCheck className="size-4 shrink-0" />{tr('Conseil sécurité : payez au moment de la remise, après avoir vérifié l’article.')}</p>
         </aside>
       </Form>
