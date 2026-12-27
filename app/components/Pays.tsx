@@ -2,7 +2,6 @@
 import { Link, useLocation, useRouteLoaderData } from 'react-router';
 import { ArrowRight, BookOpen, Clock, Globe, MapPin } from 'lucide-react';
 import { useTr, type Langue, type Zone } from '~/lib/i18n';
-import { Auvent } from './ui';
 
 /** Adresse d'un marché. Changer de pays ou de langue recharge la page entière : c'est un autre site. */
 export const adresseMarche = (z: { code: string }, langue: Langue, chemin = '') => `/${z.code.toLowerCase()}${langue === 'en' ? '/en' : ''}${chemin}`;
@@ -27,8 +26,7 @@ export function Bientot() {
   const ouverts = useRouteLoaderData<any>('root')?.ouverts as Zone[] | undefined;
   return (
     <section className="container-x py-10 md:py-16">
-      <div className="card overflow-hidden text-center pb-9 max-w-2xl mx-auto">
-        <Auvent className="mb-6" />
+      <div className="card overflow-hidden text-center py-9 max-w-2xl mx-auto">
         <Clock className="size-9 text-accent mx-auto" />
         <h1 className="font-display font-extrabold text-titre text-[22px] md:text-[28px] mt-3 px-5">{tr('Bientôt Disponible : {pays}', { pays })}</h1>
         <p className="text-sm text-muted mt-2 max-w-md mx-auto px-5">{tr('Ce marché n’est pas encore ouvert. Chaque pays a ses vendeurs, ses annonces et ses moyens de paiement.')}</p>

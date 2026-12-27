@@ -36,7 +36,7 @@ export default function Shops() {
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {items.map((s: any, i: number) => (
             <Link prefetch="intent" key={s.id} to={`/b/${s.slug}`} viewTransition className="card overflow-hidden lift" data-reveal="" style={{ '--d': `${(i % 6) * 60}ms` } as React.CSSProperties}>
-              <div className="h-36 overflow-hidden"><img src={s.banner || '/demo/artisan_stall.jpg'} alt="" className="h-full w-full object-cover hover:scale-105 transition-transform duration-700" loading="lazy" decoding="async" /></div>
+              <div className="h-36 overflow-hidden"><img src={s.banner || '/photos/artisan_stall.webp'} alt="" className="h-full w-full object-cover hover:scale-105 transition-transform duration-700" loading="lazy" decoding="async" /></div>
               <div className="p-4">
                 <p className="font-display font-semibold text-titre flex items-center gap-1">{s.name}<BadgeCheck className="size-4 text-ok" /></p>
                 <p className="text-sm text-muted line-clamp-2 mt-1">{s.description}</p>

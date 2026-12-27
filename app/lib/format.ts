@@ -19,4 +19,4 @@ export const QUARTERS = ['Plateau', 'Médina', 'Fann', 'Point E', 'Mermoz', 'Sac
   'HLM', 'Liberté', 'Dieuppeul', 'Parcelles Assainies', 'Guédiawaye', 'Pikine', 'Thiaroye', 'Keur Massar', 'Rufisque', 'Autre'];
 
 // URL d'image : fichiers de l'API servis via /files (proxy), démo servie par le web
-export const img = (u?: string | null) => u || '/demo/basket_close.jpg';
+export const img = (u?: string | null) => u || '/photos/basket_close.webp';

@@ -32,11 +32,11 @@ npm run dev               # développement : http://localhost:5173
 
 ```
 app/root.tsx            mise en page, en-tête, pied de page, barre de progression
-app/routes.ts           liste des routes (maquette Tsena Market v1.3)
+app/routes.ts           liste des routes (maquette Tsena Market v2.0)
 app/routes/             pages publiques, seller/ (Ma Boutique), admin/ (Espace Administrateur)
 app/components/         Shell (en-tête, menu, pied de page), Logo, Theme (clair, sombre), ui (cartes, notes, bannières), Select, motion
 app/lib/                api.server (appels à l'API), session.server (7 jours), pages (textes d'information et blog), format
-public/demo/            photos de démonstration (Pexels, voir CREDITS-pexels.txt)
+public/photos/          photos du site (Pexels, voir CREDITS-pexels.txt)
 ```
 
 ## Composants clés

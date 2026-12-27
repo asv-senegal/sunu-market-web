@@ -77,6 +77,8 @@ async function start() {
 
   app.use(compression());
   app.use('/assets', express.static(path.join(client, 'assets'), { immutable: true, maxAge: '1y' }));
+  app.use('/fonts', express.static(path.join(client, 'fonts'), { immutable: true, maxAge: '1y' }));
+  app.use('/photos', express.static(path.join(client, 'photos'), { maxAge: '30d' }));
   app.use(express.static(client, { maxAge: '1h' }));
   app.use(morgan('tiny'));
 

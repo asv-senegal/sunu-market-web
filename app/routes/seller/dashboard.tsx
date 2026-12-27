@@ -140,7 +140,7 @@ export default function Dashboard() {
 function Kpi({ icon: Icon, tone, label, value, unit, delta, note, spark, i = 0 }: any) {
   return (
     <div className="card p-4 md:p-5" {...stagger(i)}>
-      <p className="text-[13px] text-muted flex items-center gap-2"><span className={`size-8 rounded-[10px] flex items-center justify-center ${tone}`}><Icon className="size-4" /></span>{label}</p>
+      <p className="text-[13px] text-muted flex items-center gap-2"><span className={`size-8 rounded flex items-center justify-center ${tone}`}><Icon className="size-4" /></span>{label}</p>
       <p className="font-display text-2xl md:text-[28px] font-semibold text-ink mt-3 leading-none"><CountUp value={Number(value) || 0} />{unit && <span className="text-[13px] font-medium text-muted ml-1">{unit}</span>}</p>
       <div className="flex items-end justify-between gap-2 mt-3 min-h-7">
         {delta || <span className="text-[12px] text-muted">{note}</span>}

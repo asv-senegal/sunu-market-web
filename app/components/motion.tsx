@@ -194,53 +194,6 @@ export function Carousel({ children, label }: { children: React.ReactNode; label
   );
 }
 
-// Carrousel principal de l'accueil : fondu enchaîné, zoom lent, défilement automatique, glisser au doigt
-export type Slide = { img: string; kicker: string; title: string; text: string; cta: string; to: string; tone?: string };
-export function HeroSlider({ slides, children }: { slides: Slide[]; children?: React.ReactNode }) {
-  const { tr } = useTr();
-  const [i, setI] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const touch = useRef<number | null>(null);
-  useEffect(() => {
-    if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const t = setTimeout(() => setI((i + 1) % slides.length), 6500);
-    return () => clearTimeout(t);
-  }, [i, paused, slides.length]);
-  const go = (n: number) => setI((n + slides.length) % slides.length);
-  return (
-    <section className="relative overflow-hidden rounded-[14px] bg-[#13204F] text-white h-[380px] lg:h-auto lg:min-h-[380px]" aria-roledescription={tr('carrousel')} aria-label={tr('À la une')}
-      onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}
-      onTouchStart={(e) => { touch.current = e.touches[0].clientX; }} onTouchEnd={(e) => { if (touch.current == null) return; const dx = e.changedTouches[0].clientX - touch.current; if (Math.abs(dx) > 40) go(i + (dx < 0 ? 1 : -1)); touch.current = null; }}>
-      {slides.map((s, k) => (
-        <div key={s.title} className={`absolute inset-0 transition-opacity duration-1000 ${k === i ? 'opacity-100 z-10' : 'opacity-0'}`} aria-hidden={k !== i} role="group" aria-roledescription={tr('diapositive')} aria-label={tr('{k} sur {length}', { k: k + 1, length: slides.length })}>
-          <img src={s.img} alt="" className={`absolute inset-0 size-full md:left-auto md:w-[62%] object-cover object-[50%_18%]`} loading={k ? 'lazy' : 'eager'} decoding="async" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#13204F] via-[#13204F]/75 to-[#13204F]/20 md:bg-gradient-to-r md:from-38% md:via-[#13204F]/70 md:via-58% md:to-[#13204F]/5" />
-          <div className="relative h-full flex flex-col justify-end md:justify-center p-5 pb-14 md:px-9 md:pb-14 max-w-[470px]">
-            {k === i && (
-              <>
-                <p className="chip bg-white/15 text-white w-fit animate-fade-up">{tr(s.kicker)}</p>
-                <h2 className="font-display text-[22px] md:text-[28px] font-extrabold leading-[1.14] mt-3 animate-fade-up" style={{ animationDelay: '80ms' }}>{tr(s.title)}</h2>
-                <p className="mt-3 text-sm md:text-[15px] text-white/90 animate-fade-up" style={{ animationDelay: '160ms' }}>{tr(s.text)}</p>
-                <Link prefetch="intent" to={s.to} className="btn-primary w-fit mt-5 press animate-fade-up" style={{ animationDelay: '240ms' }} tabIndex={k === i ? 0 : -1}>{tr(s.cta)}</Link>
-              </>
-            )}
-          </div>
-        </div>
-      ))}
-      {children && <div className="hidden md:block absolute z-20 left-12 bottom-14 w-[440px]">{children}</div>}
-      <div className="absolute z-20 bottom-1 left-3 md:left-7 flex items-center">
-        {slides.map((s, k) => (
-          <button key={s.title} onClick={() => go(k)} aria-label={tr('Diapositive {k}', { k: k + 1 })} aria-current={k === i}
-            className="size-11 flex items-center justify-center"><span className={`h-1 w-7 rounded-sm ${k === i ? 'bg-[#F0642B]' : 'bg-white/45'}`} /></button>
-        ))}
-      </div>
-      <div className="absolute z-20 bottom-3 right-4 hidden md:flex gap-2">
-        <button onClick={() => go(i - 1)} aria-label={tr('Précédent')} className="size-10 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center"><ChevronLeft className="size-5" /></button>
-        <button onClick={() => go(i + 1)} aria-label={tr('Suivant')} className="size-10 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center"><ChevronRight className="size-5" /></button>
-      </div>
-    </section>
-  );
-}
 
 // Anneau de progression (solde de crédits, essai)
 export function Ring({ value, max, size = 96, stroke = 9, color = 'var(--color-turquoise)', children }: { value: number; max: number; size?: number; stroke?: number; color?: string; children?: React.ReactNode }) {

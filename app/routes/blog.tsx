@@ -20,7 +20,7 @@ export default function Blog() {
       <Banner img={post.img} title={post.title} text={post.intro} />
       <article className="container-x py-10"><div className="max-w-[720px] mx-auto space-y-5">
         {post.body.map((p) => <p key={p} className="text-[15px] leading-relaxed">{tr(p)}</p>)}
-        <img src={`/demo/${post.img2}`} alt="" className="w-full max-h-[400px] object-cover rounded-[14px]" loading="lazy" decoding="async" />
+        <img src={`/photos/${post.img2}`} alt="" className="w-full max-h-[400px] object-cover rounded" loading="lazy" decoding="async" />
         <Link prefetch="intent" to="/blog" className="btn-ghost"><ArrowLeft className="size-4" />{tr('Tous Les Conseils')}</Link>
       </div></article>
     </>
@@ -31,7 +31,7 @@ export default function Blog() {
       <section className="container-x py-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
         {BLOG.map((b) => (
           <Link prefetch="intent" key={b.id} to={`/blog/${b.id}`} className="card overflow-hidden hover:border-accent transition-colors">
-            <img src={`/demo/${b.img}.webp`} alt="" className="h-52 w-full object-cover object-[50%_30%]" loading="lazy" decoding="async" />
+            <img src={`/photos/${b.img}.webp`} alt="" className="h-52 w-full object-cover object-[50%_30%]" loading="lazy" decoding="async" />
             <div className="p-5 text-center"><h2 className="font-display font-bold text-[15px] text-titre">{tr(b.title)}</h2><p className="text-sm text-muted mt-2">{tr(b.intro)}</p></div>
           </Link>
         ))}

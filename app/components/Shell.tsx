@@ -43,16 +43,17 @@ export function Header({ me, cats }: { me: any; cats: Cat[] }) {
   const [menu, setMenu] = useState(false);
   useEffect(() => setMenu(false), [loc.pathname, loc.search]);
   return (
-    <header className="sticky top-0 z-40 bg-fond border-b border-line">
-      <div className="container-x flex items-center gap-2 md:gap-4 h-16 md:h-[72px]">
-        <Logo />
-        <Form action="/recherche" className="hidden md:flex flex-1 min-w-0 max-w-[520px] h-11 items-center rounded-xl border-[1.5px] border-[#8D93AB] pl-3 focus-within:border-ok transition-colors" role="search">
-          <Search className="size-[19px] text-muted shrink-0" />
-          <input key={q} name="q" type="search" defaultValue={q} placeholder={tr('Rechercher un article ou une boutique')} className="flex-1 min-w-0 h-full bg-transparent px-3 text-sm outline-none placeholder:text-muted" aria-label={tr('Rechercher')} />
+    <header className="sticky top-0 z-40 bg-surf border-b border-line">
+      <div className="bg-[#1B2A6B] text-white">
+      <div className="container-x flex items-center gap-2 md:gap-5 h-16 md:h-[76px]">
+        <Logo light />
+        <Form action="/recherche" className="hidden md:flex flex-1 min-w-0 h-11 items-stretch rounded bg-white text-[#161C3A] overflow-hidden focus-within:ring-3 focus-within:ring-[#F0642B]" role="search">
+          <input key={q} name="q" type="search" defaultValue={q} placeholder={tr('Rechercher un article ou une boutique')} className="flex-1 min-w-0 h-full bg-transparent px-4 text-[15px] outline-none placeholder:text-[#535A78]" aria-label={tr('Rechercher')} />
+          <button className="w-14 shrink-0 bg-[#E0521A] hover:bg-[#C94310] text-white flex items-center justify-center transition-colors" aria-label={tr('Rechercher')}><Search className="size-5" /></button>
         </Form>
-        <div className="ml-auto flex items-center gap-1 lg:gap-2 text-ink-2 shrink-0">
-          <ChoixPays className="hidden md:flex min-h-11 px-2 rounded-full items-center gap-1.5 text-[13px] font-semibold hover:bg-sable transition-colors" />
-          <ThemeButton className="hidden md:flex size-11 rounded-full items-center justify-center hover:bg-sable transition-colors" />
+        <div className="ml-auto flex items-center gap-1 lg:gap-2 shrink-0">
+          <ChoixPays className="hidden md:flex min-h-11 px-2 rounded-full items-center gap-1.5 text-[13px] font-semibold hover:bg-white/10 transition-colors" />
+          <ThemeButton className="hidden md:flex size-11 rounded-full items-center justify-center hover:bg-white/10 transition-colors" />
           {me ? (
             <>
               <NavIcon to="/compte/favoris" label={tr('Favoris')} className="hidden lg:flex"><Heart className="size-5" /></NavIcon>
@@ -61,15 +62,16 @@ export function Header({ me, cats }: { me: any; cats: Cat[] }) {
               <UserMenu me={me} />
             </>
           ) : (
-            <Link prefetch="intent" to="/connexion" className="btn-ghost px-3 whitespace-nowrap max-[359px]:px-2"><span className="max-[399px]:hidden">{tr('Se Connecter')}</span><span className="min-[400px]:hidden">{tr('Entrer')}</span></Link>
+            <Link prefetch="intent" to="/connexion" className="btn px-3 whitespace-nowrap text-white hover:bg-white/10 max-[359px]:px-2"><span className="max-[399px]:hidden">{tr('Se Connecter')}</span><span className="min-[400px]:hidden">{tr('Entrer')}</span></Link>
           )}
           <Link prefetch="intent" to="/ma-boutique/annonces/nouvelle" aria-label={tr('Poser Une Annonce')} className="hidden md:inline-flex btn-primary px-3 xl:px-4"><Plus className="size-4" strokeWidth={2.4} /><span className="hidden xl:inline">{tr('Poser Une Annonce')}</span></Link>
-          <button type="button" className="lg:hidden size-11 rounded-full flex items-center justify-center text-titre hover:bg-sable" onClick={() => setMenu(!menu)} aria-expanded={menu} aria-controls="menu-site" aria-label={menu ? tr('Fermer le menu') : tr('Ouvrir le menu')}>
+          <button type="button" className="lg:hidden size-11 rounded-full flex items-center justify-center text-white hover:bg-white/10" onClick={() => setMenu(!menu)} aria-expanded={menu} aria-controls="menu-site" aria-label={menu ? tr('Fermer le menu') : tr('Ouvrir le menu')}>
             {menu ? <X className="size-6" /> : <Menu className="size-6" />}</button>
         </div>
       </div>
-      <nav className="hidden lg:block border-t border-line/70" aria-label={tr('Menu principal')}>
-        <ul className="container-x flex gap-1 [&>li:first-child]:-ml-3">
+      </div>
+      <nav className="hidden lg:block" aria-label={tr('Menu principal')}>
+        <ul className="container-x flex justify-center gap-2">
           <CategoryMenu cats={cats} />
           {NAV.map(([l, to]) => <li key={to}><NavLink prefetch="intent" to={to} className={navCls}>{tr(l)}</NavLink></li>)}
         </ul>
@@ -88,7 +90,7 @@ export function Header({ me, cats }: { me: any; cats: Cat[] }) {
     </header>
   );
 }
-const navCls = ({ isActive }: { isActive: boolean }) => `flex items-center h-11 px-3 rounded-[10px] text-sm font-semibold whitespace-nowrap transition-colors ${isActive ? 'bg-orange-50 text-accent-d' : 'text-ink hover:bg-sable'}`;
+const navCls = ({ isActive }: { isActive: boolean }) => `flex items-center h-12 px-4 text-[15px] font-semibold whitespace-nowrap border-b-3 transition-colors ${isActive ? 'border-orange text-titre' : 'border-transparent text-ink hover:border-line'}`;
 
 // Menu du compte (avatar + chevron) : profil, achats, boutique, administration, déconnexion
 function UserMenu({ me }: { me: any }) {
@@ -105,7 +107,7 @@ function UserMenu({ me }: { me: any }) {
   const item = 'flex items-center gap-3 px-3 py-3 rounded-xl text-sm text-ink-2 hover:bg-sable';
   return (
     <div className="relative hidden md:block">
-      <button onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-haspopup="menu" className="flex items-center gap-1 p-1 rounded-full hover:bg-sable" aria-label={tr('Menu du compte')}>
+      <button onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-haspopup="menu" className="flex items-center gap-1 p-1 rounded-full hover:bg-white/10" aria-label={tr('Menu du compte')}>
         <span className="size-[34px] rounded-full bg-orange text-white flex items-center justify-center text-[13px] font-semibold">{ini}</span>
         <ChevronDown className={`size-3.5 transition-transform ${open ? 'rotate-180' : ''}`} strokeWidth={2.2} />
       </button>
@@ -133,9 +135,9 @@ function UserMenu({ me }: { me: any }) {
 
 function NavIcon({ to, label, count, children, className = '' }: any) {
   return (
-    <Link prefetch="intent" to={to} className={`relative size-11 rounded-full items-center justify-center text-ink-2 hover:bg-sable hover:text-titre transition-colors ${className || 'flex'}`} aria-label={label}>
+    <Link prefetch="intent" to={to} className={`relative size-11 rounded-full items-center justify-center hover:bg-white/10 transition-colors ${className || 'flex'}`} aria-label={label}>
       {children}
-      {count > 0 && <span className="absolute top-1 right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-orange text-white text-[12px] font-bold flex items-center justify-center ring-2 ring-surf">{count > 9 ? '9+' : count}</span>}
+      {count > 0 && <span className="absolute top-1 right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-orange text-white text-[12px] font-bold flex items-center justify-center ring-2 ring-[#1B2A6B]">{count > 9 ? '9+' : count}</span>}
     </Link>
   );
 }
@@ -177,7 +179,7 @@ export function TabBar({ me }: { me: any }) {
       <NavLink prefetch="intent" to="/" end className={cls}><House className="size-5" />{tr('Accueil')}</NavLink>
       <NavLink prefetch="intent" to="/recherche" className={cls}><Search className="size-5" />{tr('Chercher')}</NavLink>
       <Link prefetch="intent" to="/ma-boutique/annonces/nouvelle" className={tab} aria-label={tr('Poser Une Annonce')}>
-        <span className="size-11 rounded-[14px] bg-orange text-white flex items-center justify-center"><Plus className="size-6" /></span>
+        <span className="size-11 rounded bg-orange text-white flex items-center justify-center"><Plus className="size-6" /></span>
       </Link>
       <NavLink prefetch="intent" to="/messages" className={cls}>
         <span className="relative"><MessageCircle className="size-5" />{me?.unread?.messages > 0 && <span className="absolute -top-1 -right-2 size-2.5 rounded-full bg-orange" />}</span>{tr('Tsena Chat')}
@@ -210,12 +212,11 @@ export function Footer() {
   const { tr } = useTr();
   const lk = 'inline-flex items-center min-h-11 md:min-h-9 hover:text-white hover:underline';
   return (
-    <footer className="bg-[#13204F] text-[#E6E9F8] text-sm pb-20 md:pb-0">
-      <div className="auvent mb-7" aria-hidden="true" />
+    <footer className="bg-[#13204F] text-[#E6E9F8] text-sm pt-8 pb-20 md:pb-0">
       <div className="container-x">
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3 pb-7">
           <Logo light />
-          <a href={ASV} {...ext} className="inline-flex items-center gap-2 bg-white text-[#13204F] rounded-[10px] pl-2 pr-3 min-h-11 font-bold text-[13px]"><img src="/icons/logo-asv.png" alt="" width={34} height={34} className="size-[34px] object-contain" loading="lazy" />{tr('Produit d’ASV')}</a>
+          <a href={ASV} {...ext} className="inline-flex items-center gap-2 bg-white text-[#13204F] rounded pl-2 pr-3 min-h-11 font-bold text-[13px]"><img src="/icons/logo-asv.png" alt="" width={34} height={34} className="size-[34px] object-contain" loading="lazy" />{tr('Produit d’ASV')}</a>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-x-6 gap-y-7 pb-7">
           {FOOT.map(([title, links]) => (
@@ -235,7 +236,7 @@ export function Footer() {
           </div>
         </div>
         <div className="border-t border-[#35417B] py-3 flex flex-wrap items-center justify-between gap-x-5 text-[13px]">
-          <a href={ASV} {...ext} className={lk}>{tr('© {YEAR} African Silicon Valley', { YEAR })}</a>
+          <p className="flex flex-wrap items-center gap-x-1.5">© {YEAR} <Link to="/" className={lk}>{tr('Tsena Market')}</Link> By <a href={ASV} {...ext} className={lk}>African Silicon Valley</a></p>
           <p className="flex flex-wrap gap-x-4">
             {[[tr('Confidentialité'), 'confidentialite'], [tr('Cookies'), 'cookies'], [tr('Conditions'), 'conditions'], [tr('Témoignages'), 'temoignages'], [tr('Soutenir'), 'soutenir']].map(([l, k]) => (
               <Link prefetch="intent" key={k} to={`/pages/${k}`} className={lk}>{l}</Link>
