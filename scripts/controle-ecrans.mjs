@@ -82,6 +82,8 @@ await Promise.all(Array.from({ length: Number(process.env.PAGES_EN_PARALLELE || 
     p.on('pageerror', (e) => add(path, 'erreur', e.message.slice(0, 120), theme));
     p.on('console', (m) => m.type() === 'error' && !/404/.test(m.text()) && add(path, 'console', m.text().slice(0, 140), theme));
     const r = await p.goto(SITE + path, { waitUntil: 'load' });
+    // Les blocs sous l'écran ne sont dessinés qu'au défilement : tout dessiner ici pour tout contrôler
+    await p.addStyleTag({ content: '.dessin-differe, .plus-bas > * { content-visibility: visible !important; }' });
     if (r.status() >= 400 && path !== '/page-inconnue') add(path, 'statut', String(r.status()), theme);
     await p.waitForTimeout(700);
     for (const w of WIDTHS) {

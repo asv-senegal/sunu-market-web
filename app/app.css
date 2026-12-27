@@ -246,3 +246,7 @@ button[aria-busy="true"]::before { content: ""; width: 1em; height: 1em; flex-sh
 .moi-carte { width: 20px; height: 20px; border-radius: 50%; background: #2B5C9E; border: 3px solid #fff; box-shadow: 0 0 0 6px rgb(43 92 158 / .25); }
 .maplibregl-ctrl-group button { width: 40px !important; height: 40px !important; }
 .maplibregl-ctrl-attrib { font-size: 11px; color: #161C3A; }
+
+/* Blocs sous l'écran : le navigateur ne les dessine qu'à l'approche du défilement */
+.dessin-differe, .plus-bas > section, .plus-bas > .card { content-visibility: auto; contain-intrinsic-size: auto 420px; }
+@media print { .dessin-differe, .plus-bas > * { content-visibility: visible; } }

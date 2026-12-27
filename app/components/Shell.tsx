@@ -146,17 +146,26 @@ function NavIcon({ to, label, count, children, className = '' }: any) {
   );
 }
 
+// Contenu des panneaux de catégories : absent du premier affichage (120 liens de moins à lire et à dessiner),
+// ajouté dès que la souris ou le clavier entre dans le menu
+function usePanneaux() {
+  const [prets, setPrets] = useState(false);
+  const ouvrir = () => setPrets(true);
+  return { prets, approche: { onPointerEnter: ouvrir, onFocus: ouvrir } };
+}
+
 // « Catégories » : panneau des 12 catégories et de leurs sous-catégories, au survol ou au clavier
 function CategoryMenu({ cats }: { cats: Cat[] }) {
   const { tr } = useTr();
   // Après un clic, le panneau reste fermé tant que la souris ne quitte pas l'onglet
   const [shut, setShut] = useState(false);
+  const { prets, approche } = usePanneaux();
   const open = shut ? 'pointer-events-none' : 'group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100';
   return (
-    <li className="group" onMouseLeave={() => setShut(false)} onClick={(e) => { if ((e.target as HTMLElement).closest('a')) { setShut(true); (document.activeElement as HTMLElement | null)?.blur(); } }}>
+    <li className="group" {...approche} onMouseLeave={() => setShut(false)} onClick={(e) => { if ((e.target as HTMLElement).closest('a')) { setShut(true); (document.activeElement as HTMLElement | null)?.blur(); } }}>
       <NavLink prefetch="intent" to="/categories" className={navCls}>{tr('Catégories')}<ChevronDown className="size-4 ml-1" /></NavLink>
-      <div data-megamenu className={`invisible opacity-0 ${open} transition duration-200 delay-75 absolute left-0 right-0 top-full bg-surf border-t border-line shadow-xl`}>
-        <div className="container-x columns-5 gap-6 py-5 max-h-[calc(100dvh-150px)] overflow-y-auto">
+      {prets && <div data-megamenu className={`invisible opacity-0 ${open} transition duration-200 delay-75 absolute left-0 right-0 top-full bg-surf border-t border-line shadow-xl max-h-[calc(100dvh-130px)] overflow-y-auto`}>
+        <div className="container-x columns-5 gap-6 py-5">
           {cats.map((c) => {
             const Icon = CAT_ICON[c.icon] || Shapes;
             return (
@@ -167,7 +176,7 @@ function CategoryMenu({ cats }: { cats: Cat[] }) {
             );
           })}
         </div>
-      </div>
+      </div>}
     </li>
   );
 }
@@ -175,21 +184,22 @@ function CategoryMenu({ cats }: { cats: Cat[] }) {
 // Accueil : colonne des catégories à gauche. Au survol ou au clavier, les sous-catégories s'ouvrent par-dessus la bannière.
 export function CatColumn({ cats }: { cats: Cat[] }) {
   const { tr } = useTr();
+  const { prets, approche } = usePanneaux();
   return (
-    <nav aria-label={tr('Catégories')} className="hidden lg:block relative card py-1.5 z-20">
+    <nav aria-label={tr('Catégories')} {...approche} className="hidden lg:block relative card py-1.5 z-20">
       <ul className="h-full flex flex-col justify-between">
         {cats.map((c) => {
           const Icon = CAT_ICON[c.icon] || Shapes;
           return (
             <li key={c.slug} className="group/cat">
               <Link prefetch="intent" to={catHref(c)} className="flex items-center gap-2.5 h-9 px-3.5 text-sm font-semibold text-ink group-hover/cat:bg-orange-50 group-hover/cat:text-accent-d transition-colors"><Icon className="size-[18px] text-accent shrink-0" /><span className="flex-1 truncate">{c.name}</span><ChevronRight className="size-4 text-muted" /></Link>
-              <div className="invisible opacity-0 group-hover/cat:visible group-hover/cat:opacity-100 group-focus-within/cat:visible group-focus-within/cat:opacity-100 transition-opacity duration-150 delay-75 absolute left-full top-0 min-h-full w-[560px] bg-surf border border-line shadow-xl rounded p-5">
+              {prets && <div className="invisible opacity-0 group-hover/cat:visible group-hover/cat:opacity-100 group-focus-within/cat:visible group-focus-within/cat:opacity-100 transition-opacity duration-150 delay-75 absolute left-full top-0 min-h-full w-[560px] bg-surf border border-line shadow-xl rounded p-5">
                 <p className="font-display font-extrabold text-[17px] text-titre mb-3">{c.name}</p>
                 <div className="grid grid-cols-[1fr_1fr_150px] gap-5">
                   <ul className="col-span-2 columns-2 gap-5 text-sm">{c.subs.map((x) => <li key={x.slug} className="break-inside-avoid"><Link to={catHref(c, x.slug)} className="block py-1.5 text-ink-2 hover:text-accent hover:underline">{x.name}</Link></li>)}</ul>
                   <img src={`/photos/${CAT_IMG[c.slug]}.webp`} alt="" loading="lazy" decoding="async" className="w-full h-44 object-cover rounded" />
                 </div>
-              </div>
+              </div>}
             </li>
           );
         })}
