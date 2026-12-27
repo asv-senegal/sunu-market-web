@@ -43,3 +43,12 @@
 32550092 supermarket2
 14818465 cars_parked
 274506 football
+5081918 bn_telephone
+30661401 bn_livreur
+17870116 bn_epices
+5830695 bn_couture
+2360530 bn_perles
+17994477 bn_artisan
+38909252 bn_lagos
+33203798 bn_hero
+30805244 bn_tissus

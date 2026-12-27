@@ -1,4 +1,4 @@
-// Liste déroulante de Sunu-Market : remplace le <select> natif, impossible à styler de façon homogène.
+// Liste déroulante de Tsena Market : remplace le <select> natif, impossible à styler de façon homogène.
 // - Accessible : rôles combobox/listbox, flèches, Entrée, Échap, Début/Fin, recherche par première lettre.
 // - Compatible formulaires : champ caché `name`, `required` validé par le navigateur, `autoSubmit` pour les filtres.
 // - Contrôlé (value + onChange) ou non contrôlé (defaultValue).
@@ -118,15 +118,15 @@ export function Select({ name, options, value, defaultValue, onChange, placehold
     }
   };
 
-  const h = size === 'sm' ? 'h-9 text-xs' : 'h-11 text-sm';
+  const h = size === 'sm' ? 'h-11 md:h-9 text-xs' : 'h-11 text-sm';
   return (
     <div ref={root} className={`relative ${className}`} onKeyDown={onKey}>
       <button ref={btn} id={id} type="button" disabled={disabled} role="combobox" aria-haspopup="listbox" aria-expanded={open} aria-controls={listId}
         aria-label={rest['aria-label']} onClick={() => setOpen((o) => !o)}
-        className={`w-full ${h} rounded-xl border bg-white pl-3 pr-9 text-left flex items-center transition-[border-color,box-shadow] duration-200 disabled:opacity-50 disabled:cursor-not-allowed
+        className={`w-full ${h} rounded-xl border bg-surf pl-3 pr-9 text-left flex items-center transition-[border-color,box-shadow] duration-200 disabled:opacity-50 disabled:cursor-not-allowed
           ${open ? 'border-turquoise ring-4 ring-turquoise/15' : 'border-sable-dark hover:border-indigo/30'}`}>
-        <span className={`truncate ${selected ? 'text-ink' : 'text-muted/80'}`}>{selected ? selected.label : placeholder}</span>
-        <ChevronDown className={`absolute right-3 size-4 text-muted transition-transform duration-200 ${open ? 'rotate-180 text-turquoise' : ''}`} />
+        <span className={`truncate ${selected ? 'text-ink' : 'text-muted'}`}>{selected ? selected.label : placeholder}</span>
+        <ChevronDown className={`absolute right-3 size-4 text-muted transition-transform duration-200 ${open ? 'rotate-180 text-ok' : ''}`} />
       </button>
       {/* Valeur envoyée avec le formulaire ; reste « focusable » pour la validation required du navigateur */}
       <input ref={hidden} name={name} value={current} required={required} tabIndex={-1} aria-hidden="true" onChange={() => {}}
@@ -135,29 +135,29 @@ export function Select({ name, options, value, defaultValue, onChange, placehold
         <>
           {!desktop && <div className="fixed inset-0 z-[70] bg-indigo/30 animate-[fade-in_.15s_ease-out]" onClick={() => setOpen(false)} aria-hidden="true" />}
           <div ref={panel} onKeyDown={onKey} style={desktop ? { left: pos.left, width: pos.width, top: pos.top, bottom: pos.bottom } : undefined}
-            className={`fixed z-[71] bg-white border border-sable-dark shadow-[0_18px_40px_-16px_rgb(27_42_107/0.35)] overflow-hidden
+            className={`fixed z-[71] bg-surf border border-sable-dark shadow-[0_18px_40px_-16px_rgb(27_42_107/0.35)] overflow-hidden
             ${desktop ? `rounded-xl ${up ? 'origin-bottom' : 'origin-top'} animate-[dropdown_.16s_cubic-bezier(.2,.8,.2,1)_both]`
               : 'inset-x-0 bottom-0 rounded-t-3xl pb-[env(safe-area-inset-bottom)] animate-[slide-up-sheet_.28s_cubic-bezier(.2,.8,.2,1)_both]'}`}>
-            {!desktop && <div className="mx-auto mt-2.5 mb-1 h-1 w-10 rounded-full bg-sable-dark" aria-hidden="true" />}
+            {!desktop && <div className="mx-auto mt-2 mb-1 h-1 w-10 rounded-full bg-sable-dark" aria-hidden="true" />}
             {showSearch && (
               <div className="p-2 border-b border-sable-dark relative">
                 <Search className="absolute left-5 top-1/2 -translate-y-1/2 size-4 text-muted" />
                 <input autoFocus={desktop} value={q} onChange={(e) => { setQ(e.target.value); setActive(0); }} placeholder="Rechercher…" aria-label="Filtrer la liste"
-                  className="w-full h-9 rounded-lg bg-sable pl-9 pr-3 text-sm outline-none focus:ring-2 focus:ring-turquoise/30" />
+                  className="w-full h-11 md:h-9 rounded-lg bg-sable pl-9 pr-3 text-sm outline-none focus:ring-2 focus:ring-turquoise/30" />
               </div>
             )}
             <ul ref={list} id={listId} role="listbox" aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
-              className={`${desktop ? 'max-h-64' : 'max-h-[55vh]'} overflow-y-auto overscroll-contain p-1.5`}>
-              {shown.length === 0 && <li className="px-3 py-2.5 text-sm text-muted">Aucun résultat</li>}
+              className={`${desktop ? 'max-h-64' : 'max-h-[55vh]'} overflow-y-auto overscroll-contain p-2`}>
+              {shown.length === 0 && <li className="px-3 py-3 text-sm text-muted">Aucun résultat</li>}
               {shown.map((o, i) => {
                 const sel = o.value === current;
                 return (
                   <li key={o.value + i} id={`${listId}-${i}`} data-i={i} role="option" aria-selected={sel} aria-disabled={o.disabled}
                     onMouseEnter={() => setActive(i)} onMouseDown={(e) => e.preventDefault()} onClick={() => choose(o)}
                     className={`flex items-center gap-2 rounded-lg px-3 ${desktop ? 'py-2' : 'py-3'} text-sm cursor-pointer select-none transition-colors duration-100
-                      ${o.disabled ? 'opacity-40 cursor-not-allowed' : ''} ${i === active ? 'bg-indigo-50 text-indigo' : 'text-ink'} ${sel ? 'font-semibold' : ''}`}>
+                      ${o.disabled ? 'opacity-40 cursor-not-allowed' : ''} ${i === active ? 'bg-indigo-50 text-titre' : 'text-ink'} ${sel ? 'font-semibold' : ''}`}>
                     <span className="flex-1 min-w-0"><span className="block truncate">{o.label}</span>{o.hint && <span className="block text-xs text-muted truncate">{o.hint}</span>}</span>
-                    {sel && <Check className="size-4 text-turquoise shrink-0 animate-pop" />}
+                    {sel && <Check className="size-4 text-ok shrink-0 animate-pop" />}
                   </li>
                 );
               })}

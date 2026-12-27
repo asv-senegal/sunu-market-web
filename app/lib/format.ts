@@ -4,12 +4,12 @@ export const CONDITION: Record<string, string> = { new: 'Neuf', like_new: 'Comme
 export const PAY: Record<string, string> = { wave: 'Wave', orange_money: 'Orange Money', cash: 'Espèces' };
 export const DELIVERY: Record<string, string> = { hand: 'Remise En Main Propre', delivery: 'Livraison', pickup: 'Retrait En Boutique' };
 export const ORDER_STATUS: Record<string, { label: string; cls: string }> = {
-  new: { label: 'Nouvelle', cls: 'bg-orange-50 text-orange-dark' },
-  accepted: { label: 'Acceptée', cls: 'bg-indigo-50 text-indigo' },
-  scheduled: { label: 'Remise Prévue', cls: 'bg-indigo-50 text-indigo' },
-  completed: { label: 'Terminée', cls: 'bg-turquoise-50 text-turquoise' },
-  declined: { label: 'Refusée', cls: 'bg-red-50 text-red-700' },
-  cancelled: { label: 'Annulée', cls: 'bg-gray-100 text-gray-600' },
+  new: { label: 'Nouvelle', cls: 'bg-orange-50 text-accent-d' },
+  accepted: { label: 'Acceptée', cls: 'bg-indigo-50 text-titre' },
+  scheduled: { label: 'Remise Prévue', cls: 'bg-indigo-50 text-titre' },
+  completed: { label: 'Terminée', cls: 'bg-turquoise-50 text-ok' },
+  declined: { label: 'Refusée', cls: 'bg-errf text-err' },
+  cancelled: { label: 'Annulée', cls: 'bg-sable-2 text-muted' },
 };
 export const REPORT_REASON: Record<string, string> = {
   not_received: 'Article Non Reçu', not_as_described: 'Non Conforme À L’Annonce', scam: 'Tentative D’Arnaque',

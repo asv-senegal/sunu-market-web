@@ -93,7 +93,7 @@ Create an **empty private repository** on GitHub (for example `sunu-market-web`)
 ```bash
 git init
 git add .
-git commit -m "Site Sunu-Market"
+git commit -m "Site Tsena Market"
 git branch -M main
 git remote add origin https://github.com/<your-account>/sunu-market-web.git
 git push -u origin main

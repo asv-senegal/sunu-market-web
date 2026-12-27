@@ -1,29 +1,84 @@
-// Pages d'information du pied de page. Contenus provisoires à compléter par l'équipe.
+// Pages d'information du pied de page (contenus dans ~/lib/pages)
 import { Link, useLoaderData, data } from 'react-router';
+import { BadgeCheck, Ban, Camera, ChevronDown, CircleHelp, CircleUser, Clock, Gauge, Globe, GraduationCap, HandCoins, HandHeart, Handshake, IdCard, Image, KeyRound, Lightbulb, MapPin, Megaphone, MessageCircle, Moon, Plug, Plus, Share2, ShieldCheck, ShoppingBag, Sparkles, Star, Store, Tags, Truck } from 'lucide-react';
+import { PAGES, type InfoPage } from '~/lib/pages';
+import { fcfa } from '~/lib/format';
+import { Auvent, Banner, Empty } from '~/components/ui';
 
-const PAGES: Record<string, { title: string; body: string[] }> = {
-  'a-propos': { title: 'À Propos De Nous', body: ['Sunu-Market (« notre marché » en wolof) est le centre commercial en ligne de Dakar : chaque commerçant vérifié y tient sa boutique, et chaque membre peut acheter et vendre.', 'Sunu-Market est une start-up sénégalaise incubée par ASV-Sénégal.'] },
-  'comment-ca-marche': { title: 'Comment Ça Marche', body: ['1- Inscrivez-vous et faites vérifier votre identité : c’est obligatoire pour garantir des comptes de confiance.', '2- Trouvez un article et échangez avec le commerçant dans SM-Chat.', '3- Envoyez votre commande, convenez de la remise, puis payez directement le commerçant (Wave, Orange Money ou espèces). Sunu-Market ne prend aucune commission sur vos achats.'] },
-  abonnement: { title: 'Abonnement', body: ['Acheter sur Sunu-Market est gratuit. L’abonnement concerne uniquement les membres qui ouvrent une boutique.', 'Après 14 jours d’essai gratuit, la boutique coûte 2 500 FCFA par an, payables par Wave ou Orange Money.'] },
-  campagnes: { title: 'Lancer Une Campagne', body: ['Les campagnes promotionnelles permettront de faire connaître votre boutique. Tarifs et conditions : à confirmer.'] },
-  'mise-en-avant': { title: 'Mettre Un Produit En Avant', body: ['La mise en avant place votre article en tête des résultats, sur l’accueil et dans les espaces stratégiques. Tarifs : à confirmer.'] },
-  faq: { title: 'Foire Aux Questions', body: ['Pourquoi la vérification est-elle obligatoire ? Pour que chaque membre sache qu’il échange avec une personne réelle.', 'Sunu-Market encaisse-t-il mon paiement ? Non. Vous payez directement le commerçant ; Sunu-Market ne rembourse pas, mais examine chaque signalement.', 'Mes documents d’identité sont-ils conservés ? Non : ils sont supprimés dès que la vérification est décidée (loi n° 2008-12 sur les données personnelles).'] },
-  confidentialite: { title: 'Confidentialité', body: ['Sunu-Market applique la loi n° 2008-12 sur la protection des données personnelles. Nous collectons uniquement les données nécessaires au service. Les pièces d’identité et selfies sont supprimés après la décision de vérification.', 'Politique complète : à rédiger et à faire valider par un juriste.'] },
-};
+const ICONS: Record<string, any> = { 'badge-check': BadgeCheck, ban: Ban, camera: Camera, 'circle-user': CircleUser, clock: Clock, gauge: Gauge, globe: Globe, 'graduation-cap': GraduationCap, 'hand-coins': HandCoins, 'hand-heart': HandHeart, handshake: Handshake, 'id-card': IdCard, 'key-round': KeyRound, lightbulb: Lightbulb, 'map-pin': MapPin, megaphone: Megaphone, 'message-circle': MessageCircle, moon: Moon, plug: Plug, plus: Plus, 'share-2': Share2, 'shield-check': ShieldCheck, 'shopping-bag': ShoppingBag, sparkles: Sparkles, star: Star, store: Store, tags: Tags, truck: Truck };
 
-export async function loader({ params }: any) {
-  const p = PAGES[params.slug];
-  return { slug: params.slug, page: p || { title: params.slug.split('-').map((w: string) => w[0].toUpperCase() + w.slice(1)).join(' '), body: ['Cette page sera bientôt disponible.'] } };
+export function loader({ params }: any) {
+  const page = Object.hasOwn(PAGES, params.slug) ? PAGES[params.slug] : null;
+  if (!page) throw data('Page introuvable.', { status: 404 });
+  return { page };
 }
-export const meta = ({ data: d }: any) => [{ title: `${d?.page?.title} | Sunu-Market` }];
+export const meta = ({ data: d }: any) => [{ title: `${d?.page?.title || 'Page Introuvable'} | Tsena Market` }, { name: 'description', content: d?.page?.text }];
+
+const Cta = ({ cta: [label, to] }: { cta: InfoPage['cta'] }) => to.startsWith('/')
+  ? <Link prefetch="intent" to={to} className="btn-primary">{label}</Link>
+  : <a href={to} target="_blank" rel="noopener" className="btn-primary">{label}</a>;
 
 export default function Page() {
-  const { page } = useLoaderData<typeof loader>();
+  const { page: p } = useLoaderData<typeof loader>();
   return (
-    <div className="container-x py-10 max-w-3xl">
-      <h1 className="font-display text-3xl font-bold text-indigo mb-6">{page.title}</h1>
-      <div className="card p-6 space-y-4 text-ink/85 leading-relaxed">{page.body.map((p, i) => <p key={i}>{p}</p>)}</div>
-      <Link prefetch="intent" to="/" className="btn-ghost mt-6">Retour À L’Accueil</Link>
-    </div>
+    <>
+      <Banner img={p.img} title={p.title} text={p.text}>{p.pricing && <Cta cta={p.cta} />}</Banner>
+      {p.pricing && <Pricing />}
+      <section className={`py-10 ${p.pricing ? 'bg-sable' : ''}`}>
+        <div className="container-x grid md:grid-cols-2 gap-8 items-start">
+          <div className="space-y-6">
+            {p.pricing && <h2 className="font-display text-lg md:text-xl font-extrabold text-titre">Ouvrir En Trois Étapes</h2>}
+            {p.soon && <p className="rounded-xl bg-warnf text-warn text-sm p-4 flex gap-2"><Clock className="size-5 shrink-0" /><span><b>Bientôt Disponible.</b> {p.soon}</span></p>}
+            {p.blocs?.map(([icon, t, txt]) => { const Icon = ICONS[icon]; return (
+              <div key={t} className="flex gap-4">
+                <span className="size-14 rounded-[14px] bg-orange-50 text-accent-d flex items-center justify-center shrink-0"><Icon className="size-6" /></span>
+                <div><h2 className="font-display font-bold text-[15px] text-titre">{t}</h2><p className="text-sm text-muted mt-1 leading-relaxed">{txt}</p></div>
+              </div>
+            ); })}
+            {p.faq && (
+              <div>
+                <h2 className="font-display text-lg font-extrabold text-titre flex items-center gap-2 mb-2"><CircleHelp className="size-5 text-accent" />Questions Fréquentes</h2>
+                {p.faq.map(([q, r], i) => (
+                  <details key={q} open={!i} className="border-b border-line group"><summary className="min-h-14 flex items-center justify-between gap-3 font-bold text-sm cursor-pointer list-none [&::-webkit-details-marker]:hidden">{q}<ChevronDown className="size-5 shrink-0 transition-transform group-open:rotate-180" /></summary><p className="pb-5 text-sm text-muted leading-relaxed">{r}</p></details>
+                ))}
+              </div>
+            )}
+            {p.empty && <Empty title={p.empty[0]} text={p.empty[1]} />}
+          </div>
+          <div className="space-y-4">
+            <img src={`/demo/${p.img2}.webp`} alt="" className="w-full max-h-[400px] object-cover rounded-[14px]" loading="lazy" decoding="async" />
+            {!p.pricing && <Cta cta={p.cta} />}
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+function Pricing() {
+  const features: [any, string][] = [[Store, 'Une boutique à votre couleur'], [Tags, 'Annonces illimitées'], [BadgeCheck, 'Badge Compte Vérifié'], [MessageCircle, 'Tsena Chat avec vos clients'], [Star, 'Notes & avis de vos acheteurs']];
+  const rows: [any, string, number, string, string][] = [
+    [Megaphone, 'Mise En Avant', 100, 'par jour', 'En tête des recherches et sur l’accueil.'], [Tags, 'Campagne Promotionnelle', 100, 'par jour', 'Votre prix réduit apparaît dans « Campagnes En Cours ».'],
+    [Image, 'Publicité', 100, 'par jour', 'Votre bannière sur les pages les plus vues.'], [Sparkles, 'Crédits Tsena IA', 1000, '= 4 000 crédits', 'Pour les réponses automatiques et la rédaction. Plus 1 % de frais sur la recharge.'],
+  ];
+  return (
+    <section className="container-x py-10 grid md:grid-cols-2 gap-6">
+      <div className="card overflow-hidden text-center pb-7 flex flex-col items-center gap-3">
+        <Auvent className="w-full mb-3" />
+        <h2 className="font-display text-lg font-extrabold text-titre">Ma Boutique</h2>
+        <p className="font-display text-[28px] font-extrabold text-titre leading-none">{fcfa(2500)}</p>
+        <p className="text-sm text-muted">par an, après 14 jours gratuits</p>
+        <Link prefetch="intent" to="/ma-boutique" className="btn-primary">Ouvrir Ma Boutique</Link>
+        <ul className="text-left text-sm space-y-2.5 mt-2">{features.map(([Icon, t]) => <li key={t} className="flex items-center gap-3"><Icon className="size-5 text-ok" />{t}</li>)}</ul>
+      </div>
+      <div className="space-y-3">
+        {rows.map(([Icon, t, price, unit, txt]) => (
+          <div key={t} className="card p-4 grid grid-cols-[auto_1fr] sm:grid-cols-[auto_1fr_auto] gap-x-4 gap-y-1 items-center"><Icon className="size-6 text-accent" />
+            <div><h3 className="font-display font-bold text-[15px] text-titre">{t}</h3><p className="text-[13px] text-muted">{txt}</p></div>
+            <p className="font-display font-extrabold text-lg text-titre whitespace-nowrap max-sm:col-start-2 sm:text-right">{fcfa(price)}<small className="font-sans font-medium text-xs text-muted sm:block max-sm:ml-1.5">{unit}</small></p></div>
+        ))}
+        <p className="rounded-xl bg-turquoise-50 text-ink text-sm p-4 flex gap-3"><HandCoins className="size-5 text-ok shrink-0" />0 % de commission sur vos ventes. L’acheteur vous paie directement.</p>
+      </div>
+    </section>
   );
 }

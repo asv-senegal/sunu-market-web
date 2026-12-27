@@ -1,5 +1,5 @@
 {
-  "name": "sunu-market-web",
+  "name": "tsena-market-web",
   "version": "0.2.0",
   "private": true,
   "type": "module",
@@ -7,8 +7,11 @@
     "dev": "react-router dev",
     "build": "react-router build",
     "start": "react-router-serve ./build/server/index.js",
+    "controle": "node scripts/controle-code.mjs",
     "typecheck": "react-router typegen && tsc",
-    "preview": "react-router build && react-router-serve ./build/server/index.js"
+    "preview": "react-router build && react-router-serve ./build/server/index.js",
+    "controle:ecrans": "node scripts/controle-ecrans.mjs",
+    "parcours": "node scripts/parcours.mjs"
   },
   "devDependencies": {
     "@react-router/dev": "^7.18.5",
@@ -34,7 +37,7 @@
     "react-dom": "^19.3.1",
     "react-router": "^7.18.5"
   },
-  "description": "Site et application web de Sunu-Market (React Router SSR, Vite, Tailwind)",
+  "description": "Site et application web de Tsena Market (React Router SSR, Vite, Tailwind)",
   "engines": {
     "node": ">=22"
   }

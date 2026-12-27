@@ -1,4 +1,4 @@
-// P17 : Signaler un problème (annonce, membre ou commande). Sunu-Market ne rembourse pas : un modérateur examine chaque signalement.
+// P17 : Signaler un problème (annonce, membre ou commande). Tsena Market ne rembourse pas : un modérateur examine chaque signalement.
 import { Form, Link, useActionData, useLoaderData, useNavigation, useSearchParams, useNavigate } from 'react-router';
 import { useState } from 'react';
 import { ArrowLeft, Camera, Flag, Users, Wallet, BadgeCheck, X } from 'lucide-react';
@@ -6,7 +6,7 @@ import { api, requireMe, formError } from '~/lib/api.server';
 import { fcfa, img } from '~/lib/format';
 import { Alert } from '~/components/ui';
 
-export const meta = () => [{ title: 'Signaler Un Problème | Sunu-Market' }];
+export const meta = () => [{ title: 'Signaler Un Problème | Tsena Market' }];
 export async function loader({ request }: any) {
   await requireMe(request);
   const sp = new URL(request.url).searchParams;
@@ -21,7 +21,7 @@ export async function action({ request }: any) {
   const f = await request.formData();
   const r = await api(request, '/reports', { json: { targetType: f.get('type'), targetId: f.get('id'), reason: f.get('reason'), details: f.get('details') || undefined } });
   if (!r.ok) return formError(r);
-  // Preuves jointes au signalement (photos, captures SM-Chat), visibles par l'équipe seulement
+  // Preuves jointes au signalement (photos, captures Tsena Chat), visibles par l'équipe seulement
   const files = (f.getAll('files') as File[]).filter((x) => x && x.size > 0).slice(0, 4);
   let warn = '';
   if (files.length) {
@@ -48,7 +48,7 @@ export default function Report() {
   const [previews, setPreviews] = useState<string[]>([]);
   if (a?.done) return (
     <div className="card p-8 max-w-xl animate-fade-up">
-      <Flag className="size-8 text-orange" />
+      <Flag className="size-8 text-accent" />
       <h1 className="font-display text-xl font-semibold mt-3">Signalement {a.done} Envoyé</h1>
       <p className="text-sm text-muted mt-1">Un modérateur l’examinera ; vous serez notifié de la décision.</p>
       {a.warn && <div className="mt-3"><Alert>{a.warn}</Alert></div>}
@@ -58,7 +58,7 @@ export default function Report() {
   return (
     <>
       <div className="flex items-center gap-3 animate-fade-up">
-        <button type="button" onClick={() => nav(-1)} className="size-9 rounded-full bg-white border border-line flex items-center justify-center hover:bg-sable" aria-label="Retour"><ArrowLeft className="size-[18px]" /></button>
+        <button type="button" onClick={() => nav(-1)} className="size-11 md:size-9 rounded-full bg-surf border border-line flex items-center justify-center hover:bg-sable" aria-label="Retour"><ArrowLeft className="size-[18px]" /></button>
         <h1 className="font-display text-2xl md:text-[28px] font-semibold text-ink">Signaler Un Problème</h1>
       </div>
       <div className="grid lg:grid-cols-[1fr_300px] gap-5 items-start">
@@ -66,20 +66,20 @@ export default function Report() {
           {a?.error && <Alert>{a.error}</Alert>}
           <input type="hidden" name="type" value={type} /><input type="hidden" name="id" value={sp.get('id') || ''} />
           <fieldset><legend className="label">Motif</legend>
-            <div className="grid sm:grid-cols-2 gap-2.5">
+            <div className="grid sm:grid-cols-2 gap-2">
               {reasons.map(([k, l]) => (
-                <label key={k} className={`flex items-center gap-2.5 rounded-xl border px-3.5 py-3 text-sm cursor-pointer transition-colors ${reason === k ? 'border-orange border-2 bg-orange-50/30' : 'border-line hover:border-orange/40'}`}>
+                <label key={k} className={`flex items-center gap-2 rounded-xl border px-3 py-3 text-sm cursor-pointer transition-colors ${reason === k ? 'border-orange border-2 bg-orange-50/30' : 'border-line hover:border-orange/40'}`}>
                   <input type="radio" name="reason" value={k} checked={reason === k} onChange={() => setReason(k)} className="accent-orange size-4" />{l}
                 </label>
               ))}
             </div>
           </fieldset>
-          <label className="block"><span className="label">Décrivez Le Problème</span><textarea name="details" rows={3} maxLength={2000} required minLength={10} className="input h-auto py-2.5" placeholder="Ce qui s’est passé, quand, ce qui était convenu." /></label>
+          <label className="block"><span className="label">Décrivez Le Problème</span><textarea name="details" rows={3} maxLength={2000} required minLength={10} className="input h-auto py-3" placeholder="Ce qui s’est passé, quand, ce qui était convenu." /></label>
           <div>
-            <span className="label">Preuves (photos, captures SM-Chat)</span>
-            <div className="flex flex-wrap gap-2.5">
+            <span className="label">Preuves (photos, captures Tsena Chat)</span>
+            <div className="flex flex-wrap gap-2">
               {previews.map((u, i) => <img key={i} src={u} alt="" className="size-[72px] rounded-xl object-cover" loading="lazy" decoding="async" />)}
-              <label className="size-[72px] rounded-xl border-2 border-dashed border-line flex items-center justify-center text-muted cursor-pointer hover:border-turquoise hover:text-turquoise" title="Ajouter des photos (4 maximum)">
+              <label className="size-[72px] rounded-xl border-2 border-dashed border-line flex items-center justify-center text-muted cursor-pointer hover:border-turquoise hover:text-ok" title="Ajouter des photos (4 maximum)">
                 <Camera className="size-5" />
                 <input type="file" name="files" accept="image/jpeg,image/png,image/webp" multiple className="sr-only"
                   onChange={(e) => setPreviews(Array.from(e.target.files || []).slice(0, 4).map((f) => URL.createObjectURL(f)))} />
@@ -97,12 +97,12 @@ export default function Report() {
             <div className="card p-4 flex gap-3 items-center">
               <img src={img(target.photo)} alt="" className="size-14 rounded-xl object-cover bg-sable-2" loading="lazy" decoding="async" />
               <div className="min-w-0 flex-1"><p className="font-semibold text-[13px] line-clamp-2">{target.title}</p>
-                {target.who && <p className="text-xs text-muted flex items-center gap-1 mt-0.5"><BadgeCheck className="size-3.5 text-turquoise" />{target.who}</p>}</div>
+                {target.who && <p className="text-xs text-muted flex items-center gap-1 mt-0.5"><BadgeCheck className="size-3.5 text-ok" />{target.who}</p>}</div>
               {target.price != null && <p className="font-semibold text-sm whitespace-nowrap">{fcfa(target.price)}</p>}
             </div>
           )}
-          <div className="rounded-2xl bg-indigo-50 text-indigo p-4 text-[12.5px] flex gap-2.5"><Users className="size-4 shrink-0 mt-0.5" /><p><b>Une personne de l’équipe examine</b> le signalement, délai visé 72 heures [à confirmer]. Elle peut retirer l’annonce, avertir ou suspendre le compte.</p></div>
-          <div className="rounded-2xl bg-orange-50 text-orange-dark p-4 text-[12.5px] flex gap-2.5"><Wallet className="size-4 shrink-0 mt-0.5" /><p>Le paiement étant direct entre membres, Sunu-Market ne rembourse pas. Gardez vos preuves et privilégiez le paiement à la remise.</p></div>
+          <div className="rounded-2xl bg-indigo-50 text-titre p-4 text-[13px] flex gap-2"><Users className="size-4 shrink-0 mt-0.5" /><p><b>Une personne de l’équipe examine</b> le signalement, délai visé 72 heures. Elle peut retirer l’annonce, avertir ou suspendre le compte.</p></div>
+          <div className="rounded-2xl bg-orange-50 text-accent-d p-4 text-[13px] flex gap-2"><Wallet className="size-4 shrink-0 mt-0.5" /><p>Le paiement étant direct entre membres, Tsena Market ne rembourse pas. Gardez vos preuves et privilégiez le paiement à la remise.</p></div>
         </aside>
       </div>
     </>

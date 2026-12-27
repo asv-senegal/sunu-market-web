@@ -3,7 +3,7 @@ import { apiOrThrow, requireMe } from '~/lib/api.server';
 import { REPORT_REASON, dateFr } from '~/lib/format';
 import { Empty, PageTitle } from '~/components/ui';
 
-export const meta = () => [{ title: 'Mes Signalements | Sunu-Market' }];
+export const meta = () => [{ title: 'Mes Signalements | Tsena Market' }];
 export async function loader({ request }: any) { await requireMe(request); return apiOrThrow(request, '/reports'); }
 
 export default function MyReports() {
@@ -16,7 +16,7 @@ export default function MyReports() {
           {items.map((r: any) => (
             <Link prefetch="intent" key={r.id} to={`/signalements/${r.id}`} className="flex items-center gap-3 p-4 hover:bg-sable">
               <div className="flex-1"><p className="font-semibold text-sm">{r.ref} · {REPORT_REASON[r.reason]}</p><p className="text-xs text-muted">{r.mine ? 'Fait par vous' : 'Vous concerne'} · {dateFr(r.created_at)}</p></div>
-              <span className={`chip ${r.status === 'open' ? 'bg-orange-50 text-orange-dark' : 'bg-turquoise-50 text-turquoise'}`}>{r.status === 'open' ? 'En Examen' : 'Traité'}</span>
+              <span className={`chip ${r.status === 'open' ? 'bg-orange-50 text-accent-d' : 'bg-turquoise-50 text-ok'}`}>{r.status === 'open' ? 'En Examen' : 'Traité'}</span>
             </Link>
           ))}
         </div>

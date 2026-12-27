@@ -1,6 +1,6 @@
-# Sunu-Market : site web (frontend)
+# Tsena Market : site web (frontend)
 
-Site et application web de Sunu-Market, le centre commercial en ligne de Dakar. Ce dépôt contient uniquement l'interface ; les données viennent de l'API (dépôt **sunu-market-api**). Document confidentiel, réservé à l'équipe.
+Site et application web de Tsena Market, le centre commercial en ligne, un marché par pays, départ au Sénégal. Ce dépôt contient uniquement l'interface ; les données viennent de l'API (dépôt **sunu-market-api**). Document confidentiel, réservé à l'équipe.
 
 ## Technologies
 
@@ -24,15 +24,18 @@ npm run dev               # développement : http://localhost:5173
 | `npm run preview` | Construit puis lance la version de production : **c'est elle qui donne la vraie fluidité** |
 | `npm run build` puis `npm start` | Production (port `PORT`, 3000 par défaut) |
 | `npm run typecheck` | Vérification des types |
+| `npm run controle` | Cherche une clé, un mot de passe ou un ancien nom oublié dans le code |
+| `npm run controle:ecrans` | Contrôle les écrans de 320 à 1 920 px, en clair et en sombre (Playwright, base de test) |
+| `npm run parcours` | Joue le parcours complet : commande, remise, réception, notes dans les deux sens (base de test) |
 
 ## Organisation
 
 ```
 app/root.tsx            mise en page, en-tête, pied de page, barre de progression
-app/routes.ts           liste des routes (36 écrans de la maquette v3)
+app/routes.ts           liste des routes (maquette Tsena Market v1.3)
 app/routes/             pages publiques, seller/ (Ma Boutique), admin/ (Espace Administrateur)
-app/components/         Shell (en-tête, menu, pied de page), ui, Select, motion, OrderCard
-app/lib/                api.server (appels à l'API), session.server, format
+app/components/         Shell (en-tête, menu, pied de page), Logo, Theme (clair, sombre), ui (cartes, notes, bannières), Select, motion
+app/lib/                api.server (appels à l'API), session.server (7 jours), pages (textes d'information et blog), format
 public/demo/            photos de démonstration (Pexels, voir CREDITS-pexels.txt)
 ```
 
@@ -48,6 +51,8 @@ public/demo/            photos de démonstration (Pexels, voir CREDITS-pexels.tx
   <Select value={cat} onChange={setCat} options={[{ value: 'femmes', label: 'Femmes', hint: 'Mode et beauté' }]} />
   ```
 - **`motion`** : apparitions au défilement, carrousels, compteurs, anneaux de progression.
+
+Le design (couleurs, tailles, composants) est décrit dans **[DESIGN.md](DESIGN.md)**.
 
 ## Mise en ligne
 

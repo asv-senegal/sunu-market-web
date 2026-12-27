@@ -35,22 +35,22 @@ export function AppShell({ dark = false, brand, top, groups, foot, title, search
 
   const side = (
     <>
-      <div className="px-2.5 pb-3.5 flex items-center justify-between">{brand}
-        <button className={`lg:hidden p-2 -mr-2 ${dark ? 'text-white' : 'text-indigo'}`} onClick={() => setOpen(false)} aria-label="Fermer le menu"><X className="size-5" /></button>
+      <div className="px-2 pb-4 flex items-center justify-between">{brand}
+        <button className={`lg:hidden p-3 -mr-3 ${dark ? 'text-white' : 'text-titre'}`} onClick={() => setOpen(false)} aria-label="Fermer le menu"><X className="size-5" /></button>
       </div>
       {top}
       <nav aria-label="Menu de l’espace" className="flex flex-col">
         {groups.map((g) => (
           <div key={g.title}>
-            <p className={`text-[11.5px] font-semibold mx-3 mt-5 mb-2 ${dark ? 'text-[#7C86B3]' : 'text-[#9AA0B8]'}`}>{g.title}</p>
+            <p className={`text-[12px] font-semibold mx-3 mt-5 mb-2 ${dark ? 'text-night-2' : 'text-muted'}`}>{g.title}</p>
             {g.items.map((it) => (
               <NavLink key={it.to} to={it.to} end={it.end} prefetch="intent" viewTransition
                 className={({ isActive }) => `flex items-center gap-3 min-h-[42px] px-3 py-2 rounded-[10px] text-sm font-medium transition-colors ${
-                  dark ? (isActive ? 'bg-white/10 text-white font-semibold' : 'text-[#C9CFE6] hover:bg-white/5 hover:text-white')
-                       : (isActive ? 'bg-orange-50 text-orange-dark font-semibold' : 'text-ink-2 hover:bg-sable')}`}>
+                  dark ? (isActive ? 'bg-white/10 text-white font-semibold' : 'text-night hover:bg-white/5 hover:text-white')
+                       : (isActive ? 'bg-orange-50 text-accent-d font-semibold' : 'text-ink-2 hover:bg-sable')}`}>
                 <it.icon className="size-[19px] shrink-0" strokeWidth={1.8} />
                 <span className="flex-1 leading-tight">{it.label}</span>
-                {!!it.badge && <span className="min-w-[22px] h-5 px-1.5 rounded-full bg-orange text-white text-[11.5px] font-bold flex items-center justify-center">{it.badge > 99 ? '99+' : it.badge}</span>}
+                {!!it.badge && <span className="min-w-[22px] h-5 px-1.5 rounded-full bg-orange text-white text-[12px] font-bold flex items-center justify-center">{it.badge > 99 ? '99+' : it.badge}</span>}
               </NavLink>
             ))}
           </div>
@@ -60,24 +60,24 @@ export function AppShell({ dark = false, brand, top, groups, foot, title, search
       {foot}
     </>
   );
-  const asideCls = `flex flex-col w-[248px] shrink-0 px-4 py-[22px] overflow-y-auto no-scrollbar ${dark ? 'bg-indigo-900 text-[#C9CFE6]' : 'bg-white border-r border-line'}`;
+  const asideCls = `flex flex-col w-[248px] shrink-0 px-4 py-[22px] overflow-y-auto no-scrollbar ${dark ? 'bg-indigo-900 text-night' : 'bg-surf border-r border-line'}`;
 
   return (
     <div className={`min-h-dvh flex ${dark ? 'bg-admin' : 'bg-sable'}`}>
       <aside className={`hidden lg:flex sticky top-0 h-dvh ${asideCls}`}>{side}</aside>
       {open && (
         <div className="lg:hidden fixed inset-0 z-50">
-          <button className="absolute inset-0 bg-ink/40 animate-[fade-in_.2s]" aria-label="Fermer le menu" onClick={() => setOpen(false)} />
+          <button className="absolute inset-0 bg-black/50 animate-[fade-in_.2s]" aria-label="Fermer le menu" onClick={() => setOpen(false)} />
           <aside className={`relative h-full shadow-2xl animate-[slide-in-left_.24s_cubic-bezier(.2,.7,.2,1)] ${asideCls}`}>{side}</aside>
         </div>
       )}
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-30 h-14 md:h-[68px] bg-white/95 backdrop-blur border-b border-line flex items-center gap-3 md:gap-[18px] px-4 md:px-8">
-          <button className="lg:hidden p-2 -ml-2 text-indigo" onClick={() => setOpen(true)} aria-label="Ouvrir le menu" aria-expanded={open}><Menu className="size-6" /></button>
-          <h1 className="font-display text-lg md:text-[21px] font-semibold text-ink truncate" style={{ viewTransitionName: 'shell-title' }}>{title}</h1>
+        <header className="sticky top-0 z-30 h-14 md:h-[68px] bg-surf/95 backdrop-blur border-b border-line flex items-center gap-3 md:gap-[18px] px-4 md:px-8">
+          <button className="lg:hidden p-2 -ml-2.5 text-titre" onClick={() => setOpen(true)} aria-label="Ouvrir le menu" aria-expanded={open}><Menu className="size-6" /></button>
+          <h1 className="font-display text-lg md:text-xl font-semibold text-ink truncate" style={{ viewTransitionName: 'shell-title' }}>{title}</h1>
           <Form action={search.action} className="hidden md:flex ml-auto h-10 w-[300px] rounded-[10px] bg-sable items-center gap-2 px-3 focus-within:ring-2 focus-within:ring-turquoise/40" role="search">
             <Search className="size-4 text-muted shrink-0" />
-            <input name={search.name || 'q'} defaultValue={q} placeholder={search.placeholder} aria-label={search.placeholder} className="flex-1 min-w-0 bg-transparent text-[13px] outline-none placeholder:text-muted" />
+            <input name={search.name || 'q'} defaultValue={q} placeholder={search.placeholder} aria-label={search.placeholder} className="flex-1 min-w-0 h-full bg-transparent text-[13px] outline-none placeholder:text-muted" />
           </Form>
           <div className="ml-auto md:ml-0 flex items-center gap-2 md:gap-3">{actions}</div>
         </header>

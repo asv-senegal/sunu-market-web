@@ -1,0 +1,29 @@
+# Contrôles du site à chaque envoi sur une branche et à chaque demande de fusion. Rien n'est mis en ligne ici.
+name: Contrôles du site
+
+on:
+  pull_request:
+  push:
+    branches-ignore: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: controles-web-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  controles:
+    name: Clés, types et construction
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ vars.NODE_VERSION || 22 }}
+          cache: npm
+      - run: npm ci
+      - run: npm run controle
+      - run: npm run typecheck
+      - run: npm run build

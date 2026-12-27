@@ -8,8 +8,8 @@ import { Alert, Field } from '~/components/ui';
 import type { Cat } from '~/components/Shell';
 import { Select } from '~/components/Select';
 
-export const handle = { title: 'Campagnes Et Mise En Avant' };
-export const meta = () => [{ title: 'Campagnes Et Mise En Avant | Sunu-Market' }];
+export const handle = { title: 'Campagnes & Mise En Avant' };
+export const meta = () => [{ title: 'Campagnes & Mise En Avant | Tsena Market' }];
 export async function loader({ request }: any) {
   const [p, l] = await Promise.all([apiOrThrow(request, '/me/promotions'), apiOrThrow(request, '/me/shop/listings')]);
   return { ...p, listings: l.items.filter((x: any) => x.status === 'active'), idem: newIdem() };
@@ -62,14 +62,14 @@ export default function Visibility() {
                   <input type="radio" name="kind" value={o.k} checked={kind === o.k} onChange={() => setKind(o.k)} className="sr-only" />
                   <span className={`size-10 rounded-xl flex items-center justify-center ${o.tone}`}><o.icon className="size-5" /></span>
                   <p className="font-semibold mt-3">{o.title}</p><p className="text-xs text-muted">{o.sub}</p>
-                  <ul className="mt-3 space-y-1">{o.items.map((x) => <li key={x} className="text-xs flex gap-1.5"><Check className="size-3.5 text-turquoise" />{x}</li>)}</ul>
-                  <p className="text-xs font-semibold mt-3 text-orange-dark">{d.prices[o.k] != null ? `${fcfa(d.prices[o.k])} par jour` : 'Tarif à confirmer'}</p>
+                  <ul className="mt-3 space-y-1">{o.items.map((x) => <li key={x} className="text-xs flex gap-1"><Check className="size-3.5 text-ok" />{x}</li>)}</ul>
+                  <p className="text-xs font-semibold mt-3 text-accent-d">{d.prices[o.k] != null ? `${fcfa(d.prices[o.k])} par jour` : 'Bientôt Disponible'}</p>
                 </label>
               ))}
             </div>
           </section>
           <section className="card p-5 space-y-4 animate-fade-up" key={kind}>
-            <h2 className="font-display font-semibold text-ink">2- {kind === 'ad' ? 'Bannière Et Ciblage' : 'Produit Et Emplacement'}</h2>
+            <h2 className="font-display font-semibold text-ink">2- {kind === 'ad' ? 'Bannière & Ciblage' : 'Produit & Emplacement'}</h2>
             {kind !== 'ad' ? (
               <div className="grid sm:grid-cols-2 gap-3">
                 <Field label="Produit"><Select name="listingId" value={listingId} onChange={setListingId} aria-label="Produit" options={d.listings.map((x: any) => ({ value: x.id, label: x.title, hint: fcfa(x.price_fcfa) }))} /></Field>
@@ -84,10 +84,10 @@ export default function Visibility() {
                 <Field label="Titre De La Bannière" name="title" maxLength={80} required placeholder="Ex. Moussa Tech : téléphones testés" />
                 <Field label="Emplacement"><Select name="placement" defaultValue="home" aria-label="Emplacement" options={[{ value: 'home', label: 'Accueil' }, { value: 'category', label: 'Catégorie' }]} /></Field>
                 <Field label="Catégorie Ciblée"><Select name="categoryId" defaultValue="" aria-label="Catégorie ciblée" options={[{ value: '', label: 'Toutes' }, ...cats.filter((c) => !c.is_shops).map((c) => ({ value: String(c.id), label: c.name }))]} /></Field>
-                <Field label="Quartier Ciblé"><Select name="quarter" defaultValue="" aria-label="Quartier ciblé" options={[{ value: '', label: 'Tout Dakar' }, ...QUARTERS.map((q) => ({ value: q, label: q }))]} /></Field>
+                <Field label="Quartier Ciblé"><Select name="quarter" defaultValue="" aria-label="Quartier ciblé" options={[{ value: '', label: 'Toutes Les Zones' }, ...QUARTERS.map((q) => ({ value: q, label: q }))]} /></Field>
                 <label className="sm:col-span-2 flex items-center gap-3 rounded-2xl border-2 border-dashed border-sable-dark p-4 cursor-pointer hover:border-turquoise">
-                  {banner ? <img src={banner} alt="" className="h-14 w-28 rounded-lg object-cover" loading="lazy" decoding="async" /> : <ImagePlus className="size-7 text-indigo" />}
-                  <span className="text-sm"><b className="text-indigo block">Image De La Bannière</b><span className="text-xs text-muted">Format large, 1600 × 400 conseillé</span></span>
+                  {banner ? <img src={banner} alt="" className="h-14 w-28 rounded-lg object-cover" loading="lazy" decoding="async" /> : <ImagePlus className="size-7 text-titre" />}
+                  <span className="text-sm"><b className="text-titre block">Image De La Bannière</b><span className="text-xs text-muted">Format large, 1600 × 400 conseillé</span></span>
                   <input type="file" name="image" accept="image/jpeg,image/png,image/webp" required className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; setBanner(f ? URL.createObjectURL(f) : null); }} />
                 </label>
               </div>
@@ -98,7 +98,7 @@ export default function Visibility() {
             </Field>
           </section>
           <section className="card p-5 space-y-3">
-            <h2 className="font-display font-semibold text-ink">3- Paiement À Sunu-Market</h2>
+            <h2 className="font-display font-semibold text-ink">3- Paiement À Tsena Market</h2>
             <div className="grid grid-cols-2 gap-2">
               {(['wave', 'orange_money'] as const).map((p) => (
                 <label key={p} className="rounded-2xl border-2 border-sable-dark p-3 cursor-pointer has-[:checked]:border-turquoise has-[:checked]:bg-turquoise-50 transition">
@@ -106,26 +106,26 @@ export default function Visibility() {
                 </label>
               ))}
             </div>
-            {!live && <Field label="Référence De Transaction" name="payRef" required minLength={4} placeholder="Après l’envoi au numéro marchand [à confirmer]" />}
+            {!live && <Field label="Référence De Transaction" name="payRef" required minLength={4} placeholder="Référence reçue par SMS" />}
           </section>
         </div>
         <aside className="space-y-4 xl:sticky xl:top-36 h-fit">
           <div className="card p-5 animate-fade-up">
-            <p className="text-sm font-semibold text-indigo mb-3">Aperçu Pour Les Acheteurs</p>
+            <p className="text-sm font-semibold text-titre mb-3">Aperçu Pour Les Acheteurs</p>
             {kind === 'ad' ? (
-              <div className="relative h-24 rounded-xl overflow-hidden bg-indigo">{banner && <img src={banner} alt="" className="size-full object-cover opacity-70" loading="lazy" decoding="async" />}<span className="absolute top-2 left-2 chip bg-white/20 text-white text-[11px]">Publicité</span></div>
+              <div className="relative h-24 rounded-xl overflow-hidden bg-indigo">{banner && <img src={banner} alt="" className="size-full object-cover opacity-70" loading="lazy" decoding="async" />}<span className="absolute top-2 left-2 chip bg-white/20 text-white text-[12px]">Publicité</span></div>
             ) : l && (
               <div className="w-40 mx-auto">
                 <div className="relative aspect-[4/5] rounded-2xl overflow-hidden"><img src={img(l.photo)} alt="" className="size-full object-cover" loading="lazy" decoding="async" />
-                  <span className="chip absolute top-2 left-2 bg-indigo text-white animate-pop"><Megaphone className="size-3" />Mis En Avant</span></div>
-                <p className="font-display font-semibold mt-2">{kind === 'campaign' && promo !== '' ? <><span className="text-orange">{fcfa(Number(promo))}</span> <s className="text-xs text-muted">{fcfa(l.price_fcfa)}</s></> : fcfa(l.price_fcfa)}</p>
+                  <span className="chip absolute top-2 left-2 bg-indigo text-white animate-pop"><Megaphone className="size-3" />En Avant</span></div>
+                <p className="font-display font-semibold mt-2">{kind === 'campaign' && promo !== '' ? <><span className="text-accent">{fcfa(Number(promo))}</span> <s className="text-xs text-muted">{fcfa(l.price_fcfa)}</s></> : fcfa(l.price_fcfa)}</p>
                 <p className="text-xs text-muted line-clamp-1">{l.title}</p>
               </div>
             )}
           </div>
           <div className="card p-5 space-y-3">
-            <div className="flex justify-between text-sm"><span>{KL[kind]}, {days} jours</span><b>{total != null ? fcfa(total) : '[à confirmer]'}</b></div>
-            <button className="btn-primary w-full press" disabled={busy || total == null || (kind !== 'ad' && !l)}><Megaphone className="size-4" />{total == null ? 'Tarif À Fixer Par Sunu-Market' : live ? `Payer ${fcfa(total)}` : 'Déclarer Le Paiement Et Lancer'}</button>
+            <div className="flex justify-between text-sm"><span>{KL[kind]}, {days} jours</span><b>{total != null ? fcfa(total) : 'Bientôt Disponible'}</b></div>
+            <button className="btn-primary w-full press" disabled={busy || total == null || (kind !== 'ad' && !l)}><Megaphone className="size-4" />{total == null ? 'Bientôt Disponible' : live ? `Payer ${fcfa(total)}` : 'Déclarer Le Paiement & Lancer'}</button>
             <p className="text-xs text-muted">Le service démarre dès la confirmation du paiement.</p>
           </div>
         </aside>
