@@ -167,7 +167,7 @@ export function useBusyButtons() {
 }
 
 // Rangée défilante horizontale avec flèches (accroche magnétique)
-export function Carousel({ children, label }: { children: React.ReactNode; label: string }) {
+export function Carousel({ children, label, auto = false }: { children: React.ReactNode; label: string; auto?: boolean }) {
   const { tr } = useTr();
   const ref = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ start: true, end: false });
@@ -182,6 +182,23 @@ export function Carousel({ children, label }: { children: React.ReactNode; label
     const ro = new ResizeObserver(update); ro.observe(ref.current); // flèches justes après un redimensionnement
     return () => ro.disconnect();
   }, [children]);
+  // Défilement automatique : une page toutes les 5 secondes, seulement si la rangée est visible et que personne ne la touche
+  useEffect(() => {
+    const el = ref.current;
+    if (!auto || !el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let vu = false, pause = 0;
+    const io = new IntersectionObserver(([e]) => { vu = e.isIntersecting; }, { threshold: 0.4 }); io.observe(el);
+    const stop = () => { pause = Date.now() + 12000; };
+    const boite = el.parentElement!;
+    const gestes = ['pointerdown', 'wheel', 'touchstart', 'focusin'] as const;
+    gestes.forEach((g) => boite.addEventListener(g, stop, { passive: true }));
+    const t = setInterval(() => {
+      if (!vu || document.hidden || Date.now() < pause || boite.matches(':hover')) return;
+      const fin = el.scrollLeft + el.clientWidth >= el.scrollWidth - 8;
+      el.scrollTo({ left: fin ? 0 : el.scrollLeft + el.clientWidth * 0.6, behavior: 'smooth' });
+    }, 5000);
+    return () => { clearInterval(t); io.disconnect(); gestes.forEach((g) => boite.removeEventListener(g, stop)); };
+  }, [auto]);
   const go = (dir: number) => ref.current?.scrollBy({ left: dir * ref.current.clientWidth * 0.85, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   return (
     <div className="relative group/car" role="region" aria-label={label}>

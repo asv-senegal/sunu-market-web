@@ -1,5 +1,5 @@
 import { titre, useTr } from '~/lib/i18n';
-import { Form, Link, useActionData, useLoaderData, useNavigation, redirect } from 'react-router';
+import { Form, Link, useActionData, useLoaderData, useNavigation, useSearchParams, redirect } from 'react-router';
 import { useRouteLoaderData } from 'react-router';
 import { Wallet, ListChecks, Eye, MessageCircle, Package, Store, Sparkles, Plus, Truck, Gift, Coins } from 'lucide-react';
 import { AreaChart, Spark, Delta } from '~/components/charts';
@@ -8,7 +8,8 @@ import { api, formError } from '~/lib/api.server';
 import { img, ORDER_STATUS, PAY } from '~/lib/format';
 import { Alert, Field, PageTitle, Seg } from '~/components/ui';
 import type { Cat } from '~/components/Shell';
-import { Quartier, Select } from '~/components/Select';
+import { ChoixType } from '~/components/ChoixType';
+import { Select } from '~/components/Select';
 
 export const meta = titre('Ma Boutique');
 export const handle = { title: 'Tableau De Bord' };
@@ -19,7 +20,7 @@ export async function loader({ request }: any) {
 }
 export async function action({ request }: any) {
   const f = await request.formData();
-  const r = await api(request, '/me/shop', { json: { name: f.get('name'), description: f.get('description') || undefined, quarter: f.get('quarter') || undefined, universe: f.get('universe') ? Number(f.get('universe')) : undefined } });
+  const r = await api(request, '/me/shop', { json: { name: f.get('name'), description: f.get('description') || undefined, quarter: f.get('quarter') || undefined, universe: f.get('universe') ? Number(f.get('universe')) : undefined, kind: f.get('kind') || undefined, region: f.get('region') || undefined, commune: f.get('commune') || undefined, address: f.get('address') || undefined } });
   return r.ok ? redirect('/ma-boutique') : formError(r);
 }
 const PERIODS: [string, string][] = [['7', '7 Jours'], ['30', '30 Jours'], ['365', '12 Mois']];
@@ -155,15 +156,16 @@ function CreateShop() {
   const a = useActionData<typeof action>() as any;
   const busy = useNavigation().state === 'submitting';
   const { cats } = useRouteLoaderData('root') as { cats: Cat[] };
+  const [sp] = useSearchParams();
   return (
-    <div className="max-w-xl">
+    <div className="max-w-2xl">
       <PageTitle title={tr('Ouvrir Ma Boutique')} sub={tr('Louez votre espace dans le centre commercial Tsena Market. Essai gratuit de 14 jours, puis {abonnement} par an.')} />
       <Form method="post" className="card p-6 space-y-4">
         {a?.error && <Alert>{a.error}</Alert>}
         <Field label={tr('Nom De La Boutique')} name="name" required minLength={3} maxLength={60} error={a?.fields?.name} placeholder={tr('Ex. Atelier Awa Couture')} />
         <Field label={tr('Description')}><textarea name="description" rows={3} maxLength={600} className="input h-auto py-2" placeholder={tr('Ce que vous vendez, vos points forts.')} /></Field>
-        <div className="grid grid-cols-2 gap-3">
-          <Field label={tr('Quartier')}><Quartier /></Field>
+        <ChoixType shop={{ kind: ['fixed', 'online', 'individual'].includes(sp.get('type') || '') ? sp.get('type') : undefined }} erreur={a?.fields?.address} />
+        <div>
           <Field label={tr('Univers Principal')}><Select name="universe" required placeholder={tr('Choisir l’univers')} aria-label={tr('Univers principal')} options={cats.filter((c) => !c.is_shops).map((c) => ({ value: String(c.id), label: c.name }))} /></Field>
         </div>
         <button className="btn-primary w-full" disabled={busy}><Store className="size-4" />{tr('Créer Ma Boutique & Démarrer L’Essai')}</button>

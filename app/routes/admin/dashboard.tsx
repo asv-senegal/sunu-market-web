@@ -1,14 +1,18 @@
 // P29 : vue d'ensemble de la plateforme
 import { useTr } from '~/lib/i18n';
-import { Link, useLoaderData } from 'react-router';
-import { apiOrThrow } from '~/lib/api.server';
+import { Form, Link, useLoaderData } from 'react-router';
+import { api, apiOrThrow } from '~/lib/api.server';
 import { REPORT_REASON } from '~/lib/format';
-import { Wallet, BadgeCheck, CreditCard, ScanFace, Flag, Gift, Coins, Download } from 'lucide-react';
+import { Wallet, BadgeCheck, CreditCard, ScanFace, Flag, Gift, Coins, Construction, Download, Trash2 } from 'lucide-react';
 import { Bars, Donut, Spark, Delta } from '~/components/charts';
 import { CountUp, stagger } from '~/components/motion';
 
 export const handle = { title: 'Tableau De Bord' };
 export const loader = ({ request }: any) => apiOrThrow(request, '/admin/stats');
+export async function action({ request }: any) {
+  if ((await request.formData()).get('intent') === 'provisoires') await api(request, '/admin/provisoires/supprimer', { method: 'POST' });
+  return null;
+}
 const SRC: Record<string, [string, string]> = { subscription: ['Abonnements', 'var(--color-serie)'], featured: ['Mise En Avant', 'var(--color-accent)'], campaign: ['Campagnes', 'var(--color-ok)'], ad: ['Publicité', 'var(--color-star)'], credits: ['Commissions Tsena IA', 'var(--color-muted)'] };
 
 // Montant lisible : en millions à partir de 1 M FCFA, sinon le montant exact (2 500 FCFA, et non « 0,00 M »)
@@ -49,6 +53,10 @@ export default function AdminDashboard() {
         <Kpi i={3} to="/admin/verifications" icon={ScanFace} tone="bg-warnf text-warn" label={tr('Vérifications en attente')} value={<CountUp value={k.pending_verifications} />} foot={<span className="text-[12px] text-muted">{k.pending_verifications ? tr('plus ancienne : {pendingH} h', { pendingH }) : tr('File vide')}</span>} />
         <Kpi i={4} to="/admin/signalements" icon={Flag} tone="bg-errf text-err" label={tr('Signalements ouverts')} value={<CountUp value={k.open_reports} />} foot={<span className="text-[12px] text-muted">{k.late_reports ? tr('{late_reports} en retard', { late_reports: k.late_reports }) : tr('Aucun retard')}</span>} />
       </div>
+      {k.provisional_shops > 0 && (
+        <details className="card p-4 bg-warnf text-warn text-sm"><summary className="flex flex-wrap items-center gap-3 cursor-pointer list-none [&::-webkit-details-marker]:hidden"><Construction className="size-5" /><b className="flex-1 min-w-[200px]">{tr('{n} boutiques provisoires en ligne, hors statistiques', { n: k.provisional_shops })}</b><span className="btn-ghost btn-sm">{tr('Tout Retirer')}</span></summary>
+          <Form method="post" className="mt-3 flex flex-wrap items-center gap-3"><p className="flex-1 min-w-[220px]">{tr('Leurs comptes, annonces et campagnes seront supprimés définitivement. Les vraies boutiques ne changent pas.')}</p><button name="intent" value="provisoires" className="btn bg-err text-white dark:text-[#161C3A]"><Trash2 className="size-4" />{tr('Supprimer Les Boutiques Provisoires')}</button></Form></details>
+      )}
       <div className="grid xl:grid-cols-[1.5fr_1fr] gap-4">
         <div className="card p-5" data-reveal="">
           <div className="flex justify-between items-baseline mb-4"><h3 className="font-display font-semibold text-ink">{tr('Revenus De La Plateforme')}</h3><span className="text-xs text-muted">{tr('en {devise}, 6 derniers mois', { devise })}</span></div>

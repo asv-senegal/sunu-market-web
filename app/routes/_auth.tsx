@@ -1,6 +1,7 @@
 // Cadre plein écran des écrans de connexion et d'inscription (P07 à P10) : photo à gauche, formulaire à droite
 import { useTr } from '~/lib/i18n';
 import { Logo } from '~/components/Logo';
+import { Drapeau } from '~/components/Drapeau';
 import { ThemeButton } from '~/components/Theme';
 import { useRef, useState } from 'react';
 import { Check, CheckCircle2, Eye, EyeOff, Lock } from 'lucide-react';
@@ -59,7 +60,7 @@ export function PhoneField({ label = 'Numéro de téléphone', error, ...p }: an
     <label className="block">
       <span className="label">{tr(label)}</span>
       <span className={`flex items-center h-12 rounded-xl border bg-surf focus-within:border-titre focus-within:ring-2 focus-within:ring-indigo/15 transition ${error ? 'border-err/40' : 'border-line'}`}>
-        <span className="pl-3 pr-3 text-sm font-medium text-ink border-r border-line">{zone.dialCode}</span>
+        <span className="px-3 text-sm font-medium text-ink border-r border-line flex items-center gap-2 whitespace-nowrap"><Drapeau code={zone.code} />{zone.dialCode}</span>
         <input type="tel" inputMode="tel" autoComplete="tel-national" placeholder={zone.phoneExample || undefined} className="flex-1 min-w-0 h-full bg-transparent px-3 text-sm outline-none placeholder:text-muted/70" aria-invalid={!!error} {...p} />
       </span>
       {error && <span className="mt-1 block text-xs text-err">{tr([].concat(error)[0])}</span>}

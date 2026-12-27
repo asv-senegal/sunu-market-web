@@ -1,22 +1,24 @@
 // P08 : inscription, étape 1 sur 3, avec confirmation du numéro par code SMS
 import { titre, useTr } from '~/lib/i18n';
 import { Form, Link, useActionData, useLoaderData, useNavigation, redirect, useFetcher } from 'react-router';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { BookOpen, Clock, Search } from 'lucide-react';
 import { api, formError, getMe } from '~/lib/api.server';
 import { getCompte, login } from '~/lib/session.server';
 import { getPays } from '~/lib/zone.server';
 import { Alert, Field } from '~/components/ui';
 import { AuthFrame, CodeSms, OtpInput, PasswordField, PhoneField } from './_auth';
-import { Quartier } from '~/components/Select';
+import { Quartier, Select } from '~/components/Select';
+import { adresseMarche } from '~/components/Pays';
+import { parRegion } from '~/lib/regions';
 
 export const meta = titre('S’inscrire');
 export async function loader({ request }: any) {
   if (await getMe(request)) return redirect('/');
-  const [{ fermees }, { ailleurs }] = await Promise.all([getPays(), getCompte(request)]);
+  const [{ fermees, items }, { ailleurs }] = await Promise.all([getPays(), getCompte(request)]);
   // Membre d'un autre pays : le second compte s'ouvre à son nom, son identité est déjà vérifiée
   const u = ailleurs ? (await api(request, '/me', { pays: ailleurs })).data?.user : null;
-  return { fermees, membre: u ? { nom: `${u.firstName} ${u.lastName}`, verifie: u.verificationStatus === 'verified' } : null };
+  return { fermees, pays: fermees ? [] : items.map(({ code, name, nameEn, dialCode, state }) => ({ code, name, nameEn, dialCode, state })), membre: u ? { nom: `${u.firstName} ${u.lastName}`, verifie: u.verificationStatus === 'verified' } : null };
 }
 
 export async function action({ request }: any) {
@@ -35,8 +37,8 @@ export async function action({ request }: any) {
 }
 
 export default function Register() {
-  const { fermees, membre } = useLoaderData<typeof loader>() as { fermees: boolean; membre: { nom: string; verifie: boolean } | null };
-  return fermees ? <Fermees /> : <Formulaire membre={membre} />;
+  const { fermees, membre, pays } = useLoaderData<typeof loader>() as { fermees: boolean; pays: any[]; membre: { nom: string; verifie: boolean } | null };
+  return fermees ? <Fermees /> : <Formulaire membre={membre} liste={pays} />;
 }
 
 // Inscriptions fermées : annoncé dès l'ouverture de la page, sans demander ni nom ni numéro
@@ -55,8 +57,9 @@ function Fermees() {
   );
 }
 
-function Formulaire({ membre }: { membre: { nom: string; verifie: boolean } | null }) {
-  const { tr, zone, pays } = useTr();
+function Formulaire({ membre, liste }: { liste: any[]; membre: { nom: string; verifie: boolean } | null }) {
+  const { tr, zone, pays, langue } = useTr();
+  const choixPays = useMemo(() => parRegion(liste, langue).flatMap((g) => g.pays.map((z) => ({ value: z.code, label: langue === 'en' ? z.nameEn : z.name, hint: z.state === 'open' ? z.dialCode : tr('Bientôt Disponible'), disabled: z.state !== 'open', groupe: g.nom, drapeau: z.code }))), [liste, langue]);
   const a = useActionData<typeof action>() as any;
   const otp = useFetcher<typeof action>();
   const o = otp.data as any;
@@ -76,6 +79,7 @@ function Formulaire({ membre }: { membre: { nom: string; verifie: boolean } | nu
           <Field label={tr('Prénom')} name="firstName" autoComplete="given-name" required error={e.firstName} className="input h-12" />
           <Field label={tr('Nom')} name="lastName" autoComplete="family-name" required error={e.lastName} className="input h-12" />
         </div>}
+        <Field label={tr('Pays')}><Select value={zone.code} onChange={(v) => { if (v !== zone.code) window.location.assign(adresseMarche({ code: v }, langue, '/inscription')); }} aria-label={tr('Pays')} options={choixPays} /></Field>
         <div>
           <PhoneField name="phone" required error={e.phone} value={phone} onChange={(ev: any) => setPhone(ev.target.value)} />
           <CodeSms o={o} phone={phone} occupe={otp.state !== 'idle'} demander={() => otp.submit({ intent: 'otp', phone }, { method: 'post' })} />

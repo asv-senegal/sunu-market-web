@@ -9,6 +9,7 @@ import { Brand } from './Brand';
 import { Logo } from './Logo';
 import { ThemeButton } from './Theme';
 import { ChoixPays } from './Pays';
+import { enPyramide } from '~/lib/largeur';
 
 export const CAT_ICON: Record<string, any> = {
   shirt: Shirt, user: User, baby: Baby, armchair: Armchair, smartphone: Smartphone, 'hand-heart': HandHeart, store: Store,
@@ -31,9 +32,10 @@ export { Logo };
 export const isAccountPath = (p: string) => /^\/(compte|commandes|notifications|signalements|signaler|messages|profil|paiement)(\/|$)/.test(p);
 const STAFF = ['admin', 'moderator', 'finance', 'support'];
 
+const ASV = 'https://beta.asv-senegal.sn/';
+const ext = { target: '_blank', rel: 'noopener' };
 export const NAV: [string, string][] = [
-  ['Annonces', '/recherche'], ['Boutiques', '/boutiques'], ['Comment Ça Marche', '/pages/comment-ca-marche'], ['Vendre & Tarifs', '/pages/abonnement'],
-  ['API', '/pages/api'], ['Blog', '/blog'], ['Aide', '/pages/faq'],
+  ['Boutiques', '/boutiques'], ['Carte', '/carte'], ['Vendre', '/vendre'], ['Blog', '/blog'], ['Aide', '/pages/faq'], ['Équipe', `${ASV}equipe`], ['Contact', '/contact'],
 ];
 
 export function Header({ me, cats }: { me: any; cats: Cat[] }) {
@@ -73,13 +75,15 @@ export function Header({ me, cats }: { me: any; cats: Cat[] }) {
       <nav className="hidden lg:block" aria-label={tr('Menu principal')}>
         <ul className="container-x flex justify-center gap-2">
           <CategoryMenu cats={cats} />
-          {NAV.map(([l, to]) => <li key={to}><NavLink prefetch="intent" to={to} className={navCls}>{tr(l)}</NavLink></li>)}
+          {NAV.map(([l, to]) => <li key={to}>{to.startsWith('/') ? <NavLink prefetch="intent" to={to} className={navCls}>{tr(l)}</NavLink> : <a href={to} {...ext} className={navCls({ isActive: false })}>{tr(l)}</a>}</li>)}
         </ul>
       </nav>
       {menu && (
         <nav id="menu-site" className="lg:hidden absolute inset-x-0 top-full bg-surf border-b border-line shadow-xl max-h-[calc(100dvh-64px)] overflow-y-auto animate-[dropdown_.16s_ease-out]" aria-label={tr('Menu principal')}>
           <div className="container-x py-3 pb-24 md:pb-4 grid sm:grid-cols-2 gap-x-4">
-            {[[tr('Catégories'), '/categories'] as [string, string], ...NAV, ...(me ? [] : [[tr('Créer Un Compte'), '/inscription'] as [string, string]])].map(([l, to]) => (
+            {[[tr('Catégories'), '/categories'] as [string, string], ...NAV, ...(me ? [] : [[tr('Créer Un Compte'), '/inscription'] as [string, string]])].map(([l, to]) => !to.startsWith('/') ? (
+              <a key={to} href={to} {...ext} className="flex items-center justify-between min-h-12 px-3 rounded-xl text-[15px] font-semibold text-ink hover:bg-sable">{tr(l)}<ChevronRight className="size-4 text-muted" /></a>
+            ) : (
               <NavLink key={to} to={to} className={({ isActive }) => `flex items-center justify-between min-h-12 px-3 rounded-xl text-[15px] font-semibold ${isActive ? 'bg-orange-50 text-accent-d' : 'text-ink hover:bg-sable'}`}>{tr(l)}<ChevronRight className="size-4 text-muted" /></NavLink>
             ))}
             <ChoixPays label className="flex items-center gap-3 min-h-12 px-3 rounded-xl text-[15px] font-semibold text-ink hover:bg-sable" />
@@ -152,20 +156,45 @@ function CategoryMenu({ cats }: { cats: Cat[] }) {
     <li className="group" onMouseLeave={() => setShut(false)} onClick={(e) => { if ((e.target as HTMLElement).closest('a')) { setShut(true); (document.activeElement as HTMLElement | null)?.blur(); } }}>
       <NavLink prefetch="intent" to="/categories" className={navCls}>{tr('Catégories')}<ChevronDown className="size-4 ml-1" /></NavLink>
       <div data-megamenu className={`invisible opacity-0 ${open} transition duration-200 delay-75 absolute left-0 right-0 top-full bg-surf border-t border-line shadow-xl`}>
-        <div className="container-x grid grid-cols-4 gap-x-6 gap-y-4 py-5">
+        <div className="container-x columns-5 gap-6 py-5 max-h-[calc(100dvh-150px)] overflow-y-auto">
           {cats.map((c) => {
             const Icon = CAT_ICON[c.icon] || Shapes;
             return (
-              <div key={c.slug} className="flex gap-3">
-                <Icon className="size-5 text-accent shrink-0 mt-0.5" />
-                <div><Link prefetch="intent" to={catHref(c)} className="font-bold text-sm text-titre hover:text-accent">{c.name}</Link>
-                  <p className="mt-1 text-xs text-muted leading-relaxed">{c.subs.slice(0, 4).map((x, i) => <span key={x.slug}>{i > 0 && ' · '}<Link to={catHref(c, x.slug)} className="hover:text-accent hover:underline">{x.name}</Link></span>)}</p></div>
+              <div key={c.slug} className="break-inside-avoid pb-4">
+                <Link prefetch="intent" to={catHref(c)} className="flex items-center gap-2 font-bold text-sm text-titre hover:text-accent"><Icon className="size-4 text-accent shrink-0" />{c.name}</Link>
+                <ul className="mt-1 text-[13px] text-ink-2">{c.subs.map((x) => <li key={x.slug}><Link to={catHref(c, x.slug)} className="block py-0.5 hover:text-accent hover:underline">{x.name}</Link></li>)}</ul>
               </div>
             );
           })}
         </div>
       </div>
     </li>
+  );
+}
+
+// Accueil : colonne des catégories à gauche. Au survol ou au clavier, les sous-catégories s'ouvrent par-dessus la bannière.
+export function CatColumn({ cats }: { cats: Cat[] }) {
+  const { tr } = useTr();
+  return (
+    <nav aria-label={tr('Catégories')} className="hidden lg:block relative card py-1.5 z-20">
+      <ul className="h-full flex flex-col justify-between">
+        {cats.map((c) => {
+          const Icon = CAT_ICON[c.icon] || Shapes;
+          return (
+            <li key={c.slug} className="group/cat">
+              <Link prefetch="intent" to={catHref(c)} className="flex items-center gap-2.5 h-9 px-3.5 text-sm font-semibold text-ink group-hover/cat:bg-orange-50 group-hover/cat:text-accent-d transition-colors"><Icon className="size-[18px] text-accent shrink-0" /><span className="flex-1 truncate">{c.name}</span><ChevronRight className="size-4 text-muted" /></Link>
+              <div className="invisible opacity-0 group-hover/cat:visible group-hover/cat:opacity-100 group-focus-within/cat:visible group-focus-within/cat:opacity-100 transition-opacity duration-150 delay-75 absolute left-full top-0 min-h-full w-[560px] bg-surf border border-line shadow-xl rounded p-5">
+                <p className="font-display font-extrabold text-[17px] text-titre mb-3">{c.name}</p>
+                <div className="grid grid-cols-[1fr_1fr_150px] gap-5">
+                  <ul className="col-span-2 columns-2 gap-5 text-sm">{c.subs.map((x) => <li key={x.slug} className="break-inside-avoid"><Link to={catHref(c, x.slug)} className="block py-1.5 text-ink-2 hover:text-accent hover:underline">{x.name}</Link></li>)}</ul>
+                  <img src={`/photos/${CAT_IMG[c.slug]}.webp`} alt="" loading="lazy" decoding="async" className="w-full h-44 object-cover rounded" />
+                </div>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
   );
 }
 
@@ -189,16 +218,15 @@ export function TabBar({ me }: { me: any }) {
   );
 }
 
-// Pied de page fixé par le Dr. NGONGANG : quatre blocs, puis « African Silicon Valley »
-const ASV = 'https://beta.asv-senegal.sn/';
+// Pied de page fixé par le Dr. NGONGANG : quatre blocs, puis « African Silicon Valley ». Chaque bloc se lit du lien le plus court au plus long (enPyramide).
 const FOOT: [string, [string, string][]][] = [
-  ['Tsena Market', [['À Propos De Nous', '/pages/a-propos'], ['Espace Membre', '/compte'], ['Devenir Partenaire', '/pages/devenir-partenaire'], ['Devenir Investisseur', '/pages/devenir-investisseur'], ['Programme De Parrainage', '/pages/parrainage']]],
-  ['Bon À Savoir', [['Comment Ça Marche', '/pages/comment-ca-marche'], ['Abonnement', '/pages/abonnement'], ['Poser Une Annonce', '/ma-boutique/annonces/nouvelle'], ['Lancer Une Campagne', '/pages/campagnes'], ['Mettre Un Produit En Avant', '/pages/mise-en-avant']]],
-  ['Ressources', [['Foire Aux Questions', '/pages/faq'], ['Formation', '/pages/formation'], ['Tutoriels', '/pages/tutoriels'], ['Démos', '/pages/demos'], ['Documentation', '/pages/api']]],
-  ['Nos Applications', [['Sunu-Link', ASV], ['Woro Kilo', ASV], ['Ikaya House', ASV], ['Mboa Food', ASV], ['Baobab', ASV]]],
-  ['African Silicon Valley', [['Baobab', ASV], ['Start-Up', `${ASV}startups`], ['Incubation', `${ASV}incubation`], ['TontFunding', `${ASV}offre/tontfunding`], ['ASV 1000 Femmes & IA', 'https://1000femmes.asv-senegal.sn/fr']]],
+  ['Tsena Market', [['Blog', '/blog'], ['Vendre', '/vendre'], ['À Propos', '/pages/a-propos'], ['Nos Tarifs', '/pages/abonnement'], ['Espace Membre', '/compte'], ['Comment Ça Marche', '/pages/comment-ca-marche']]],
+  ['Bon À Savoir', [['Aide', '/pages/faq'], ['Livraison', '/pages/livraison'], ['Parrainage', '/pages/parrainage'], ['Devenir Livreur', '/pages/devenir-livreur'], ['Devenir Partenaire', '/pages/devenir-partenaire'], ['Devenir Investisseur', '/pages/devenir-investisseur']]],
+  ['Ressources', [['API', '/pages/api'], ['Démos', '/pages/demos'], ['Contact', '/contact'], ['Tutoriels', '/pages/tutoriels'], ['Formation', '/pages/formation'], ['Proposer Une Idée', '/contact?sujet=idee']]],
+  ['Nos Applications', [['Baobab', 'https://app.asv-senegal.sn/'], ['Kora Visio', 'https://kora.asv-senegal.sn/'], ['Self Travel', 'https://selftravel.asv-senegal.sn/'], ['Mboa Food', 'https://mboafood.asv-senegal.sn/'], ['Nzela Maps', 'https://nzela.asv-senegal.sn/'], ['Ikaya House', ASV]]],
+  ['African Silicon Valley', [['Équipe', `${ASV}equipe`], ['Baobab', ASV], ['Start-Up', `${ASV}startups`], ['Incubation', `${ASV}incubation`], ['TontFunding', `${ASV}offre/tontfunding`], ['1000 Femmes IA', 'https://1000femmes.asv-senegal.sn/fr']]],
 ];
-export const CONTACT = { tel: '+221 78 122 37 78', telHref: 'tel:+221781223778', whatsapp: 'https://wa.me/221781223778' };
+export const CONTACT = { tel: '+221 78 122 37 78', telHref: 'tel:+221781223778', whatsapp: 'https://wa.me/221781223778', tel2: '+221 78 794 05 00', tel2Href: 'tel:+221787940500', mail: 'contact@asv-senegal.sn', adresse: 'Rue Lib-90, 8027, Dakar, Sénégal' };
 const SOCIAL: [string, string, string][] = [
   ['facebook', 'Facebook', 'https://www.facebook.com/profile.php?id=61589862585333'], ['instagram', 'Instagram', 'https://www.instagram.com/africansiliconvalleysenegal/'],
   ['linkedin', 'LinkedIn', 'https://www.linkedin.com/in/african-silicon-valley-s%C3%A9n%C3%A9gal'], ['youtube', 'YouTube', 'https://www.youtube.com/@AfricanSiliconValleySenegal'],
@@ -206,7 +234,6 @@ const SOCIAL: [string, string, string][] = [
   ['telegram', 'Telegram', 'https://t.me/africansiliconvalleysenegal'], ['whatsapp', 'WhatsApp', 'https://whatsapp.com/channel/0029VbCLxJK42Dcb0gJn1o0F'],
 ];
 const YEAR = new Date().getFullYear();
-const ext = { target: '_blank', rel: 'noopener' };
 
 export function Footer() {
   const { tr } = useTr();
@@ -222,15 +249,15 @@ export function Footer() {
           {FOOT.map(([title, links]) => (
             <nav key={title} aria-label={tr(title)}>
               <h2 className="font-display text-white font-bold text-[15px] mb-2">{tr(title)}</h2>
-              <ul>{links.map(([l, href]) => <li key={l}>{href.startsWith('/') ? <Link prefetch="intent" to={href} className={lk}>{tr(l)}</Link> : <a href={href} {...ext} className={lk}>{tr(l)}</a>}</li>)}</ul>
+              <ul>{enPyramide(links, ([l]) => tr(l)).map(([l, href]) => <li key={l}>{href.startsWith('/') ? <Link prefetch="intent" to={href} className={lk}>{tr(l)}</Link> : <a href={href} {...ext} className={lk}>{tr(l)}</a>}</li>)}</ul>
             </nav>
           ))}
         </div>
         <div className="border-t border-[#35417B] py-2 flex flex-wrap items-center gap-x-6 text-[13px]">
           <ChoixPays label className="flex items-center gap-2 min-h-11 hover:underline" />
-          <span className="flex items-center gap-2 min-h-11"><MapPin className="size-4" />{tr('Dakar, Sénégal')}</span>
-          <a href={CONTACT.telHref} className="flex items-center gap-2 min-h-11 hover:underline"><Phone className="size-4" />{CONTACT.tel}</a>
-          <a href={CONTACT.whatsapp} {...ext} className="flex items-center gap-2 min-h-11 hover:underline"><MessageCircle className="size-4" />{tr('WhatsApp')}</a>
+          <span className="flex items-center gap-2 min-h-11"><MapPin className="size-4 text-[#FF9A6E]" />{CONTACT.adresse}</span>
+          <a href={CONTACT.telHref} className="flex items-center gap-2 min-h-11 hover:underline"><Phone className="size-4 text-[#FF9A6E]" />{CONTACT.tel}</a>
+          <a href={CONTACT.whatsapp} {...ext} className="flex items-center gap-2 min-h-11 hover:underline"><MessageCircle className="size-4 text-[#FF9A6E]" />{tr('WhatsApp')}</a>
           <div className="flex flex-wrap -mx-3 md:mx-0 lg:ml-auto">
             {SOCIAL.map(([k, name, url]) => <a key={k} href={url} {...ext} aria-label={name} className="size-11 rounded-full flex items-center justify-center hover:bg-white/10"><Brand name={k} className="size-[18px]" /></a>)}
           </div>
@@ -238,8 +265,8 @@ export function Footer() {
         <div className="border-t border-[#35417B] py-3 flex flex-wrap items-center justify-between gap-x-5 text-[13px]">
           <p className="flex flex-wrap items-center gap-x-1.5">© {YEAR} <Link to="/" className={lk}>{tr('Tsena Market')}</Link> By <a href={ASV} {...ext} className={lk}>African Silicon Valley</a></p>
           <p className="flex flex-wrap gap-x-4">
-            {[[tr('Confidentialité'), 'confidentialite'], [tr('Cookies'), 'cookies'], [tr('Conditions'), 'conditions'], [tr('Témoignages'), 'temoignages'], [tr('Soutenir'), 'soutenir']].map(([l, k]) => (
-              <Link prefetch="intent" key={k} to={`/pages/${k}`} className={lk}>{l}</Link>
+            {enPyramide([['Confidentialité', 'confidentialite'], ['Cookies', 'cookies'], ['Conditions', 'conditions'], ['Témoignages', 'temoignages'], ['Soutenir', 'soutenir']], ([l]) => tr(l)).map(([l, k]) => (
+              <Link prefetch="intent" key={k} to={`/pages/${k}`} className={lk}>{tr(l)}</Link>
             ))}
           </p>
         </div>

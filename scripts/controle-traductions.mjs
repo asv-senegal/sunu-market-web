@@ -7,7 +7,8 @@ import ts from 'typescript';
 const en = JSON.parse(readFileSync('app/i18n/en.json', 'utf8'));
 // Textes qui ne sont pas affichés dans une page
 const IGNORES = new Set(['SESSION_SECRET manquant ou trop court (32 caractères au moins).', 'Sénégal', 'ArrowDown', 'ArrowUp', 'Enter']);
-const fichiers = readdirSync('app', { recursive: true }).filter((f) => /\.tsx?$/.test(f));
+// Noms de lieux et classes de lettres : rien à traduire
+const fichiers = readdirSync('app', { recursive: true }).filter((f) => /\.tsx?$/.test(f) && !/^lib\/(lieux|largeur)\.ts$/.test(f));
 const vus = new Set(), manques = [];
 
 const variables = (s) => [...new Set([...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).filter((v) => v !== 's' && v !== 's2'))].sort().join();

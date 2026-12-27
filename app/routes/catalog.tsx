@@ -8,7 +8,9 @@ import { ListingCard, Grid, Empty, AdBanner } from '~/components/ui';
 import { X } from 'lucide-react';
 import { CONDITION } from '~/lib/format';
 import type { Cat } from '~/components/Shell';
-import { Quartier, Select } from '~/components/Select';
+import { Lieu, Select } from '~/components/Select';
+import { CHAMPS, SANS_ETAT } from '~/lib/champs';
+import { KIND, KINDS } from '~/lib/format';
 
 export async function loader({ request, params }: { request: Request; params: { cat?: string; sub?: string } }) {
   const url = new URL(request.url);
@@ -40,6 +42,10 @@ export default function Catalog() {
   const cat = cats.find((c) => c.slug === params.cat);
   const sub = cat?.subs.find((s) => s.slug === params.sub);
   const title = sub?.name || cat?.name || (sp.get('q') ? tr('Résultats Pour « {get} »', { get: sp.get('q') }) : sp.get('promo') ? tr('Campagnes En Cours') : tr('Tous Les Articles'));
+  const champs = CHAMPS[params.cat || sp.get('category') || ''] || [];
+  const actifs = [...sp].filter(([k, v]) => v && !['q', 'page', 'sort', 'promo', 'category'].includes(k));
+  const sans = (k: string) => { const n = new URLSearchParams(sp); n.delete(k); if (k === 'region') { n.delete('commune'); n.delete('quarter'); } if (k === 'commune') n.delete('quarter'); n.delete('page'); return `?${n}`; };
+  const libelle = (k: string, v: string) => (k === 'min' ? tr('Dès {v}', { v }) : k === 'max' ? tr('Jusqu’à {v}', { v }) : k === 'kind' ? tr(KIND[v]) : k === 'condition' ? tr(CONDITION[v]) : tr(v));
   const pageHref = (p: number) => { const n = new URLSearchParams(sp); n.set('page', String(p)); return `?${n}`; };
 
   return (
@@ -85,17 +91,22 @@ export default function Catalog() {
               <input name="max" type="number" min={0} inputMode="numeric" placeholder={tr('Max')} defaultValue={sp.get('max') || ''} className="input" aria-label={tr('Prix maximum')} />
             </div>
           </div>
-          <label className="block"><span className="label">{tr('État')}</span>
+          {champs.map((c) => (
+            <div key={`${params.cat}-${c.cle}-${sp.get(`attr.${c.cle}`) || ''}`}><span className="label">{tr(c.nom)}</span>
+              <Select name={`attr.${c.cle}`} defaultValue={sp.get(`attr.${c.cle}`) || ''} autoSubmit aria-label={tr(c.nom)} options={[{ value: '', label: tr('Tous') }, ...c.valeurs.map((v) => ({ value: v, label: tr(v) }))]} /></div>
+          ))}
+          <div key={`t-${sp.get('kind') || ''}`}><span className="label">{tr('Vendeur')}</span>
+            <Select name="kind" defaultValue={sp.get('kind') || ''} autoSubmit aria-label={tr('Vendeur')} options={[{ value: '', label: tr('Tous') }, ...KINDS.map((k) => ({ value: k, label: tr(KIND[k]) }))]} /></div>
+          {!SANS_ETAT.has(params.cat || '') && <label key={`e-${sp.get('condition') || ''}`} className="block"><span className="label">{tr('État')}</span>
             <Select name="condition" defaultValue={sp.get('condition') || ''} autoSubmit options={[{ value: '', label: tr('Tous') }, ...Object.entries(CONDITION).map(([k, v]) => ({ value: k, label: tr(v) }))]} />
-          </label>
-          <label className="block"><span className="label">{tr('Quartier')}</span>
-            <Quartier defaultValue={sp.get('quarter') || ''} autoSubmit vide={tr('Tous Les Quartiers')} />
-          </label>
+          </label>}
+          <Lieu key={['region', 'commune', 'quarter'].map((k) => sp.get(k)).join('|')} filtre region={sp.get('region') || ''} commune={sp.get('commune') || ''} quarter={sp.get('quarter') || ''} />
           <noscript><button className="btn-indigo w-full">{tr('Appliquer')}</button></noscript>
           <button type="button" onClick={() => setShowFilters(false)} className="md:hidden btn-primary w-full">{tr('Voir Les {total} Articles', { total })}</button>
         </Form>
         </div>
         <div>
+          {actifs.length > 0 && <div className="flex flex-wrap gap-2 mb-5">{actifs.map(([k, v]) => <Link key={k} to={sans(k)} preventScrollReset className="tabchip min-h-11 md:min-h-9" aria-label={tr('Retirer le filtre {v}', { v: libelle(k, v) })}>{libelle(k, v)}<X className="size-3.5" /></Link>)}<Link to={sp.get('q') ? `?q=${encodeURIComponent(sp.get('q')!)}` : '?'} preventScrollReset className="inline-flex items-center min-h-11 md:min-h-9 px-2 text-[13px] font-bold underline">{tr('Tout Effacer')}</Link></div>}
           {ads.length > 0 && <div className="mb-6"><AdBanner ads={ads} /></div>}
           {items.length ? <Grid>{items.map((l: any, i: number) => <ListingCard key={l.id} l={l} i={i} />)}</Grid>
             : <Empty title={tr('Aucun Article Pour Le Moment')} text={tr('Modifiez vos filtres ou revenez bientôt : de nouvelles annonces arrivent chaque jour.')} action={<Link prefetch="intent" to="/ma-boutique/annonces/nouvelle" className="btn-primary">{tr('Poser Une Annonce')}</Link>} />}

@@ -1,5 +1,5 @@
 import { useTr, ZoneProvider, type Langue, type Zone } from '~/lib/i18n';
-import { Links, Meta, Outlet, Scripts, ScrollRestoration, data, isRouteErrorResponse, useHref, useRouteLoaderData, useLoaderData, useRouteError, Link, useNavigation, useLocation } from 'react-router';
+import { Links, Meta, Outlet, Scripts, ScrollRestoration, data, isRouteErrorResponse, useHref, useRouteLoaderData, useLoaderData, useRouteError, useMatches, Link, useNavigation, useLocation } from 'react-router';
 import type { ShouldRevalidateFunctionArgs } from 'react-router';
 import type { LinksFunction } from 'react-router';
 import './app.css';
@@ -9,6 +9,7 @@ import { adresse, getPays } from './lib/zone.server';
 import { getCategories } from './lib/catalog.server';
 import { Header, Footer, TabBar } from './components/Shell';
 import { BandeauAilleurs, Bientot } from './components/Pays';
+import { Chat } from './components/Chat';
 import { NavProgress, PageSpinner, useBusyButtons, useRevealOnScroll } from './components/motion';
 import { THEME_HEAD_SCRIPT } from './components/Theme';
 import { InstallPrompt, PWA_HEAD_SCRIPT, useServiceWorker } from './components/Pwa';
@@ -65,7 +66,7 @@ export function shouldRevalidate({ formMethod, nextUrl, defaultShouldRevalidate 
 }
 
 // Pages lisibles même quand le marché du pays n'est pas encore ouvert
-const LIBRES = /^\/(pages|blog|pays|deconnexion)(\/|$)/;
+const LIBRES = /^\/(vendre|contact|pages|blog|pays|deconnexion)(\/|$)/;
 // Pages sans adresse publique : ni moteur de recherche, ni version dans les autres pays
 const PRIVEES = /^\/(ma-boutique|admin|compte|commandes|membres|messages|notifications|signal|paiement|profil|verification|ailleurs|deconnexion|a\/[^/]+\/)/;
 const BARE = /^\/(ma-boutique|admin|connexion|inscription|verification|mot-de-passe-oublie)(\/|$)/;
@@ -110,8 +111,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
 function Versions() {
   const d = useRouteLoaderData<typeof loader>('root');
   const chemin = useLocation().pathname.replace(/\/$/, ''), base = useHref('/').replace(/\/$/, '');
+  const provisoire = useMatches().some((m: any) => { const x = m.data ?? m.loaderData; return x?.shop?.provisional || x?.l?.shop?.provisional; });
   if (!d) return null;
-  if (PRIVEES.test(chemin) || d.zone.state !== 'open') return <meta name="robots" content="noindex" />;
+  // Les boutiques de présentation ne doivent pas apparaître dans les moteurs de recherche
+  if (PRIVEES.test(chemin) || provisoire || d.zone.state !== 'open') return <meta name="robots" content="noindex" />;
   // Une annonce ou une boutique n'existe que dans son pays
   const zones = /^\/[ab]\//.test(chemin) ? [d.zone] : d.ouverts;
   const url = (z: Zone, l: Langue) => `${d.origine}/${z.code.toLowerCase()}${l === 'en' ? '/en' : ''}${chemin}`;
@@ -145,6 +148,7 @@ export default function App() {
       <main className={`min-h-[60vh] transition-opacity duration-200 ${loading ? 'opacity-60 delay-150' : 'opacity-100'}`} aria-busy={loading}>{ferme ? <Bientot /> : <Outlet />}</main>
       <Footer />
       <TabBar me={me} />
+      <Chat />
     </ZoneProvider>
   );
 }

@@ -1,7 +1,7 @@
 import { useTr } from '~/lib/i18n';
 import { Link } from 'react-router';
-import { ArrowRight, BadgeCheck, Megaphone, MapPin, Star, ThumbsUp } from 'lucide-react';
-import { img, CONDITION } from '~/lib/format';
+import { ArrowRight, BadgeCheck, Construction, Globe, Megaphone, Store, User, MapPin, Star, ThumbsUp } from 'lucide-react';
+import { img, CONDITION, KIND } from '~/lib/format';
 
 export const Stars = ({ n, size = 'size-4' }: { n: number; size?: string }) => {
   const { tr, note } = useTr();
@@ -47,11 +47,11 @@ export function ReviewsBlock({ d, empty }: { d: { items: any[]; average: number 
 }
 
 // Bannière d'une page : photo, titre et phrase
-export function Banner({ img: src, title, text, children }: { img: string; title: string; text?: string; children?: React.ReactNode }) {
+export function Banner({ img: src, title, text, pos, children }: { img: string; pos?: string; title: string; text?: string; children?: React.ReactNode }) {
   const { tr } = useTr();
   return (
     <div className="ban">
-      <img src={`/photos/${src}.webp`} alt="" loading="eager" fetchPriority="high" decoding="async" />
+      <img src={`/photos/${src}.webp`} alt="" style={{ objectPosition: pos }} loading="eager" fetchPriority="high" decoding="async" />
       <div className="container-x py-10 md:py-14">
         <h1 className="font-display text-[22px] md:text-[28px] font-extrabold text-white max-w-[24ch] leading-tight">{tr(title)}</h1>
         {text && <p className="mt-2 text-[15px] text-white/90 max-w-[52ch]">{tr(text)}</p>}
@@ -59,6 +59,19 @@ export function Banner({ img: src, title, text, children }: { img: string; title
       </div>
     </div>
   );
+}
+
+// Symbole des boutiques de présentation : elles disparaîtront à l'ouverture du marché
+export function Provisoire({ className = '' }: { className?: string }) {
+  const { tr } = useTr();
+  return <span className={`chip bg-warnf text-warn rounded-lg py-1 whitespace-nowrap ${className}`} title={tr('Boutique de présentation, retirée à l’ouverture du marché.')}><Construction className="size-3.5" />{tr('Provisoire')}</span>;
+}
+export const KIND_ICON: Record<string, any> = { fixed: Store, online: Globe, individual: User };
+export function TypeVendeur({ kind, className = '' }: { kind?: string; className?: string }) {
+  const { tr } = useTr();
+  if (!kind || !KIND[kind]) return null;
+  const Icon = KIND_ICON[kind];
+  return <span className={`chip bg-indigo-50 text-titre rounded-lg py-1 whitespace-nowrap ${className}`}><Icon className="size-3.5" />{tr(KIND[kind])}</span>;
 }
 
 // Titre de bloc : icône, titre, lien facultatif
@@ -81,6 +94,7 @@ export function ListingCard({ l, className = '' }: { l: any; i?: number; classNa
         <img src={img(l.photo)} alt={l.title} loading="lazy" decoding="async" className="size-full object-cover group-hover:scale-[1.04] transition-transform duration-300" style={{ viewTransitionName: `photo-${l.id}` }} />
         {promo ? <span className="chip absolute top-2.5 left-2.5 bg-orange text-white rounded-lg">-{Math.round(100 - (l.promo_price_fcfa / l.price_fcfa) * 100)} %</span>
           : l.featured && <span className="chip absolute top-2.5 left-2.5 bg-[#13204F] text-white rounded-lg"><Megaphone className="size-3.5" />{tr('En Avant')}</span>}
+        {l.provisional && <Provisoire className="absolute bottom-2 left-2" />}
       </div>
       <p className="mt-2 font-display font-extrabold text-[15px] text-titre flex flex-wrap items-baseline gap-x-2">
         {fcfa(promo ? l.promo_price_fcfa : l.price_fcfa)}{promo && <s className="font-sans text-[13px] font-semibold text-muted">{fcfa(l.price_fcfa)}</s>}
@@ -99,7 +113,7 @@ export function ShopCard({ s, className = '' }: { s: any; className?: string }) 
       <img src={s.banner || '/photos/artisan_stall.webp'} alt="" className="h-40 w-full object-cover" loading="lazy" decoding="async" />
       <div className="p-4 flex-1 flex flex-col items-center text-center gap-2">
         <h3 className="font-display font-bold text-[15px] text-titre">{s.name}</h3>
-        <span className="chip bg-turquoise-50 text-ok rounded-lg py-1"><BadgeCheck className="size-3.5" />{tr('Compte Vérifié')}</span>
+        <span className="flex flex-wrap justify-center gap-1.5"><TypeVendeur kind={s.kind} />{s.provisional ? <Provisoire /> : <span className="chip bg-turquoise-50 text-ok rounded-lg py-1"><BadgeCheck className="size-3.5" />{tr('Compte Vérifié')}</span>}</span>
         <Rating r={s.rating} />
         {s.description && <p className="text-[13px] text-muted line-clamp-2">{s.description}</p>}
         <p className="mt-auto pt-1 text-[13px] flex items-center gap-1"><MapPin className="size-3.5" />{tr('{quarter} · {listings} annonce{s}', { quarter: s.quarter || pays, listings: s.listings, s: s.listings > 1 ? 's' : '' })}</p>

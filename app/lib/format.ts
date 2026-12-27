@@ -14,6 +14,9 @@ export const REPORT_REASON: Record<string, string> = {
   not_received: 'Article Non Reçu', not_as_described: 'Non Conforme À L’Annonce', scam: 'Tentative D’Arnaque',
   prohibited: 'Article Interdit', behaviour: 'Comportement Inapproprié', other: 'Autre Motif',
 };
+// Les trois façons de vendre
+export const KIND: Record<string, string> = { fixed: 'Boutique Fixe', online: 'Vente En Ligne', individual: 'Particulier' };
+export const KINDS = ['fixed', 'online', 'individual'] as const;
 // Quartiers de Dakar proposés (liste indicative, extensible)
 export const QUARTERS = ['Plateau', 'Médina', 'Fann', 'Point E', 'Mermoz', 'Sacré-Cœur', 'Ouakam', 'Ngor', 'Yoff', 'Almadies', 'Grand Yoff',
   'HLM', 'Liberté', 'Dieuppeul', 'Parcelles Assainies', 'Guédiawaye', 'Pikine', 'Thiaroye', 'Keur Massar', 'Rufisque', 'Autre'];

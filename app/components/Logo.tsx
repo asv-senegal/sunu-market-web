@@ -19,10 +19,10 @@ export function Logo({ light = false, to = '/', slogan = true, className = '' }:
   const { tr } = useTr();
   return (
     <Link prefetch="intent" to={to} className={`inline-flex items-center gap-2 min-h-11 ${className}`} aria-label={tr('Tsena Market, accueil')}>
-      <LogoMark light={light} className="size-9 md:size-11" />
+      <LogoMark light={light} className={slogan ? 'size-9 md:size-11' : 'size-9'} />
       {/* Le slogan prend la largeur du nom, dans les deux langues */}
       <span className="leading-none whitespace-nowrap">
-        <b className={`nom-logo block text-[21px] md:text-[28px] ${light ? 'text-white' : 'text-titre'}`}>{tr('Tsena Market')}</b>
+        <b className={`nom-logo block text-[21px] ${slogan ? 'md:text-[28px]' : 'md:text-[24px]'} ${light ? 'text-white' : 'text-titre'}`}>{tr('Tsena Market')}</b>
         {slogan && <small className={`slogan-logo mt-1 font-semibold ${light ? 'text-night' : 'text-muted'}`}>{tr(SLOGAN)}</small>}
       </span>
     </Link>

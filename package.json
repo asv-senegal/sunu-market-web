@@ -32,6 +32,7 @@
     "express": "^4.22.3",
     "isbot": "^5.2.3",
     "lucide-react": "^1.75.0",
+    "maplibre-gl": "^6.23.1",
     "morgan": "^1.12.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

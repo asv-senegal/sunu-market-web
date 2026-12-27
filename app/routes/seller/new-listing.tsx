@@ -8,6 +8,7 @@ import { CONDITION, PAY, DELIVERY } from '~/lib/format';
 import { Alert, Field, PageTitle } from '~/components/ui';
 import type { Cat } from '~/components/Shell';
 import { Select } from '~/components/Select';
+import { CHAMPS } from '~/lib/champs';
 
 export const handle = { title: 'Poser Une Annonce' };
 export const meta = titre('Poser Une Annonce');
@@ -26,6 +27,9 @@ export async function action({ request }: any) {
   // Retire les champs de fichiers vides envoyés par le navigateur
   const clean = new FormData();
   for (const [k, v] of form.entries()) if (!(typeof v === 'object' && (v as File).size === 0)) clean.append(k, v);
+  const attributs: Record<string, string> = {};
+  for (const [k, v] of [...clean.entries()]) if (k.startsWith('attr.')) { if (v) attributs[k.slice(5)] = String(v); clean.delete(k); }
+  if (Object.keys(attributs).length) clean.set('attributes', JSON.stringify(attributs));
   const r = await api(request, '/listings', { form: clean });
   return r.ok ? redirect(r.data.draft ? '/ma-boutique/annonces?vue=brouillons' : `/a/${r.data.id}`) : formError(r);
 }
@@ -85,6 +89,11 @@ export default function NewListing() {
             <Select key={cat} name="subcategoryId" required disabled={!c} placeholder={c ? tr('Choisir une sous-catégorie') : tr('Choisissez d’abord une catégorie')} aria-label={tr('Sous-catégorie')} options={(c?.subs || []).map((x) => ({ value: String(x.id), label: x.name, hint: x.items.slice(0, 3).join(', ') }))} />
           </Field>
         </div>
+        {c && CHAMPS[c.slug] && (
+          <fieldset key={c.slug} className="rounded bg-sable p-4"><legend className="sr-only">{tr('Détails De L’Article')}</legend>
+            <p className="text-sm font-bold text-titre">{tr('Détails De L’Article')}</p><p className="text-xs text-muted mb-3">{tr('Ces réponses servent de filtres aux acheteurs. Laissez vide ce qui ne convient pas.')}</p>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">{CHAMPS[c.slug].map((x) => <Field key={x.cle} label={tr(x.nom)}><Select name={`attr.${x.cle}`} aria-label={tr(x.nom)} options={[{ value: '', label: tr('Non Précisé') }, ...x.valeurs.map((v) => ({ value: v, label: tr(v) }))]} /></Field>)}</div></fieldset>
+        )}
         <Field label={tr('Description')}><textarea name="description" rows={4} maxLength={3000} className="input h-auto py-2" placeholder={tr('Taille, couleur, état, ce qui est inclus…')} /></Field>
         <div className="-mt-3 flex flex-wrap items-center gap-3">
           <button type="button" onClick={askAI} disabled={ai.state !== 'idle'} className="btn-ghost btn-sm text-ok border-turquoise/40">

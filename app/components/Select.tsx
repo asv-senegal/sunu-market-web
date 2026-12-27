@@ -4,12 +4,14 @@
 // - Contrôlé (value + onChange) ou non contrôlé (defaultValue).
 // - S'ouvre vers le haut s'il manque de place ; en panneau du bas sur téléphone.
 import { useTr } from '~/lib/i18n';
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { Drapeau } from './Drapeau';
+import { COMMUNES, QUARTIERS, REGIONS_SN } from '~/lib/lieux';
 import { QUARTERS } from '~/lib/format';
 import { Check, ChevronDown, Search } from 'lucide-react';
 
-export type Option = { value: string; label: string; hint?: string; disabled?: boolean };
+export type Option = { value: string; label: string; hint?: string; disabled?: boolean; groupe?: string; drapeau?: string };
 type Props = {
   name?: string;
   options: Option[] | string[];
@@ -128,6 +130,7 @@ export function Select({ name, options, value, defaultValue, onChange, placehold
         aria-label={rest['aria-label']} onClick={() => setOpen((o) => !o)}
         className={`w-full ${h} rounded-xl border bg-surf pl-3 pr-9 text-left flex items-center transition-[border-color,box-shadow] duration-200 disabled:opacity-50 disabled:cursor-not-allowed
           ${open ? 'border-turquoise ring-4 ring-turquoise/15' : 'border-sable-dark hover:border-indigo/30'}`}>
+        {selected?.drapeau && <Drapeau code={selected.drapeau} className="mr-2" />}
         <span className={`truncate ${selected ? 'text-ink' : 'text-muted'}`}>{tr(selected ? selected.label : placeholder)}</span>
         <ChevronDown className={`absolute right-3 size-4 text-muted transition-transform duration-200 ${open ? 'rotate-180 text-ok' : ''}`} />
       </button>
@@ -155,13 +158,17 @@ export function Select({ name, options, value, defaultValue, onChange, placehold
               {shown.map((o, i) => {
                 const sel = o.value === current;
                 return (
-                  <li key={o.value + i} id={`${listId}-${i}`} data-i={i} role="option" aria-selected={sel} aria-disabled={o.disabled}
+                  <Fragment key={o.value + i}>
+                  {o.groupe && o.groupe !== shown[i - 1]?.groupe && <li role="presentation" className="px-3 pt-3 pb-1 text-xs font-bold text-accent">{tr(o.groupe)}</li>}
+                  <li id={`${listId}-${i}`} data-i={i} role="option" aria-selected={sel} aria-disabled={o.disabled}
                     onMouseEnter={() => setActive(i)} onMouseDown={(e) => e.preventDefault()} onClick={() => choose(o)}
                     className={`flex items-center gap-2 rounded-lg px-3 ${desktop ? 'py-2' : 'py-3'} text-sm cursor-pointer select-none transition-colors duration-100
                       ${o.disabled ? 'opacity-40 cursor-not-allowed' : ''} ${i === active ? 'bg-indigo-50 text-titre' : 'text-ink'} ${sel ? 'font-semibold' : ''}`}>
+                    {o.drapeau && <Drapeau code={o.drapeau} />}
                     <span className="flex-1 min-w-0"><span className="block truncate">{tr(o.label)}</span>{o.hint && <span className="block text-xs text-muted truncate">{o.hint}</span>}</span>
                     {sel && <Check className="size-4 text-ok shrink-0 animate-pop" />}
                   </li>
+                  </Fragment>
                 );
               })}
             </ul>
@@ -179,4 +186,23 @@ export function Quartier({ defaultValue = '', vide, label, autoSubmit }: { defau
   const nom = label || tr('Quartier');
   if (zone.code !== 'SN') return <input name="quarter" defaultValue={defaultValue} maxLength={80} placeholder={vide} aria-label={nom} className="input" />;
   return <Select name="quarter" defaultValue={defaultValue} autoSubmit={autoSubmit} placeholder={tr('Choisir votre quartier')} aria-label={nom} options={vide ? [{ value: '', label: vide }, ...QUARTERS.map((q) => ({ value: q, label: q }))] : QUARTERS} />;
+}
+
+/** Région, commune, puis quartier : chaque choix prépare le suivant. Hors du Sénégal, la commune et le quartier se saisissent. */
+export function Lieu({ region = '', commune = '', quarter = '', filtre = false }: { region?: string; commune?: string; quarter?: string; filtre?: boolean }) {
+  const { tr, zone } = useTr();
+  const sn = zone.code === 'SN';
+  const [r, setR] = useState(region || (sn && !filtre ? 'Dakar' : ''));
+  const [c, setC] = useState(commune);
+  const vide = (l: string) => (filtre ? [{ value: '', label: l }] : []);
+  const liste = (x: string[]) => x.map((v) => ({ value: v, label: v }));
+  const quartiers = QUARTIERS[c];
+  if (!sn) return <div className="grid sm:grid-cols-2 gap-3"><label className="block"><span className="label">{tr('Commune')}</span><input name="commune" defaultValue={commune} maxLength={80} className="input" /></label><label className="block"><span className="label">{tr('Quartier')}</span><input name="quarter" defaultValue={quarter} maxLength={80} className="input" /></label></div>;
+  return (
+    <div className={filtre ? 'space-y-5' : 'grid sm:grid-cols-3 gap-3'}>
+      <div><span className="label">{tr('Région')}</span><Select name="region" value={r} onChange={(v) => { setR(v); setC(''); }} autoSubmit={filtre} aria-label={tr('Région')} options={[...vide(tr('Toutes')), ...liste(REGIONS_SN)]} /></div>
+      {(!filtre || r) && <div><span className="label">{tr('Commune')}</span><Select key={r} name="commune" value={c} onChange={setC} autoSubmit={filtre} aria-label={tr('Commune')} options={[...vide(tr('Toutes')), ...liste(COMMUNES[r] || [])]} /></div>}
+      {(!filtre || (c && quartiers)) && <div><span className="label">{tr('Quartier')}</span>{quartiers ? <Select key={c} name="quarter" defaultValue={quarter} autoSubmit={filtre} aria-label={tr('Quartier')} options={[...vide(tr('Tous')), ...liste([...new Set([...(quarter ? [quarter] : []), ...quartiers])])]} /> : <input key={c} name="quarter" defaultValue={quarter || c} maxLength={80} className="input" aria-label={tr('Quartier')} />}</div>}
+    </div>
+  );
 }
