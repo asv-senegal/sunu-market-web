@@ -110,12 +110,12 @@ function RowMenu({ l, idem }: { l: any; idem: string }) {
         <>
           <Form method="post" className="absolute right-0 top-full mt-1 z-50 w-60 max-w-[80vw] card p-2 shadow-xl animate-[dropdown_.16s_ease-out]" onSubmit={() => setOpen(false)}>
             <input type="hidden" name="id" value={l.id} /><input type="hidden" name="idem" value={idem} />
-            <button name="intent" value="improve" className={`${item} text-ok`} disabled={busy}><Sparkles className="size-4" />Améliorer avec Tsena IA</button>
-            {l.status === 'active' && <button name="status" value="paused" className={item}><Pause className="size-4" />Mettre en pause</button>}
+            <button name="intent" value="improve" className={`${item} text-ok`} disabled={busy}><Sparkles className="size-4" />Améliorer Avec Tsena IA</button>
+            {l.status === 'active' && <button name="status" value="paused" className={item}><Pause className="size-4" />Mettre En Pause</button>}
             {l.status !== 'active' && <button name="status" value="active" className={item}><Play className="size-4" />{l.status === 'draft' ? 'Publier' : 'Remettre en ligne'}</button>}
-            {!['sold', 'draft'].includes(l.status) && <button name="status" value="sold" className={item}><Check className="size-4" />Marquer comme vendue</button>}
+            {!['sold', 'draft'].includes(l.status) && <button name="status" value="sold" className={item}><Check className="size-4" />Marquer Comme Vendue</button>}
             {confirmDel
-              ? <button name="intent" value="delete" className={`${item} bg-errf text-err font-semibold`}><Trash2 className="size-4" />Confirmer la suppression</button>
+              ? <button name="intent" value="delete" className={`${item} bg-errf text-err font-semibold`}><Trash2 className="size-4" />Confirmer La Suppression</button>
               : <button type="button" onClick={() => setConfirmDel(true)} className={`${item} text-err`}><Trash2 className="size-4" />Supprimer</button>}
           </Form>
         </>

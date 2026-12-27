@@ -76,7 +76,7 @@ export default function Login() {
               <button className="btn-primary w-full h-12 press" disabled={busy}>Se Connecter</button>
             </Form>
           )}
-          <button type="button" onClick={() => setMode('password')} className="text-[13px] text-titre font-semibold w-full flex items-center justify-center gap-1"><KeyRound className="size-4" />Utiliser mon mot de passe</button>
+          <button type="button" onClick={() => setMode('password')} className="text-[13px] text-titre font-semibold w-full flex items-center justify-center gap-1"><KeyRound className="size-4" />Utiliser Mon Mot De Passe</button>
         </div>
       )}
       <p className="text-[13px] text-center text-ink-2 mt-6">Pas encore de compte ? <Link prefetch="intent" to="/inscription" className="text-accent font-semibold">Créer Un Compte</Link></p>

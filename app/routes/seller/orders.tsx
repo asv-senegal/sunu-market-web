@@ -82,7 +82,7 @@ function MiniCard({ o, i }: { o: any; i: number }) {
           <button className="btn-primary btn-sm w-full press" disabled={busy}>Accepter</button></Form>
       )}
       {o.by_ai && o.status !== 'new' && <p className="mt-2 rounded-lg bg-turquoise-50 text-ok text-[12px] font-semibold px-2 py-1 flex items-center gap-1"><Sparkles className="size-3" />Tsena IA</p>}
-      {o.status === 'accepted' && <Link prefetch="intent" to={`/commandes/${o.id}`} className="mt-2 text-[12px] text-muted flex items-center gap-1 hover:text-titre"><CalendarClock className="size-3.5" />Remise à fixer</Link>}
+      {o.status === 'accepted' && <Link prefetch="intent" to={`/commandes/${o.id}`} className="mt-2 text-[12px] text-muted flex items-center gap-1 hover:text-titre"><CalendarClock className="size-3.5" />Remise À Fixer</Link>}
       {o.status === 'scheduled' && <p className="mt-2 text-[12px] text-muted flex items-center gap-1"><MapPin className="size-3.5" />{o.meeting_at ? `${dateFr(o.meeting_at)} ${timeFr(o.meeting_at)}, ` : ''}{o.meeting_place}</p>}
       {o.status === 'completed' && <p className="mt-2 text-[12px] text-ok font-medium flex items-center gap-1"><Check className="size-3.5" />Reçue et payée</p>}
       {['declined', 'cancelled'].includes(o.status) && <p className="mt-2 text-[12px] text-muted">{ORDER_STATUS[o.status].label}</p>}

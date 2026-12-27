@@ -45,7 +45,7 @@ export default function AdminListings() {
           {d.vue === 'toutes' && <Form className="mb-3"><input type="hidden" name="vue" value="toutes" /><input name="q" defaultValue={d.q} placeholder="Rechercher une annonce ou une boutique…" className="input max-w-sm" /></Form>}
           <div className="card tbl-box">
             <table className="tbl tbl-wide">
-              <thead><tr><th>Annonce</th><th>Catégorie</th><th>Motif principal</th><th className="num">Signalements</th><th>État</th><th className="num">Décision</th></tr></thead>
+              <thead><tr><th>Annonce</th><th>Catégorie</th><th>Motif Principal</th><th className="num">Signalements</th><th>État</th><th className="num">Décision</th></tr></thead>
               <tbody>
                 {d.items.length === 0 && <tr><td colSpan={6}>Aucune annonce à examiner.</td></tr>}
                 {d.items.map((l: any, i: number) => <Row key={l.id} l={l} i={i} />)}
@@ -124,7 +124,7 @@ function Row({ l, i }: { l: any; i: number }) {
       <td data-main=""><div className="flex items-center gap-3"><img src={img(l.photo)} alt="" className="size-11 shrink-0 rounded-lg object-cover bg-sable-2" loading="lazy" decoding="async" />
         <div className="min-w-0"><Link prefetch="intent" to={`/a/${l.id}`} className="font-semibold hover:underline line-clamp-2">{l.title}</Link><p className="text-xs text-muted flex items-center gap-1">{l.shop_name}{l.featured && <Megaphone className="size-3 text-titre" aria-label="Mis en avant" />}</p></div></div></td>
       <td data-label="Catégorie" className="text-muted">{l.category} / {l.sub}</td>
-      <td data-label="Motif principal">{l.top_reason ? REPORT_REASON[l.top_reason] || l.top_reason : <span className="text-muted">–</span>}</td>
+      <td data-label="Motif Principal">{l.top_reason ? REPORT_REASON[l.top_reason] || l.top_reason : <span className="text-muted">–</span>}</td>
       <td data-label="Signalements" className="num font-semibold">{l.open_reports || 0}</td>
       <td data-label="État"><span className={`chip ${st[1]}`}>{st[0]}</span></td>
       <td data-act=""><div className="flex items-center gap-1">
