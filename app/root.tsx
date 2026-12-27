@@ -17,7 +17,7 @@ export const links: LinksFunction = () => [
   { rel: 'preload', href: '/fonts/hanken-latin.woff2', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' },
   { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
   { rel: 'manifest', href: '/manifest.webmanifest' },
-  { rel: 'apple-touch-icon', href: '/icons/apple-touch-icon.png' },
+  { rel: 'apple-touch-icon', href: '/icons/apple-touch-icon.png?v=2' },
 ];
 
 // Écran d'accueil : affiché à chaque ouverture ou actualisation (rendu serveur, avant le chargement du code),
@@ -92,7 +92,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       </head>
       <body>
         <div id="splash" role="status" aria-label={tr('Chargement de Tsena Market')}>
-          <img className="sp-icon" src="/icons/icon-192.png" alt="" width={84} height={84} />
+          <img className="sp-icon" src="/icons/icon-192.png?v=2" alt="" width={84} height={84} />
           <div className="sp-logo">{tr('Bienvenue Sur Tsena Market')}</div>
           <p className="sp-msg">{tr('Un Centre Commercial Pour Tous')}</p>
           <div className="sp-spin" />

@@ -79,7 +79,7 @@ export function InstallPrompt() {
       role="dialog" aria-modal="false" aria-labelledby="install-title">
       <div className="rounded-2xl bg-surf shadow-2xl border border-sable-dark p-4">
         <div className="flex items-start gap-3">
-          <img src="/icons/icon-192.png" alt="" className="size-12 rounded-xl shrink-0" loading="eager" decoding="async" />
+          <img src="/icons/icon-192.png?v=2" alt="" className="size-12 rounded-xl shrink-0" loading="eager" decoding="async" />
           <div className="min-w-0 flex-1">
             <p id="install-title" className="font-display font-semibold text-titre">{tr('Installer Tsena Market')}</p>
             <p className="text-sm text-muted mt-0.5">{tr('Ouvrez la boutique en un geste depuis votre écran d’accueil, plein écran et plus rapide.')}</p>

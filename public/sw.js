@@ -1,48 +1,49 @@
 // Service worker de Tsena Market (PWA).
 // - Pages : toujours depuis le réseau (données à jour, pages privées jamais mises en cache) ;
 //   hors connexion, page « Vous êtes hors ligne ».
-// - Fichiers statiques (code, styles, icônes, photos, polices) : cache, puis mise à jour en arrière-plan.
-// - Tout le reste (données des pages, API, images privées) passe directement par le réseau.
-const VERSION = 'v4';
+// - Code, styles, photos et polices : laissés au cache du navigateur (durées fixées par server.cjs), plus rapide
+//   que de faire passer chaque fichier par ce script.
+const VERSION = 'v5';
 const STATIC = `tsena-static-${VERSION}`;
 const OFFLINE = '/offline.html';
-const PRECACHE = [OFFLINE, '/favicon.svg', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
+const PRECACHE = [OFFLINE, '/favicon.svg', '/icons/icon-192.png?v=2'];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(STATIC).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
+  e.waitUntil(
+    caches.open(STATIC)
+      .then((c) => c.addAll(PRECACHE.map((u) => new Request(u, { cache: 'reload' }))))
+      .then(() => self.skipWaiting()),
+  );
 });
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(keys.filter((k) => /^(tsena|sunu)-/.test(k) && k !== STATIC).map((k) => caches.delete(k))))
+      // La page est demandée pendant que ce script démarre, pas après
+      .then(() => self.registration.navigationPreload?.enable())
       .then(() => self.clients.claim()),
   );
 });
 
-const isStatic = (url) =>
-  url.origin === self.location.origin && /^\/(assets|photos|fonts|icons|partenaires)\/|^\/(favicon\.svg|manifest\.webmanifest)$/.test(url.pathname);
-
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
-  const url = new URL(req.url);
 
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).catch(() => caches.match(OFFLINE)));
+    e.respondWith((async () => {
+      try {
+        return (await e.preloadResponse) || (await fetch(req));
+      } catch {
+        return caches.match(OFFLINE);
+      }
+    })());
     return;
   }
 
-  if (isStatic(url)) {
-    e.respondWith(
-      caches.open(STATIC).then(async (cache) => {
-        const hit = await cache.match(req);
-        const net = fetch(req).then((res) => {
-          if (res.ok || res.type === 'opaque') cache.put(req, res.clone());
-          return res;
-        }).catch(() => hit);
-        return hit || net;
-      }),
-    );
+  // Images de la page hors connexion
+  const url = new URL(req.url);
+  if (url.origin === self.location.origin && PRECACHE.includes(url.pathname + url.search)) {
+    e.respondWith(fetch(req).catch(() => caches.match(req)));
   }
 });
