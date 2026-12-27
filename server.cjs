@@ -41,7 +41,7 @@ async function start() {
     res.set({
       'Content-Security-Policy': "base-uri 'self'; object-src 'none'; frame-ancestors 'none'",
       'X-Frame-Options': 'DENY', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin',
-      'Permissions-Policy': 'camera=(self), microphone=(self), geolocation=(), payment=()',
+      'Permissions-Policy': 'camera=(self), microphone=(self), geolocation=(self), payment=()',
     });
     if (production) res.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
     next();

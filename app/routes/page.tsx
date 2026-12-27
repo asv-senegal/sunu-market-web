@@ -42,6 +42,7 @@ export default function Page() {
                 <div><h2 className="font-display font-bold text-[15px] text-titre">{tr(t)}</h2><p className="text-sm text-muted mt-1 leading-relaxed">{tr(txt)}</p></div>
               </div>
             ); })}
+            {p.pricing && <Link prefetch="intent" to="/ma-boutique" className="btn-primary px-6"><Store className="size-4" />{tr('Ouvrir Ma Boutique')}</Link>}
             {p.faq && (
               <div>
                 <h2 className="font-display text-lg font-extrabold text-titre flex items-center gap-2 mb-2"><CircleHelp className="size-5 text-accent" />{tr('Questions Fréquentes')}</h2>

@@ -235,3 +235,14 @@ button[aria-busy="true"]::before { content: ""; width: 1em; height: 1em; flex-sh
 .defile:hover ul, .defile:focus-within ul { animation-play-state: paused; }
 @keyframes defile { to { transform: translateX(calc(-50% - 10px)); } }
 @media (prefers-reduced-motion: reduce) { .defile { overflow-x: auto; } .defile ul { animation: none !important; } }
+
+/* Carte : une bulle photo par boutique, son nom dessous */
+.bulle-carte { display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+.bulle-carte img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 3px solid #fff; background: #fff; box-shadow: 0 3px 10px rgb(13 22 58 / .4); transition: width .15s, height .15s; }
+.bulle-carte span { margin-top: 2px; max-width: 120px; padding: 1px 7px; border-radius: 9px; background: #fff; color: #1B2A6B; font: 700 11px/1.45 var(--font-sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; box-shadow: 0 1px 4px rgb(13 22 58 / .3); }
+.bulle-carte:hover, .bulle-carte[data-choisi] { z-index: 3; }
+.bulle-carte[data-choisi] img { width: 62px; height: 62px; border-color: #C94310; }
+.bulle-carte[data-choisi] span { background: #C94310; color: #fff; }
+.moi-carte { width: 20px; height: 20px; border-radius: 50%; background: #2B5C9E; border: 3px solid #fff; box-shadow: 0 0 0 6px rgb(43 92 158 / .25); }
+.maplibregl-ctrl-group button { width: 40px !important; height: 40px !important; }
+.maplibregl-ctrl-attrib { font-size: 11px; color: #161C3A; }

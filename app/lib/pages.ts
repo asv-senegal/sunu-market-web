@@ -1,4 +1,4 @@
-// Pages d'information du pied de page et articles du blog (textes de la maquette v1.3, validée le 27/12/2026)
+// Pages d'information du pied de page (textes de la maquette v1.3, validée le 27/12/2026)
 export type Bloc = [icon: string, title: string, text: string];
 export type InfoPage = { title: string; text: string; img: string; img2: string; blocs?: Bloc[]; faq?: [string, string][]; soon?: string; cta: [string, string]; empty?: [string, string]; pricing?: boolean };
 
@@ -34,11 +34,18 @@ export const PAGES: Record<string, InfoPage> = {
   'mise-en-avant': { title: 'Mettre Un Produit En Avant', text: 'Votre article passe devant les autres.', img: 'bn_perles', img2: 'bn_telephone', cta: ['Mettre En Avant', '/ma-boutique/visibilite'], blocs: [
     ['megaphone', 'En Tête Des Recherches', 'L’article s’affiche en premier dans les résultats et sur l’accueil, avec la mention « En Avant ».'],
     ['clock', '{jour} Par Jour', 'Vous choisissez le nombre de jours. Le total s’affiche avant le paiement.']] },
-  faq: { title: 'Aide & Contact', text: 'Une réponse rapide, ou une personne qui vous écrit.', img: 'bn_telephone', img2: 'bn_couture', faq: FAQ, cta: ['Écrire Sur WhatsApp', WA] },
+  faq: { title: 'Aide', text: 'Une réponse rapide, ou une personne qui vous écrit.', img: 'bn_telephone', img2: 'bn_couture', faq: FAQ, cta: ['Nous Contacter', '/contact'] },
   'devenir-partenaire': { title: 'Devenir Partenaire', text: 'Transporteurs, écoles, associations, enseignes : construisons ensemble.', img: 'bn_artisan', img2: 'bn_perles', cta: ['Nous Écrire', WA], blocs: [
     ['truck', 'Transport', 'Livrez les commandes de nos vendeurs dans votre zone.'], ['graduation-cap', 'Formation', 'Accompagnez de nouveaux vendeurs vers leur première vente.'], ['plug', 'Technologie', 'Reliez votre application au marché avec notre API.']] },
   'devenir-investisseur': { title: 'Devenir Investisseur', text: 'Une même application, un marché pour chaque pays.', img: 'bn_lagos', img2: 'bn_epices', cta: ['Demander Le Dossier', WA], blocs: [
     ['store', 'Un Modèle Simple', 'Abonnements, publicité, campagnes et mises en avant. Aucune commission sur les ventes.'], ['globe', 'Une Seule Application', 'Un nouveau marché s’ouvre par réglage, avec ses propres membres.'], ['handshake', 'TontFunding', 'Le financement participatif d’African Silicon Valley.']] },
+  livraison: { title: 'La Livraison', text: 'Livré chez vous, ou récupéré chez le vendeur.', img: 'bn_livreur', img2: 'moto_parcel', cta: ['Voir Les Boutiques Proches', '/carte'], blocs: [
+    ['map-pin', 'Chaque Vendeur A Ses Zones', 'La zone, le prix et le délai sont écrits sur la boutique et sur chaque annonce. Vous savez avant de commander.'],
+    ['truck', 'Le Vendeur Livre', 'Lui-même ou avec son coursier. Le prix de la livraison s’ajoute à celui de l’article, sans supplément du site.'],
+    ['store', 'Vous Passez Le Prendre', 'Dans une boutique fixe, aux horaires affichés, avec l’itinéraire depuis la carte.'],
+    ['hand-coins', 'La Remise En Main Propre', 'Vous convenez d’un lieu dans Tsena Chat. Vous voyez l’article, puis vous payez.']] },
+  'devenir-livreur': { title: 'Devenir Livreur', text: 'À moto, à vélo ou en voiture, livrez les vendeurs de votre zone.', img: 'bn_livreur', img2: 'moto_delivery', soon: 'L’espace des livreurs est en préparation. Aucun nom ni numéro n’est demandé pour le moment.', cta: ['Comprendre La Livraison', '/pages/livraison'], blocs: [
+    ['id-card', 'Un Compte Vérifié', 'La même vérification que pour les vendeurs et les acheteurs.'], ['map-pin', 'Votre Zone', 'Vous choisissez vos quartiers et vos horaires.'], ['hand-coins', 'Votre Prix', 'Le vendeur vous paie directement chaque course.']] },
   parrainage: { title: 'Programme De Parrainage', text: 'Invitez un commerçant que vous connaissez à ouvrir sa boutique.', img: 'bn_perles', img2: 'bn_telephone', soon: 'Le lien personnel et le suivi des invités sont en préparation.', cta: ['Voir Les Tarifs', '/pages/abonnement'], blocs: [
     ['share-2', 'Partagez Votre Lien', 'Chaque membre aura son lien personnel, à envoyer où il veut.'], ['store', 'Il Ouvre Sa Boutique', 'Votre filleul profite des 14 jours d’essai.'], ['badge-check', 'Vous Suivez Vos Invités', 'Vous verrez qui s’est inscrit depuis votre compte.']] },
   formation: { title: 'Formation', text: 'Apprendre à vendre en ligne, pas à pas.', img: 'bn_couture', img2: 'bn_artisan', cta: ['Lire Les Conseils', '/blog'], blocs: [
@@ -64,18 +71,3 @@ export const PAGES: Record<string, InfoPage> = {
     ['ban', 'Les Produits Interdits', 'Alcool, médicaments, armes, contrefaçons et animaux protégés sont refusés.'],
     ['store', 'Les Boutiques', '14 jours d’essai, puis {abonnement} par an. Une boutique dont l’abonnement a expiré n’est plus visible.']] },
 };
-
-export const BLOG = [
-  { id: 'photos', img: 'bn_telephone', img2: 'cream_basket.webp', title: 'Réussir Ses Photos Avec Un Téléphone', intro: 'Une photo nette répond à la moitié des questions d’un client.', body: [
-    'Placez l’article près d’une fenêtre ou à l’ombre, jamais en plein soleil. La lumière douce garde les vraies couleurs du tissu.',
-    'Choisissez un fond uni : un drap, un mur, une table propre. Prenez une vue d’ensemble, puis un détail, puis l’article porté ou utilisé.',
-    'Montrez aussi le défaut s’il y en a un. L’acheteur vous fera confiance, et vous éviterez un retour.'] },
-  { id: 'confiance', img: 'bn_perles', img2: 'phone_table.webp', title: 'Acheter En Confiance Entre Membres', intro: 'Trois gestes simples avant de payer un vendeur que vous ne connaissez pas.', body: [
-    'Regardez le badge « Compte Vérifié ». Il indique que notre équipe a contrôlé la pièce d’identité. Lisez aussi les notes laissées par les autres acheteurs.',
-    'Posez vos questions dans Tsena Chat. Les échanges restent visibles en cas de désaccord.',
-    'Quand c’est possible, choisissez le paiement à la remise de l’article. Vous voyez, puis vous payez.'] },
-  { id: 'livraison', img: 'bn_tissus', img2: 'moto_parcel.webp', title: 'Livrer Dans Tout Le Pays', intro: 'Votre boutique est vue partout. Voici comment préparer un premier envoi.', body: [
-    'Indiquez dans l’annonce les villes où vous livrez et le délai habituel.',
-    'Demandez le prix au coursier ou au transporteur avant de confirmer la commande, puis donnez-le dans Tsena Chat.',
-    'Emballez l’article, notez le nom et le numéro de l’acheteur, et gardez le reçu jusqu’à la remise.'] },
-];

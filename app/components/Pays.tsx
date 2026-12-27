@@ -1,14 +1,13 @@
 // Un marché par pays : choix du pays et de la langue, marché pas encore ouvert, visite du marché d'un autre pays
 import { Link, useLocation, useRouteLoaderData } from 'react-router';
-import { ArrowRight, BookOpen, Clock, Globe, MapPin } from 'lucide-react';
+import { ArrowRight, BookOpen, Clock, MapPin } from 'lucide-react';
+import { Drapeau } from './Drapeau';
 import { useTr, type Langue, type Zone } from '~/lib/i18n';
 
 /** Adresse d'un marché. Changer de pays ou de langue recharge la page entière : c'est un autre site. */
 export const adresseMarche = (z: { code: string }, langue: Langue, chemin = '') => `/${z.code.toLowerCase()}${langue === 'en' ? '/en' : ''}${chemin}`;
 
-export const Code = ({ code, className = '' }: { code: string; className?: string }) => (
-  <span className={`inline-flex items-center justify-center w-10 h-7 rounded-md bg-indigo-50 text-titre font-display font-bold text-xs shrink-0 ${className}`} aria-hidden="true">{code}</span>
-);
+export const Code = ({ code, className = '' }: { code: string; className?: string }) => <Drapeau code={code} className={`w-9 h-[27px] ${className}`} />;
 
 /** « Sénégal · Français » : ouvre la page du choix. */
 export function ChoixPays({ className, label = false }: { className: string; label?: boolean }) {
@@ -16,7 +15,7 @@ export function ChoixPays({ className, label = false }: { className: string; lab
   const nom = langue === 'en' ? 'English' : 'Français';
   return (
     <Link prefetch="intent" to="/pays" className={className} aria-label={tr('Pays et langue : {pays}, {nom}', { pays, nom })}>
-      <Globe className={label ? 'size-5' : 'size-4'} />{label ? `${pays} · ${nom}` : `${zone.code} · ${langue.toUpperCase()}`}
+      <Drapeau code={zone.code} />{label ? `${pays} · ${nom}` : `${zone.code} · ${langue.toUpperCase()}`}
     </Link>
   );
 }
