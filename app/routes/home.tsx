@@ -1,4 +1,5 @@
 // Accueil : catégories à gauche, bannières qui changent, cinq messages, rangées d'articles qui défilent, thèmes, carte, boutiques, conseils
+import { Suspense } from 'react';
 import { langueMeta, traduire, useTr } from '~/lib/i18n';
 import { Form, Link, useLoaderData, useRouteLoaderData } from 'react-router';
 import { BadgeCheck, BookOpen, MessageCircle, HandCoins, Map as Plan, Store, Search, Sparkles, MapPin, Megaphone, Handshake, Smartphone, Truck } from 'lucide-react';
@@ -16,6 +17,11 @@ export const meta = (args: any) => [
   { name: 'description', content: traduire('Achetez et vendez entre membres vérifiés de votre pays. Discutez dans Tsena Chat et payez directement le vendeur.', langueMeta(args)) },
 ];
 
+// Seulement les champs affichés sur l'accueil : la page envoyée au navigateur est plus légère
+const garder = (champs: string[]) => (o: any) => Object.fromEntries(champs.filter((c) => o[c] != null).map((c) => [c, o[c]]));
+const annonce = garder(['id', 'title', 'photo', 'price_fcfa', 'promo_price_fcfa', 'featured', 'provisional', 'quarter', 'shop_name', 'shop_rating', 'condition']);
+const boutique = garder(['id', 'slug', 'name', 'logo', 'banner', 'kind', 'provisional', 'rating', 'description', 'quarter', 'listings']);
+
 export async function loader({ request }: { request: Request }) {
   const [promo, recent, shops, ads] = await Promise.all([
     api(request, '/listings?promo=1'), api(request, '/listings?sort=relevance'), api(request, '/shops'), api(request, '/ads?placement=home'),
@@ -24,7 +30,7 @@ export async function loader({ request }: { request: Request }) {
   const quarters = new Map<string, number>();
   for (const s of allShops) if (s.quarter && s.listings) quarters.set(s.quarter, (quarters.get(s.quarter) || 0) + s.listings);
   return {
-    promo: (promo.data.items || []).slice(0, 12), recent: (recent.data.items || []).slice(0, 18), shops: allShops.slice(0, 12),
+    promo: (promo.data.items || []).slice(0, 12).map(annonce), recent: (recent.data.items || []).slice(0, 14).map(annonce), shops: allShops.slice(0, 12).map(boutique),
     quarters: [...quarters].sort((a, b) => b[1] - a[1]).slice(0, 12), ads: ads.data.items || [],
   };
 }
@@ -70,7 +76,9 @@ export default function Home() {
         </ul>
       </div>
 
-      <div className="container-x py-4 space-y-4">
+      {/* Chaque bloc du bas s'active à part : la bannière et les menus répondent sans attendre toute la page */}
+      <Suspense>
+      <div className="container-x py-4 space-y-4 plus-bas">
         {d.promo.length > 0 && (
           <section className="card p-4 md:p-5">
             <BlockTitle icon={Megaphone} title={tr('Campagnes En Cours')} to="/recherche?promo=1" />
@@ -116,9 +124,11 @@ export default function Home() {
           <Link prefetch="intent" to="/ma-boutique/visibilite" className="btn-ghost"><Megaphone className="size-4" />{tr('Lancer Une Campagne : {prix} Par Jour', { prix: fcfa(zone.tarifs.campagne ?? 0) })}</Link>
         </section>
       </div>
+      </Suspense>
       </div>
 
-      <section className="bg-surf py-10">
+      <Suspense>
+      <section className="bg-surf py-10 dessin-differe">
         <div className="container-x grid md:grid-cols-2 gap-8 items-center">
           <img src="/photos/bn_telephone.webp" alt="" className="w-full max-h-[380px] object-cover object-[50%_30%] rounded" loading="lazy" decoding="async" />
           <div>
@@ -130,7 +140,7 @@ export default function Home() {
         </div>
       </section>
 
-      <div className="container-x py-10 space-y-10">
+      <div className="container-x py-10 space-y-10 plus-bas">
         <section>
           <BlockTitle icon={BookOpen} title={tr('Conseils Du Marché')} to="/blog" />
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">{BLOG.slice(0, 3).map((b) => (
@@ -151,6 +161,7 @@ export default function Home() {
           </ul></div>
         </section>
       </div>
+      </Suspense>
     </>
   );
 }
