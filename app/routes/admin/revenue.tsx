@@ -48,6 +48,7 @@ export default function Revenue() {
           </div>
         ))}
       </div>
+      {d.budget && <Plafond b={d.budget} />}
       <div className="flex flex-wrap gap-2 mt-6 mb-3">
         {[['', tr('Tous')], ['subscription', tr('Abonnements')], ['visibility', tr('Visibilité')], ['credits', tr('Tsena IA')]].map(([k, l]) => <Link prefetch="intent" key={l} to={set('service', k)} className={`chip py-2 px-3 ${(sp.get('service') || '') === k ? 'bg-indigo text-white' : 'bg-surf border border-sable-dark'}`}>{l}</Link>)}
         <span className="w-px bg-sable-dark mx-1" />
@@ -83,5 +84,26 @@ export default function Revenue() {
       </div>
       <p className="text-xs text-muted mt-4 flex gap-2"><Lock className="size-4 shrink-0" />{tr('Tsena Market n’encaisse aucune vente entre membres. Seuls les services de la plateforme sont payés ici. Tout remboursement exige une double validation (finance et administrateur).')}</p>
     </>
+  );
+}
+
+const POSTES: Record<string, string> = { sms: 'SMS', verification: 'Vérification', ia: 'IA offerte', serveur: 'Serveur' };
+// Plafond de dépenses du mois, par poste : alerte à 80 %
+function Plafond({ b }: { b: any }) {
+  const { tr, fcfa, nb } = useTr();
+  return (
+    <section className="card p-5 mt-6" data-reveal="">
+      <h2 className="font-display font-semibold text-ink">{tr('Dépenses Du Mois')}</h2>
+      <p className="text-xs text-muted mt-1">{tr('{depense} sur {plafond}. Une alerte part à 80 %. À 100 % du total, les vérifications payantes attendent le mois suivant.', { depense: fcfa(b.total.spent), plafond: fcfa(b.total.cap) })}</p>
+      <ul className="mt-4 grid sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        {b.items.map((x: any) => (
+          <li key={x.item}>
+            <p className="flex justify-between gap-2 text-[13px]"><span>{tr(POSTES[x.item])}{x.count ? ` (${nb(x.count)})` : ''}</span><b className={x.pct >= 80 && x.item !== 'serveur' ? 'text-err' : 'text-ink'}>{nb(x.pct)} %</b></p>
+            <span className="block h-2 rounded-full bg-sable-2 overflow-hidden mt-1.5" role="progressbar" aria-label={tr(POSTES[x.item])} aria-valuenow={Math.min(100, x.pct)} aria-valuemin={0} aria-valuemax={100}><span className={`block h-full rounded-full ${x.pct >= 80 && x.item !== 'serveur' ? 'bg-err' : 'bg-turquoise'}`} style={{ width: `${Math.min(100, x.pct)}%` }} /></span>
+            <p className="text-xs text-muted mt-1">{fcfa(x.spent)} / {fcfa(x.cap)}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

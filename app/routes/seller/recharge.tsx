@@ -18,7 +18,8 @@ export async function action({ request }: any) {
   if (r.data.payment.checkout_url) return redirect(r.data.payment.checkout_url);
   return redirect(`/paiement/${r.data.payment.ref}`);
 }
-const KIND: Record<string, string> = { grant_trial: 'Crédits inclus dans l’essai', grant_subscription: 'Crédits inclus dans l’abonnement', recharge: 'Recharge', usage: 'Consommation Tsena IA', adjust: 'Ajustement' };
+const KIND: Record<string, string> = { grant_trial: 'Crédits inclus dans l’essai', grant_subscription: 'Crédits inclus dans l’abonnement', recharge: 'Recharge', usage: 'Consommation Tsena IA', adjust: 'Ajustement', move: 'Changement de pays' };
+const USAGE: Record<string, string> = { mission: 'Recherche', negotiation: 'Négociation', chatbot: 'Réponse à un client', assistant: 'Assistant', description: 'Rédaction d’annonce' };
 
 export default function Recharge() {
   const { tr, fcfa, dateFr, nb, devise } = useTr();
@@ -63,7 +64,7 @@ export default function Recharge() {
             <h2 className="font-display font-semibold text-ink mb-3">{tr('Historique')}</h2>
             <ul className="divide-y divide-sable-dark text-sm">
               {d.ledger.map((l: any, i: number) => (
-                <li key={i} className="py-2 flex justify-between gap-3"><span className="text-muted w-24">{dateFr(l.created_at)}</span><span className="flex-1">{tr(KIND[l.kind])}{l.note && l.kind === 'usage' ? ` (${l.note})` : ''}</span><b className={l.delta > 0 ? 'text-ok' : 'text-muted'}>{l.delta > 0 ? '+' : ''}{nb(l.delta)}</b></li>
+                <li key={i} className="py-2 flex justify-between gap-3"><span className="text-muted w-24">{dateFr(l.created_at)}</span><span className="flex-1">{tr(KIND[l.kind])}{l.note && l.kind === 'usage' ? ` · ${tr(USAGE[l.note]) || l.note}` : ''}</span><b className={l.delta > 0 ? 'text-ok' : 'text-muted'}>{l.delta > 0 ? '+' : ''}{nb(l.delta)}</b></li>
               ))}
               {d.payments.filter((x: any) => x.status === 'pending').map((x: any) => <li key={x.ref} className="py-2"><Link prefetch="intent" to={`/paiement/${x.ref}`} className="underline">{tr('Recharge {ref} en vérification', { ref: x.ref })}</Link></li>)}
             </ul>
@@ -79,7 +80,7 @@ export default function Recharge() {
           </dl>
           <p className="text-xs text-muted">{tr('Calcul : {amount} × {commissionPct} % = {commission} de commission, total {commission2}.', { amount: fcfa(amount), commissionPct: p.commissionPct, commission: fcfa(q.commission), commission2: fcfa(amount + q.commission) })}</p>
           <button className="btn-primary w-full press" disabled={busy || amount < p.min}><Lock className="size-4" />{live ? tr('Payer Avec {method}', { method: tr(PAY[method]) }) : tr('Déclarer Le Paiement')}</button>
-          <p className="text-xs flex gap-2 rounded-xl bg-turquoise-50 text-ok p-3"><Sparkles className="size-4 shrink-0" />{tr('Tsena IA consomme des crédits selon l’usage réel (facturation au token du modèle d’IA). Chaque commerçant paie ses propres crédits.')}</p>
+          <p className="text-xs flex gap-2 rounded-xl bg-turquoise-50 text-ok p-3"><Sparkles className="size-4 shrink-0" />{tr('Recherche : {a} crédits. Négociation : {b}. Réponse à un client : {c}. L’assistant et la rédaction d’annonces sont comptés selon l’usage.', { a: d.costs.search, b: d.costs.negotiation, c: d.costs.reply })}</p>
         </aside>
       </Form>
     </>

@@ -33,6 +33,8 @@ const TARIFS: [string, string, string][] = [
   ['subscription_annual_fcfa', 'Abonnement annuel', 'FCFA'], ['trial_days', 'Période d’essai', 'jours'], ['smia_recharge_commission_pct', 'Commission recharge Tsena IA', '%'],
   ['smia_credits_per_1000_fcfa', 'Crédits Tsena IA pour 1 000 FCFA', 'crédits'], ['smia_trial_credits', 'Crédits offerts pendant l’essai', 'crédits'], ['smia_subscription_credits', 'Crédits inclus dans l’abonnement', 'crédits'],
   ['featured_price_per_day_fcfa', 'Mise en avant', 'FCFA / jour'], ['campaign_price_per_day_fcfa', 'Campagne promotionnelle', 'FCFA / jour'], ['ad_price_per_day_fcfa', 'Publicité', 'FCFA / jour'],
+  ['budget_sms_fcfa', 'Plafond des SMS', 'FCFA / mois'], ['budget_verification_fcfa', 'Plafond des vérifications', 'FCFA / mois'], ['budget_ia_fcfa', 'Plafond de l’IA offerte', 'FCFA / mois'], ['budget_serveur_fcfa', 'Plafond du serveur', 'FCFA / mois'],
+  ['cost_sms_fcfa', 'Coût d’un SMS', 'FCFA'], ['cost_verification_fcfa', 'Coût d’une vérification', 'FCFA'],
 ];
 const TABS = [['roles', 'Rôles & Droits'], ['tarifs', 'Tarifs'], ['securite', 'Sécurité']];
 
@@ -84,7 +86,7 @@ export default function Settings() {
               <Form key={k} method="post" className="px-5 py-4 grid grid-cols-[1fr_auto] md:grid-cols-[1fr_auto_auto_116px_auto] items-center gap-x-4 gap-y-3">
                 <input type="hidden" name="intent" value="tarif" /><input type="hidden" name="key" value={k} />
                 <span className="col-span-2 md:col-span-1 text-sm font-medium">{tr(l)}</span>
-                <span className="relative"><input name="value" defaultValue={s.value ?? ''} placeholder={tr('Non réglé')} className="input h-9 w-48 pr-[76px]" /><span className="absolute right-3 top-1/2 -translate-y-1/2 text-[12px] text-muted pointer-events-none">{tr(u)}</span></span>
+                <span className="relative"><input name="value" aria-label={tr(l)} defaultValue={s.value ?? ''} placeholder={tr('Non réglé')} className="input h-9 w-48 pr-[76px]" /><span className="absolute right-3 top-1/2 -translate-y-1/2 text-[12px] text-muted pointer-events-none">{tr(u)}</span></span>
                 <label className="flex items-center gap-1 text-xs"><input type="checkbox" name="confirmed" defaultChecked={s.confirmed} className="accent-turquoise" />{tr('Décidé')}</label>
                 <span className={`chip justify-self-start ${s.confirmed ? 'bg-turquoise-50 text-ok' : 'bg-warnf text-warn'}`}>{s.confirmed ? tr('Décidé') : tr('À Confirmer')}</span>
                 <button className="btn-ghost btn-sm justify-self-end">{tr('Enregistrer')}</button>

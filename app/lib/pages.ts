@@ -10,7 +10,7 @@ export const FAQ: [string, string][] = [
   ['Qui Peut Donner Une Note ?', 'Seulement deux membres qui ont terminé une commande ensemble. L’acheteur note le vendeur et le vendeur note l’acheteur.'],
   ['Quand Un Avis Devient-Il Visible ?', 'Dès que vous avez noté tous les deux. Si l’un des deux ne note pas, l’avis s’ouvre après 14 jours.'],
   ['Que Faire Si Un Article Ne Correspond Pas ?', 'Ouvrez la commande et choisissez « Signaler Un Problème ». Un modérateur lit les échanges et vous répond.'],
-  ['Que Fait Tsena IA ?', 'Pour les commerçants, elle répond aux clients et rédige les annonces, dans les limites que vous fixez. Elle fonctionne avec des crédits : {mille} donnent {credits} crédits.'],
+  ['Que Fait Tsena IA ?', 'Elle cherche et négocie pour l’acheteur. Elle répond aux clients et rédige les annonces du vendeur, sans jamais descendre sous son prix minimum. Vous donnez votre accord avant chaque vente. Elle fonctionne avec des crédits : {mille} donnent {credits} crédits.'],
 ];
 
 export const PAGES: Record<string, InfoPage> = {
@@ -57,6 +57,7 @@ export const PAGES: Record<string, InfoPage> = {
   confidentialite: { title: 'Confidentialité', text: 'Vos données servent au service, et à rien d’autre.', img: 'bn_couture', img2: 'bn_telephone', cta: ['Gérer Mes Données', '/compte/securite'], blocs: [
     ['shield-check', 'Vos Données', 'Nous gardons votre numéro, votre nom, vos annonces et vos messages pour faire fonctionner le service, selon {loi} sur les données personnelles.'],
     ['id-card', 'Votre Identité', 'Les images de votre pièce d’identité et de votre visage sont supprimées après la décision.'],
+    ['clock', 'Combien De Temps', 'Compte et annonces : 90 jours après la fermeture. Messages : un an après le dernier. Commandes et avis : trois ans. Paiements : dix ans.'],
     ['circle-user', 'Vos Droits', 'Vous pouvez consulter, corriger ou supprimer vos données depuis votre compte.']] },
   conditions: { title: 'Conditions', text: 'Les règles du marché, en clair.', img: 'bn_epices', img2: 'bn_artisan', cta: ['Poser Une Question', '/pages/faq'], blocs: [
     ['hand-coins', 'Les Ventes', 'La vente se conclut entre l’acheteur et le vendeur. Tsena Market ne reçoit pas l’argent des articles.'],

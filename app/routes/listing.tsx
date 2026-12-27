@@ -2,15 +2,18 @@
 import { titre, useTr } from '~/lib/i18n';
 import { Form, Link, redirect, useActionData, useLoaderData, useNavigation, data } from 'react-router';
 import { useState } from 'react';
-import { BadgeCheck, MapPin, Star, MessageCircle, ShoppingBag, Flag, Info, Megaphone } from 'lucide-react';
-import { api, getMe, formError, idemOf, newIdem, versConnexion } from '~/lib/api.server';
+import { BadgeCheck, MapPin, Star, MessageCircle, ShoppingBag, Flag, Info, Megaphone, Bot } from 'lucide-react';
+import { api, getMe, formError, idemOf, newIdem, negocier, versConnexion } from '~/lib/api.server';
 import { img, CONDITION, PAY, DELIVERY } from '~/lib/format';
-import { Alert } from '~/components/ui';
+import { Alert, Field } from '~/components/ui';
+import { CoutIA } from '~/components/Negociation';
 
 export async function loader({ request, params }: any) {
   const [r, me] = await Promise.all([api(request, `/listings/${params.id}`), getMe(request)]);
   if (!r.ok) throw data('Annonce introuvable.', { status: 404 });
-  return { l: r.data.listing, ailleurs: r.data.away as boolean, me, idem: newIdem() };
+  // Coût de la négociation et solde, pour un membre qui peut acheter cet article
+  const ia = me?.user.verificationStatus === 'verified' && !r.data.away && me.user.id !== r.data.listing.shop.ownerId ? await api(request, '/me/ia') : null;
+  return { ia: ia?.ok ? { ouvert: ia.data.available && ia.data.enabled, solde: ia.data.balance, cout: ia.data.costs.negotiation } : null, l: r.data.listing, ailleurs: r.data.away as boolean, me, idem: newIdem() };
 }
 
 export const meta = (args: any) => {
@@ -35,17 +38,18 @@ export async function action({ request, params }: any) {
     if (r.status === 403) return redirect('/verification');
     return r.ok ? redirect(`/messages/${r.data.order.conversation_id}?commande=${r.data.order.ref}`) : formError(r);
   }
+  if (intent === 'negotiate') return negocier(request, params.id, f, idemOf(f));
   if (intent === 'favorite') { await api(request, `/me/favorites/${params.id}`, { method: 'POST' }); return { ok: true }; }
   return null;
 }
 
 export default function Listing() {
-  const { tr, fcfa, dateFr, pays } = useTr();
-  const { l, me, idem, ailleurs } = useLoaderData<typeof loader>();
+  const { tr, fcfa, dateFr, pays, devise } = useTr();
+  const { l, me, ia, idem, ailleurs } = useLoaderData<typeof loader>();
   const err = useActionData<typeof action>() as any;
   const nav = useNavigation();
   const [photo, setPhoto] = useState(0);
-  const [mode, setMode] = useState<'message' | null>(null);
+  const [mode, setMode] = useState<'message' | 'ia' | null>(null);
   const photos: string[] = l.photos || [];
   const mine = !!me && me.user.id === l.shop.ownerId;
   const busy = nav.state === 'submitting';
@@ -117,6 +121,16 @@ export default function Listing() {
                   : <button className="btn-primary" disabled><ShoppingBag className="size-4" />{tr('Indisponible')}</button>}
                 <button onClick={() => setMode(mode === 'message' ? null : 'message')} className="btn-ghost press"><MessageCircle className="size-4" />{tr('Écrire Via Tsena Chat')}</button>
               </div>
+              {ia?.ouvert && l.stock > 0 && l.status === 'active' && <button onClick={() => setMode(mode === 'ia' ? null : 'ia')} aria-expanded={mode === 'ia'} className="btn-indigo w-full press"><Bot className="size-4" />{tr('Mon IA Négocie Pour Moi')}</button>}
+              {mode === 'ia' && ia && (
+                <Form method="post" className="card p-5 space-y-3 animate-slide-down">
+                  <input type="hidden" name="idem" value={idem} /><input type="hidden" name="intent" value="negotiate" />
+                  <Field label={tr('Budget maximum ({devise})', { devise })} name="budget" type="number" min={1} max={l.promo_price_fcfa ?? l.price_fcfa} inputMode="numeric" required error={err?.fields?.budget} hint={tr('Le vendeur ne le voit jamais. Votre IA ne va jamais au-dessus.')} />
+                  <CoutIA texte={tr('Une négociation coûte {n} crédits.', { n: ia.cout })} manque={ia.solde < ia.cout} />
+                  <button className="btn-primary w-full" disabled={busy || ia.solde < ia.cout}>{busy ? tr('Un Instant…') : tr('Lancer La Négociation')}</button>
+                  <p className="text-xs text-muted">{tr('Vous donnez votre accord avant toute commande.')}</p>
+                </Form>
+              )}
               {mode === 'message' && (
                 <Form method="post" className="card p-5 space-y-3 animate-slide-down">
                   <input type="hidden" name="idem" value={idem} />

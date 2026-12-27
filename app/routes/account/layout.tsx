@@ -1,14 +1,14 @@
 // Espace membre (P13 à P19) : barre latérale « Mon Profil, Mes Commandes, Ma Boutique… » à gauche, contenu à droite
 import { useTr } from '~/lib/i18n';
 import { NavLink, Outlet, useLoaderData, useLocation } from 'react-router';
-import { User, ShoppingBag, Store, MessageCircle, Heart, Bell, Flag, CreditCard, Lock, BadgeCheck, Gift, Globe, Star } from 'lucide-react';
+import { User, ShoppingBag, Store, MessageCircle, Heart, Bell, Flag, CreditCard, Lock, BadgeCheck, Gift, Globe, Star, Sparkles, Coins } from 'lucide-react';
 import { requireMe } from '~/lib/api.server';
 
 export async function loader({ request }: any) { return requireMe(request, { verified: false }); }
 
 export const ACCOUNT_NAV: [string, string, any, boolean?][] = [
   ['/compte', 'Mon Profil', User, true], ['/commandes', 'Mes Commandes', ShoppingBag], ['/ma-boutique', 'Ma Boutique', Store],
-  ['/messages', 'Tsena Chat', MessageCircle], ['/compte/avis', 'Notes & Avis', Star], ['/compte/favoris', 'Favoris', Heart], ['/notifications', 'Notifications', Bell],
+  ['/messages', 'Tsena Chat', MessageCircle], ['/compte/tsena-ia', 'Tsena IA', Sparkles], ['/compte/credits', 'Mes Crédits', Coins], ['/compte/avis', 'Notes & Avis', Star], ['/compte/favoris', 'Favoris', Heart], ['/notifications', 'Notifications', Bell],
   ['/signalements', 'Signalements', Flag], ['/ma-boutique/abonnement', 'Abonnement', CreditCard], ['/compte/pays', 'Mes Comptes Par Pays', Globe], ['/compte/securite', 'Sécurité & Données', Lock],
 ];
 

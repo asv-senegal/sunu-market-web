@@ -24,7 +24,7 @@ export async function action({ request }: any) {
   return r.ok ? { ok: 'Réglages enregistrés.' } : formError(r);
 }
 const LEVELS = [[1, 'Conseiller', 'Tsena IA analyse et propose, vous décidez de tout.'], [2, 'Assistant', 'Il prépare des brouillons (annonces, réponses), vous publiez.'], [3, 'Délégué Encadré', 'Il applique seul les textes d’annonces, jamais les prix, annulations ou dépenses.']] as const;
-const KIND: Record<string, string> = { featured: 'Mise En Avant', campaign: 'Campagne', listing_update: 'Texte D’Annonce', price_change: 'Changement De Prix', other: 'Conseil', remise_request: 'Demande De Remise', annulation_request: 'Demande D’Annulation', reclamation_request: 'Réclamation', autre_request: 'Demande Transmise' };
+const KIND: Record<string, string> = { featured: 'Mise En Avant', campaign: 'Campagne', listing_update: 'Texte D’Annonce', price_change: 'Changement De Prix', other: 'Conseil', negotiation: 'Négociation', remise_request: 'Demande De Remise', annulation_request: 'Demande D’Annulation', reclamation_request: 'Réclamation', autre_request: 'Demande Transmise' };
 const STATUS: Record<string, [string, string]> = { done: ['Autorisé', 'bg-turquoise-50 text-ok'], pending: ['En Attente', 'bg-orange-50 text-accent-d'], approved: ['Approuvé', 'bg-turquoise-50 text-ok'], rejected: ['Refusé', 'bg-sable-dark text-muted'], blocked: ['Bloqué, Transmis', 'bg-orange-50 text-accent-d'] };
 
 export default function Smia() {
@@ -54,14 +54,14 @@ export default function Smia() {
             <div className="flex-1 relative">
               <p className="text-white/70 text-sm">{tr('Solde De Crédits Tsena IA')}</p>
               <p className="font-display text-4xl font-bold"><CountUp value={d.balance} /></p>
-              <p className="text-xs text-white/70 mt-1">{tr('{daysLeft} Aujourd’hui : {usedToday} / {daily_credit_cap}.', { daysLeft: d.daysLeft != null ? tr('Environ {daysLeft} jours d’usage au rythme actuel.', { daysLeft: d.daysLeft }) : tr('Facturation au token, selon l’usage réel.'), usedToday: d.usedToday, daily_credit_cap: st.daily_credit_cap })}</p>
+              <p className="text-xs text-white/70 mt-1">{tr('{daysLeft} Aujourd’hui : {usedToday} / {daily_credit_cap}.', { daysLeft: d.daysLeft != null ? tr('Environ {daysLeft} jours d’usage au rythme actuel.', { daysLeft: d.daysLeft }) : tr('Votre solde baisse selon votre usage.'), usedToday: d.usedToday, daily_credit_cap: st.daily_credit_cap })}</p>
             </div>
             <Link prefetch="intent" to="/ma-boutique/tsena-ia/recharger" className="btn-primary btn-sm relative press">{tr('Recharger')}</Link>
           </div>
 
           {d.pending.map((p: any, i: number) => (
             <div key={p.id} className="card p-5 border-turquoise/40 animate-fade-up" style={{ animationDelay: `${i * 80}ms` }}>
-              <p className="text-xs font-semibold text-ok flex items-center gap-1"><Sparkles className="size-4" />{tr('Proposition De Tsena IA · {kind}', { kind: tr(KIND[p.kind]) || p.kind })}<span className="text-muted font-normal ml-auto">{ago(p.created_at)}</span></p>
+              <p className="text-xs font-semibold text-ok flex items-center gap-1"><Sparkles className="size-4" />{tr('Proposition De Tsena IA · {kind}', { kind: tr(KIND[p.kind]) || p.kind })}<span className="text-muted font-normal ml-auto" suppressHydrationWarning>{ago(p.created_at)}</span></p>
               <p className="mt-2 text-sm">{p.summary}</p>
               {p.payload?.title && <p className="mt-2 text-sm rounded-xl bg-sable p-3"><b>{p.payload.title}</b>{p.payload.description && <span className="block text-muted mt-1 line-clamp-3">{p.payload.description}</span>}</p>}
               {p.payload?.price_fcfa != null && <p className="text-sm mt-1">{tr('Nouveau prix proposé :')} <b>{fcfa(p.payload.price_fcfa)}</b></p>}
@@ -126,7 +126,7 @@ export default function Smia() {
               <ul className="divide-y divide-sable-dark text-sm">
                 {d.journal.slice(0, 12).map((j: any) => (
                   <li key={j.id} className="py-2 flex items-center gap-3">
-                    <span className="text-xs text-muted w-20 shrink-0">{ago(j.created_at)}</span>
+                    <span className="text-xs text-muted w-20 shrink-0" suppressHydrationWarning>{ago(j.created_at)}</span>
                     <span className="flex-1 min-w-0 truncate">{j.summary}</span>
                     {j.credits > 0 && <span className="text-xs text-muted">{tr('{credits} cr.', { credits: j.credits })}</span>}
                     {STATUS[j.status] && <span className={`chip ${STATUS[j.status][1]}`}>{tr(STATUS[j.status][0])}</span>}

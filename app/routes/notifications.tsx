@@ -50,7 +50,7 @@ export default function Notifications() {
                 <div className={`flex gap-3 p-4 rounded-2xl transition-colors ${n.read_at ? 'hover:bg-surf/60' : 'card'}`}>
                   <span className={`size-10 rounded-xl shrink-0 flex items-center justify-center ${tone}`}><Icon className="size-5" /></span>
                   <div className="flex-1 min-w-0"><p className="font-semibold text-sm text-ink">{n.title}</p>{n.body && <p className="text-[13px] text-ink-2 mt-0.5">{n.body}</p>}
-                    <p className="text-[12px] text-muted mt-1">{ago(n.created_at)}</p></div>
+                    <p className="text-[12px] text-muted mt-1" suppressHydrationWarning>{ago(n.created_at)}</p></div>
                   {!n.read_at && <span className="size-2 rounded-full bg-orange mt-2 shrink-0" aria-label={tr('Non lue')} />}
                 </div>
               );
@@ -69,15 +69,14 @@ export default function Notifications() {
                 <tr key={k}><td className="py-3 pr-2 text-ink-2">{g.label}</td>
                   {CHANNELS.map(([c, l]) => (
                     <td key={c} className="text-center align-middle leading-none">
-                      <Toggle on={!!prefs[k][c]} disabled={c === 'app'} label={tr('{label} par {l}', { label: g.label, l })} onChange={(v) => setPrefs({ ...prefs, [k]: { ...prefs[k], [c]: v } })} />
+                      {c === 'sms' && k !== 'account' ? <span className="text-xs text-muted">{tr('Non')}</span> : <Toggle on={!!prefs[k][c]} disabled={c === 'app'} label={tr('{label} par {l}', { label: g.label, l })} onChange={(v) => setPrefs({ ...prefs, [k]: { ...prefs[k], [c]: v } })} />}
                     </td>
                   ))}
                 </tr>
               ))}
-              <tr><td className="py-3 text-muted">{tr('E-mail')}</td><td colSpan={3} className="text-center text-[12px] text-muted">{tr('Bientôt Disponible')}</td></tr>
             </tbody>
           </table>
-          <p className="text-[12px] text-muted mt-3">{tr('L’application reste toujours active. Envoi WhatsApp : bientôt disponible.')}</p>
+          <p className="text-[12px] text-muted mt-3">{tr('L’application reste toujours active. Le SMS sert seulement aux codes et aux rappels d’abonnement.')}</p>
           <button className="btn-indigo btn-sm mt-3">{f.state !== 'idle' ? tr('Enregistrement…') : (f.data as any)?.saved ? tr('Enregistré') : tr('Enregistrer')}</button>
         </f.Form>
       </div>
@@ -85,7 +84,8 @@ export default function Notifications() {
   );
 }
 
-const CHANNELS: [string, string, any][] = [['app', 'Application', Bell], ['sms', 'SMS', Smartphone], ['whatsapp', 'WhatsApp', MessageCircle]];
+// Le SMS ne sert qu'aux codes et aux rappels d'abonnement : il se règle seulement pour le sujet « compte »
+const CHANNELS: [string, string, any][] = [['app', 'Application', Bell], ['sms', 'SMS', Smartphone]];
 // Interrupteur compact (maquette « Canaux »)
 export function Toggle({ on, onChange, disabled, label }: { on: boolean; onChange?: (v: boolean) => void; disabled?: boolean; label: string }) {
   return (

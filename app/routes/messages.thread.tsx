@@ -5,6 +5,8 @@ import { useEffect, useRef } from 'react';
 import { ArrowLeft, Send, ShoppingBag, Info, Sparkles, ImagePlus, BadgeCheck } from 'lucide-react';
 import { initials } from './messages';
 import { Rating } from '~/components/ui';
+import { Accord } from '~/components/Negociation';
+import { Dictee } from '~/components/Dictee';
 import { api, apiOrThrow, formError, idemOf, newIdem } from '~/lib/api.server';
 import { img, ORDER_STATUS, PAY } from '~/lib/format';
 
@@ -24,7 +26,7 @@ export async function action({ request, params }: any) {
 
 export default function Thread() {
   const { tr, fcfa, dateFr, timeFr } = useTr();
-  const { conversation: c, messages, orders, idem } = useLoaderData<typeof loader>();
+  const { conversation: c, messages, orders, negotiation, idem } = useLoaderData<typeof loader>();
   const fetcher = useFetcher();
   const imgFetcher = useFetcher();
   const rv = useRevalidator();
@@ -64,6 +66,7 @@ export default function Thread() {
           ))}
         </div>
       )}
+      {negotiation && <div className="p-3 border-b border-line bg-surf"><Accord n={negotiation} idem={`${idem}-nego`} compact /></div>}
       <div className="flex-1 overflow-y-auto p-4 space-y-2 bg-sable/50" aria-live="polite">
         <p className="text-[12px] text-muted text-center flex items-center justify-center gap-1"><Info className="size-3" />{tr('Le paiement se fait directement entre vous. Ne payez jamais avant d’avoir vu l’article.')}</p>
         {messages.map((m: any) => {
@@ -79,7 +82,7 @@ export default function Thread() {
                 <div className={`flex ${mine ? 'justify-end' : 'justify-start'} animate-pop`}>
                   <div className={`max-w-[80%] rounded-2xl px-3 py-2 text-sm ${m.kind === 'order' ? 'bg-orange-50 border border-orange/30 text-ink' : ai ? 'bg-turquoise-50 border border-turquoise/30 text-ink' : mine ? 'bg-indigo text-white' : 'bg-surf border border-sable-dark'}`}>
                     {m.kind === 'order' && <p className="text-[12px] font-semibold text-accent-d mb-0.5 flex items-center gap-1"><ShoppingBag className="size-3" />{tr('Commande')}</p>}
-                    {ai && <p className="text-[12px] font-semibold text-ok mb-0.5 flex items-center gap-1"><Sparkles className="size-3" />{tr('Tsena IA, réponse automatique pour {shop_name}', { shop_name: c.shop_name })}</p>}
+                    {ai && <p className="text-[12px] font-semibold text-ok mb-0.5 flex items-center gap-1"><Sparkles className="size-3" />{tr('Tsena IA, message automatique pour {nom}', { nom: m.sender_id === c.seller_id ? c.shop_name : c.buyer_name })}</p>}
                     {m.kind === 'image' && m.image_url ? <a href={m.image_url} target="_blank" rel="noreferrer"><img src={m.image_url} alt={tr('Photo envoyée')} className="rounded-xl max-h-60 object-cover" loading="lazy" decoding="async" /></a> : <p className="whitespace-pre-line">{m.body}</p>}
                     <p className={`text-[12px] mt-1 text-right ${mine && m.kind === 'text' || mine && m.kind === 'image' ? 'text-white/60' : 'text-muted'}`}>{timeFr(m.created_at)}</p>
                   </div>
@@ -100,7 +103,8 @@ export default function Thread() {
             imgFetcher.submit(fd, { method: 'post', encType: 'multipart/form-data' }); e.target.value = '';
           }} />
         </label>
-        <input name="body" required maxLength={2000} autoComplete="off" placeholder={tr('Écrire un message…')} className="input rounded-full" aria-label={tr('Message')} />
+        <Dictee champ="chat-message" rond />
+        <input id="chat-message" name="body" required maxLength={2000} autoComplete="off" placeholder={tr('Écrire un message…')} className="input rounded-full" aria-label={tr('Message')} />
         <button className="btn-primary rounded-full w-11 px-0" disabled={fetcher.state !== 'idle'} aria-label={tr('Envoyer')}><Send className="size-4" /></button>
       </fetcher.Form>
       {(fetcher.data as any)?.error && <p className="px-4 pb-2 text-xs text-err">{(fetcher.data as any).error}</p>}
