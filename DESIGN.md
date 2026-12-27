@@ -1,6 +1,6 @@
 # Direction du design : Tsena Market
 
-Référence validée le 27/12/2026 : maquette Tsena Market v2.0 (logo et slogan choisis le même jour). Les valeurs vivent dans `app/app.css` (`@theme`) ; ce fichier dit comment s'en servir.
+Référence validée le 27/12/2026 : maquette Tsena Market v2.0 (logo choisi le même jour, slogan changé par le Dr. NGONGANG à 14:49). Les valeurs vivent dans `app/app.css` (`@theme`) ; ce fichier dit comment s'en servir.
 
 ## Intention
 
@@ -8,7 +8,7 @@ Un vrai magasin en ligne : en-tête bleu avec une grande recherche, menu blanc c
 
 ## Signature
 
-Le sac bleu dont le T est l'initiale, anse orange (`Logo.tsx`). Nom en Outfit 800, slogan « Votre Centre Commercial En Ligne » à la largeur du nom. L'auvent rayé de la version 1.3 est retiré. Icônes bleues ou orange, jamais vertes : le vert est réservé à ASV.
+Le sac bleu dont le T est l'initiale, anse orange (`Logo.tsx`). Nom en Outfit 800, slogan « Un Centre Commercial Pour Tous » à la largeur du nom. L'auvent rayé de la version 1.3 est retiré. Icônes bleues ou orange, jamais vertes : le vert est réservé à ASV.
 
 ## Couleurs
 

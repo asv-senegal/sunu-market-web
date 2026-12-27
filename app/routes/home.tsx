@@ -9,7 +9,7 @@ import { LogoMark } from '~/components/Logo';
 import { InstallButton } from '~/components/Pwa';
 
 export const meta = (args: any) => [
-  { title: traduire('Tsena Market | Votre Centre Commercial En Ligne', langueMeta(args)) },
+  { title: traduire('Tsena Market | Un Centre Commercial Pour Tous', langueMeta(args)) },
   { name: 'description', content: traduire('Achetez et vendez entre membres vérifiés de votre pays. Discutez dans Tsena Chat et payez directement le vendeur.', langueMeta(args)) },
 ];
 
