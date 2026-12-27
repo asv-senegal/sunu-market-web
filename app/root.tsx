@@ -94,7 +94,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <div id="splash" role="status" aria-label={tr('Chargement de Tsena Market')}>
           <img className="sp-icon" src="/icons/icon-192.png" alt="" width={84} height={84} />
           <div className="sp-logo">{tr('Bienvenue Sur Tsena Market')}</div>
-          <p className="sp-msg">{tr('Votre Centre Commercial En Ligne')}</p>
+          <p className="sp-msg">{tr('Un Centre Commercial Pour Tous')}</p>
           <div className="sp-spin" />
         </div>
         <script dangerouslySetInnerHTML={{ __html: SPLASH_JS }} />

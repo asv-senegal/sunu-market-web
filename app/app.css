@@ -87,8 +87,8 @@ h1, h2, h3, .font-display { font-family: var(--font-display); letter-spacing: -.
 .logo { --sac: #1B2A6B; --anse: #E0521A; --t: #fff; }
 .logo-clair, [data-theme=dark] .logo { --sac: #fff; --anse: #F0642B; --t: #1B2A6B; }
 .nom-logo { font-family: 'Outfit', var(--font-sans); font-weight: 800; letter-spacing: -.02em; }
-.slogan-logo { display: none; font-size: 10.95px; line-height: 1.2; }
-:lang(en) .slogan-logo { font-size: 13.05px; }
+.slogan-logo { display: none; font-size: 11.38px; line-height: 1.2; }
+:lang(en) .slogan-logo { font-size: 11.59px; }
 @media (min-width: 768px) { .slogan-logo { display: block; } }
 @utility container-x { @apply mx-auto w-full max-w-[1304px] px-4 md:px-8; }
 

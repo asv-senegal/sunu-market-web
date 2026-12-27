@@ -13,7 +13,7 @@ export function LogoMark({ light = false, className = 'size-10' }: { light?: boo
   );
 }
 
-export const SLOGAN = 'Votre Centre Commercial En Ligne';
+export const SLOGAN = 'Un Centre Commercial Pour Tous';
 
 export function Logo({ light = false, to = '/', slogan = true, className = '' }: { light?: boolean; to?: string; slogan?: boolean; className?: string }) {
   const { tr } = useTr();
