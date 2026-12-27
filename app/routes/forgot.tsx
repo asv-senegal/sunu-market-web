@@ -5,7 +5,7 @@ import { login } from '~/lib/session.server';
 import { Alert } from '~/components/ui';
 import { AuthFrame, OtpInput, PasswordField, PhoneField } from './_auth';
 
-export const meta = () => [{ title: 'Mot De Passe Oublié | Sunu-Market' }];
+export const meta = () => [{ title: 'Mot De Passe Oublié | Tsena Market' }];
 export async function loader({ request }: any) { return (await getMe(request)) ? redirect('/compte/securite') : null; }
 export async function action({ request }: any) {
   const f = await request.formData();
@@ -42,7 +42,7 @@ export default function Forgot() {
           <button className="btn-primary w-full h-12 press" disabled={busy}>{busy ? 'Enregistrement…' : 'Changer Mon Mot De Passe'}</button>
         </Form>
       )}
-      <p className="text-[13px] text-center text-ink-2 mt-6"><Link prefetch="intent" to="/connexion" className="text-orange font-semibold">Retour À La Connexion</Link></p>
+      <p className="text-[13px] text-center text-ink-2 mt-6"><Link prefetch="intent" to="/connexion" className="text-accent font-semibold">Retour À La Connexion</Link></p>
     </AuthFrame>
   );
 }

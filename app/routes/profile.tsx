@@ -7,7 +7,7 @@ import { Alert } from '~/components/ui';
 import { Select } from '~/components/Select';
 import { ACCOUNT_NAV, Avatar } from './account/layout';
 
-export const meta = () => [{ title: 'Mon Profil | Sunu-Market' }];
+export const meta = () => [{ title: 'Mon Profil | Tsena Market' }];
 export async function loader({ request }: any) { return requireMe(request, { verified: false }); }
 export async function action({ request }: any) {
   const f = await request.formData();
@@ -33,12 +33,12 @@ export default function Profile() {
           <div className="flex items-center gap-3">
             <Avatar me={me} size={52} />
             <div><p className="font-display font-semibold text-lg text-ink">{u.firstName} {u.lastName}</p>
-              <p className="text-[12.5px] text-muted">{me.shop ? 'Commerçant' : 'Membre'}{u.createdAt ? `, membre depuis ${month(u.createdAt)}` : ''}</p></div>
+              <p className="text-[13px] text-muted">{me.shop ? 'Commerçant' : 'Membre'}{u.createdAt ? `, membre depuis ${month(u.createdAt)}` : ''}</p></div>
           </div>
           {a?.ok && <Alert tone="success">Quartier mis à jour.</Alert>}
           {a?.error && <Alert>{a.error}</Alert>}
           <label className="block"><span className="label">Numéro de téléphone</span>
-            <span className="input flex items-center gap-2 bg-white"><Phone className="size-4 text-muted" /><span className="text-ink">{phoneFr(u.phone)}</span></span>
+            <span className="input flex items-center gap-2 bg-surf"><Phone className="size-4 text-muted" /><span className="text-ink">{phoneFr(u.phone)}</span></span>
             <span className="mt-1 block text-xs text-muted">Le numéro sert à la connexion ; pour le changer, contactez l’équipe.</span>
           </label>
           <div><span className="label flex items-center gap-1"><MapPin className="size-3.5" />Quartier</span>
@@ -48,33 +48,33 @@ export default function Profile() {
         <div className="space-y-4">
           {verified ? (
             <div className="rounded-2xl bg-turquoise-50 border border-turquoise/15 p-5 flex gap-3" data-reveal="">
-              <BadgeCheck className="size-7 text-turquoise shrink-0" />
-              <div><p className="font-display font-semibold text-ink">Compte Vérifié</p><p className="text-[12.5px] text-turquoise">Identité et visage validés{u.verifiedAt ? ` le ${dateFr(u.verifiedAt)}` : ''}</p></div>
+              <BadgeCheck className="size-7 text-ok shrink-0" />
+              <div><p className="font-display font-semibold text-ink">Compte Vérifié</p><p className="text-[13px] text-ok">Identité et visage validés{u.verifiedAt ? ` le ${dateFr(u.verifiedAt)}` : ''}</p></div>
             </div>
           ) : (
             <Link prefetch="intent" to="/verification" className="rounded-2xl bg-orange-50 p-5 flex gap-3 items-center">
-              <Clock className="size-7 text-orange shrink-0" /><div className="flex-1"><p className="font-display font-semibold text-ink">Vérification Requise</p><p className="text-[12.5px] text-orange-dark">Pièce d’identité et selfie, étape obligatoire.</p></div><ChevronRight className="size-4" />
+              <Clock className="size-7 text-accent shrink-0" /><div className="flex-1"><p className="font-display font-semibold text-ink">Vérification Requise</p><p className="text-[13px] text-accent-d">Pièce d’identité et selfie, étape obligatoire.</p></div><ChevronRight className="size-4" />
             </Link>
           )}
           <div className="card p-5 grid grid-cols-2 gap-4" data-reveal="">
             <div>
               <p className="text-xs text-muted">Abonnement</p>
               {sub ? <p className="font-semibold text-sm mt-1 flex flex-wrap items-center gap-2">{sub.kind === 'trial' ? 'Essai Gratuit' : 'Annuel'}
-                <span className="chip bg-[#FDF3D7] text-[#8A5A00]">{daysLeft} jours restants</span></p>
-                : <Link prefetch="intent" to="/ma-boutique" className="font-semibold text-sm mt-1 block text-orange">{me.shop ? 'Expiré : renouveler' : 'Ouvrir ma boutique'}</Link>}
+                <span className="chip bg-warnf text-warn">{daysLeft} jours restants</span></p>
+                : <Link prefetch="intent" to="/ma-boutique" className="font-semibold text-sm mt-1 block text-accent">{me.shop ? 'Expiré : renouveler' : 'Ouvrir ma boutique'}</Link>}
             </div>
             <div>
-              <p className="text-xs text-muted">Crédits SM-IA</p>
+              <p className="text-xs text-muted">Crédits Tsena IA</p>
               <p className="font-semibold text-sm mt-1">{(me.credits || 0).toLocaleString('fr-FR')} Crédits</p>
-              {me.shop && <Link prefetch="intent" to="/ma-boutique/sm-ia/recharger" className="btn btn-sm mt-2 bg-indigo-50 text-indigo hover:bg-indigo-100"><Coins className="size-3.5" />Recharger</Link>}
+              {me.shop && <Link prefetch="intent" to="/ma-boutique/tsena-ia/recharger" className="btn btn-sm mt-2 bg-indigo-50 text-titre hover:bg-indigo-100"><Coins className="size-3.5" />Recharger</Link>}
             </div>
           </div>
           <div className="card p-5" data-reveal="">
             <p className="font-display font-semibold text-ink">Mes Données (Loi n° 2008-12)</p>
-            <p className="text-[12.5px] text-muted mt-1">Obtenez une copie de vos données ou demandez leur suppression.</p>
+            <p className="text-[13px] text-muted mt-1">Obtenez une copie de vos données ou demandez leur suppression.</p>
             <div className="flex flex-wrap gap-2 mt-3">
               <a href="/compte/securite?telecharger=1" className="btn-ghost btn-sm"><Download className="size-3.5" />Télécharger Mes Données</a>
-              <Link prefetch="intent" to="/compte/securite#suppression" className="btn btn-sm border border-red-200 bg-white text-red-700 hover:bg-red-50"><Trash2 className="size-3.5" />Supprimer Mon Compte</Link>
+              <Link prefetch="intent" to="/compte/securite#suppression" className="btn btn-sm border border-err/40 bg-surf text-err hover:bg-errf"><Trash2 className="size-3.5" />Supprimer Mon Compte</Link>
             </div>
           </div>
         </div>
@@ -82,7 +82,7 @@ export default function Profile() {
       {/* Mobile (P19 mobile) : le menu du compte remplace la barre latérale */}
       <nav className="lg:hidden card divide-y divide-line" aria-label="Menu du compte">
         {ACCOUNT_NAV.slice(1).map(([to, label, Icon]) => (
-          <Link prefetch="intent" key={to} to={to} className="flex items-center gap-3 px-4 py-3.5 text-sm text-ink-2 hover:bg-sable"><Icon className="size-[18px]" /><span className="flex-1">{label}</span><ChevronRight className="size-4 text-muted" /></Link>
+          <Link prefetch="intent" key={to} to={to} className="flex items-center gap-3 px-4 py-4 text-sm text-ink-2 hover:bg-sable"><Icon className="size-[18px]" /><span className="flex-1">{label}</span><ChevronRight className="size-4 text-muted" /></Link>
         ))}
       </nav>
       <Form method="post" action="/deconnexion" className="lg:hidden"><button className="btn-ghost w-full"><LogOut className="size-4" />Se Déconnecter</button></Form>

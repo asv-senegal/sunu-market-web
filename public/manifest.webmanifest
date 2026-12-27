@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Sunu-Market : le centre commercial en ligne de Dakar",
-  "short_name": "Sunu-Market",
-  "description": "Achetez et vendez entre membres vérifiés à Dakar. SM-Chat, paiement direct, zéro commission.",
+  "name": "Tsena Market : Votre Marché, Notre Priorité",
+  "short_name": "Tsena Market",
+  "description": "Achetez et vendez entre membres vérifiés au Sénégal. Tsena Chat, paiement direct, zéro commission.",
   "lang": "fr",
   "dir": "ltr",
   "start_url": "/?source=pwa",
@@ -10,7 +10,7 @@
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait",
-  "background_color": "#FFF7EC",
+  "background_color": "#FFFFFF",
   "theme_color": "#1B2A6B",
   "categories": ["shopping", "business"],
   "icons": [
@@ -20,7 +20,7 @@
   ],
   "shortcuts": [
     { "name": "Rechercher", "url": "/recherche", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "SM-Chat", "url": "/messages", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Tsena Chat", "url": "/messages", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Poser Une Annonce", "url": "/ma-boutique/annonces/nouvelle", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }

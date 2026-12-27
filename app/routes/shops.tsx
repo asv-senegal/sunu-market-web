@@ -4,7 +4,7 @@ import { BadgeCheck, MapPin, Star } from 'lucide-react';
 import { api, getMe } from '~/lib/api.server';
 import { Empty, PageTitle } from '~/components/ui';
 
-export const meta = () => [{ title: 'Boutiques | Sunu-Market' }];
+export const meta = () => [{ title: 'Boutiques | Tsena Market' }];
 const VUES: [string, string][] = [['toutes-les-boutiques', 'Toutes Les Boutiques'], ['boutiques-pres-de-chez-moi', 'Près De Chez Moi'], ['nouvelles-boutiques', 'Nouvelles Boutiques'], ['boutiques-a-la-une', 'À La Une']];
 
 export async function loader({ request }: any) {
@@ -23,10 +23,10 @@ export default function Shops() {
   const { items, vue, quarter } = useLoaderData<typeof loader>();
   return (
     <div className="container-x py-6">
-      <PageTitle title="Boutiques" sub="Chaque commerçant vérifié tient sa boutique dans le centre commercial Sunu-Market." />
+      <PageTitle title="Boutiques" sub="Chaque commerçant vérifié tient sa boutique dans le centre commercial Tsena Market." />
       <div className="flex gap-2 overflow-x-auto pb-2 mb-6">
         {VUES.map(([k, l]) => (
-          <Link prefetch="intent" key={k} to={`?vue=${k}`} className={`chip whitespace-nowrap py-1.5 px-3 ${vue === k ? 'bg-indigo text-white' : 'bg-white border border-sable-dark'}`}>{l}</Link>
+          <Link prefetch="intent" key={k} to={`?vue=${k}`} className={`chip whitespace-nowrap py-2 px-3 ${vue === k ? 'bg-indigo text-white' : 'bg-surf border border-sable-dark'}`}>{l}</Link>
         ))}
       </div>
       {vue === 'boutiques-pres-de-chez-moi' && !quarter && <p className="text-sm text-muted mb-4">Connectez-vous et indiquez votre quartier dans votre profil pour voir les boutiques proches.</p>}
@@ -36,12 +36,12 @@ export default function Shops() {
             <Link prefetch="intent" key={s.id} to={`/b/${s.slug}`} viewTransition className="card overflow-hidden lift" data-reveal="" style={{ '--d': `${(i % 6) * 60}ms` } as React.CSSProperties}>
               <div className="h-36 overflow-hidden"><img src={s.banner || '/demo/artisan_stall.jpg'} alt="" className="h-full w-full object-cover hover:scale-105 transition-transform duration-700" loading="lazy" decoding="async" /></div>
               <div className="p-4">
-                <p className="font-display font-semibold text-indigo flex items-center gap-1">{s.name}<BadgeCheck className="size-4 text-turquoise" /></p>
+                <p className="font-display font-semibold text-titre flex items-center gap-1">{s.name}<BadgeCheck className="size-4 text-ok" /></p>
                 <p className="text-sm text-muted line-clamp-2 mt-1">{s.description}</p>
                 <p className="text-xs text-muted mt-3 flex items-center gap-3">
-                  <span className="flex items-center gap-1"><MapPin className="size-3" />{s.quarter || 'Dakar'}</span>
+                  <span className="flex items-center gap-1"><MapPin className="size-3" />{s.quarter || 'Sénégal'}</span>
                   <span>{s.listings} annonces</span>
-                  {s.rating?.count > 0 && <span className="flex items-center gap-1"><Star className="size-3 fill-orange text-orange" />{s.rating.avg}</span>}
+                  {s.rating?.count > 0 && <span className="flex items-center gap-1"><Star className="size-3 fill-accent text-accent" />{s.rating.avg}</span>}
                   {s.universe && <span>{s.universe}</span>}
                 </p>
               </div>

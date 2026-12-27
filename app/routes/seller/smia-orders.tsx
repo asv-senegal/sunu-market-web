@@ -1,4 +1,4 @@
-// P24 : SM-IA Commandes, le chatbot de commande qui répond dans SM-Chat dans les limites fixées par le commerçant
+// P24 : Tsena IA Commandes, le chatbot de commande qui répond dans Tsena Chat dans les limites fixées par le commerçant
 import { Form, Link, useActionData, useLoaderData, useNavigation } from 'react-router';
 import { Bot, Lock, Power, Download, MessageCircle } from 'lucide-react';
 import { api, apiOrThrow, formError } from '~/lib/api.server';
@@ -7,8 +7,8 @@ import { Alert } from '~/components/ui';
 import { CountUp, stagger } from '~/components/motion';
 import { Select } from '~/components/Select';
 
-export const handle = { title: 'SM-IA Commandes' };
-export const meta = () => [{ title: 'SM-IA Commandes | Sunu-Market' }];
+export const handle = { title: 'Tsena IA Commandes' };
+export const meta = () => [{ title: 'Tsena IA Commandes | Tsena Market' }];
 export const loader = ({ request }: any) => apiOrThrow(request, '/me/smia');
 export async function action({ request }: any) {
   const f = await request.formData();
@@ -26,11 +26,11 @@ function Toggle({ name, defaultChecked, label, sub }: any) {
     <label className="flex items-center gap-4 py-3 cursor-pointer">
       <span className="flex-1"><span className="font-semibold text-sm block">{label}</span><span className="text-xs text-muted">{sub}</span></span>
       <input type="checkbox" name={name} defaultChecked={defaultChecked} className="peer sr-only" />
-      <span className="w-11 h-6 rounded-full bg-sable-dark relative transition-colors peer-checked:bg-turquoise after:absolute after:top-0.5 after:left-0.5 after:size-5 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-5 peer-focus-visible:ring-2 peer-focus-visible:ring-turquoise" />
+      <span className="w-11 h-6 rounded-full bg-sable-dark relative transition-colors peer-checked:bg-turquoise after:absolute after:top-0.5 after:left-0.5 after:size-5 after:rounded-full after:bg-surf after:shadow after:transition-transform peer-checked:after:translate-x-5 peer-focus-visible:ring-2 peer-focus-visible:ring-turquoise" />
     </label>
   );
 }
-const STATUS: Record<string, [string, string]> = { done: ['Autorisé', 'bg-turquoise-50 text-turquoise'], pending: ['En Attente', 'bg-orange-50 text-orange-dark'], blocked: ['Bloqué, Transmis', 'bg-orange-50 text-orange-dark'], approved: ['Approuvé', 'bg-turquoise-50 text-turquoise'], rejected: ['Refusé', 'bg-sable-dark text-muted'] };
+const STATUS: Record<string, [string, string]> = { done: ['Autorisé', 'bg-turquoise-50 text-ok'], pending: ['En Attente', 'bg-orange-50 text-accent-d'], blocked: ['Bloqué, Transmis', 'bg-orange-50 text-accent-d'], approved: ['Approuvé', 'bg-turquoise-50 text-ok'], rejected: ['Refusé', 'bg-sable-dark text-muted'] };
 
 export default function SmiaOrders() {
   const d = useLoaderData<typeof loader>();
@@ -47,39 +47,39 @@ export default function SmiaOrders() {
           <div className="card p-5 bg-indigo text-white border-indigo animate-fade-up">
             <div className="flex items-center gap-3">
               <span className={`size-11 rounded-xl bg-white/15 flex items-center justify-center ${st.chatbot_enabled && st.enabled ? 'live-dot' : ''}`}><Bot className="size-6" /></span>
-              <div className="flex-1"><p className="font-display font-semibold">SM-IA Répond À Vos Clients</p><p className="text-xs text-white/70">{st.chatbot_enabled && st.enabled ? 'Actif' : 'Inactif'} · solde {d.balance.toLocaleString('fr-FR')} crédits</p></div>
+              <div className="flex-1"><p className="font-display font-semibold">Tsena IA Répond À Vos Clients</p><p className="text-xs text-white/70">{st.chatbot_enabled && st.enabled ? 'Actif' : 'Inactif'} · solde {d.balance.toLocaleString('fr-FR')} crédits</p></div>
             </div>
             <div className="grid grid-cols-3 gap-3 mt-5 text-center">
               {[[d.stats.replies, 'Messages traités'], [d.stats.accepted, 'Commandes acceptées'], [d.stats.used_30d, 'Crédits utilisés']].map(([v, l], i) => (
-                <div key={String(l)} className="rounded-xl bg-white/10 p-3" {...stagger(i)}><p className="font-display text-2xl font-bold"><CountUp value={Number(v)} /></p><p className="text-[11px] text-white/70">{l} (30 j)</p></div>
+                <div key={String(l)} className="rounded-xl bg-white/10 p-3" {...stagger(i)}><p className="font-display text-2xl font-bold"><CountUp value={Number(v)} /></p><p className="text-[12px] text-white/70">{l} (30 j)</p></div>
               ))}
             </div>
           </div>
           <div className="card px-5 divide-y divide-sable-dark">
-            <Toggle name="chatbot_enabled" defaultChecked={st.chatbot_enabled} label="Activer SM-IA Commandes" sub="Réponses étiquetées « SM-IA » dans SM-Chat" />
+            <Toggle name="chatbot_enabled" defaultChecked={st.chatbot_enabled} label="Activer Tsena IA Commandes" sub="Réponses étiquetées « Tsena IA » dans Tsena Chat" />
             <label className="flex items-center gap-4 py-3"><span className="flex-1 font-semibold text-sm">Quand Répondre</span>
               <Select name="chatbot_mode" size="sm" className="w-56" defaultValue={st.chatbot_mode} aria-label="Quand répondre" options={[{ value: 'offline', label: 'Quand je suis hors ligne' }, { value: 'always', label: 'Toujours' }]} /></label>
           </div>
           <div className="card px-5 divide-y divide-sable-dark" data-reveal="">
-            <p className="font-display font-semibold text-ink py-3">Ce Que SM-IA Peut Faire Seul</p>
+            <p className="font-display font-semibold text-ink py-3">Ce Que Tsena IA Peut Faire Seul</p>
             <Toggle name="perm_answer" defaultChecked={st.perm_answer} label="Répondre sur la disponibilité et le prix affiché" sub="Uniquement avec les informations de vos annonces" />
             <Toggle name="perm_accept" defaultChecked={st.perm_accept} label="Accepter une commande au prix affiché" sub="Si le stock est suffisant et sous votre plafond" />
             <Toggle name="perm_meeting" defaultChecked={st.perm_meeting} label="Proposer un rendez-vous de remise" sub="Dans vos créneaux et quartiers" />
-            {[['Accorder une remise ou changer un prix', 'SM-IA vous demande toujours'], ['Annuler une commande', 'Toujours décidé par vous']].map(([t, s]) => (
-              <div key={t} className="flex items-center gap-4 py-3"><span className="flex-1"><span className="font-semibold text-sm block">{t}</span><span className="text-xs text-muted">{s}</span></span><span className="chip bg-orange-50 text-orange-dark"><Lock className="size-3" />Votre Accord Requis</span></div>
+            {[['Accorder une remise ou changer un prix', 'Tsena IA vous demande toujours'], ['Annuler une commande', 'Toujours décidé par vous']].map(([t, s]) => (
+              <div key={t} className="flex items-center gap-4 py-3"><span className="flex-1"><span className="font-semibold text-sm block">{t}</span><span className="text-xs text-muted">{s}</span></span><span className="chip bg-orange-50 text-accent-d"><Lock className="size-3" />Votre Accord Requis</span></div>
             ))}
           </div>
           <div className="card p-5 space-y-3" data-reveal="">
             <p className="font-display font-semibold text-ink">Limites</p>
             <label className="block"><span className="label">Montant Maximal D’Une Commande Acceptée Seule (FCFA)</span><input name="max_order_fcfa" type="number" min={0} defaultValue={st.max_order_fcfa} className="input" /></label>
-            <label className="block"><span className="label">Arrêter SM-IA Si Le Solde Descend Sous (Crédits)</span><input name="min_balance_stop" type="number" min={0} defaultValue={st.min_balance_stop} className="input" /></label>
-            <label className="block"><span className="label">Vos Créneaux Et Lieux De Remise</span><textarea name="meeting_info" rows={2} maxLength={400} defaultValue={st.meeting_info || ''} className="input h-auto py-2" placeholder="Ex. du lundi au samedi, 10 h – 18 h, marché de Colobane ou Parcelles U15" /></label>
+            <label className="block"><span className="label">Arrêter Tsena IA Si Le Solde Descend Sous (Crédits)</span><input name="min_balance_stop" type="number" min={0} defaultValue={st.min_balance_stop} className="input" /></label>
+            <label className="block"><span className="label">Vos Créneaux & Lieux De Remise</span><textarea name="meeting_info" rows={2} maxLength={400} defaultValue={st.meeting_info || ''} className="input h-auto py-2" placeholder="Ex. du lundi au samedi, 10 h – 18 h, marché de Colobane ou Parcelles U15" /></label>
             <button className="btn-primary press" disabled={busy}>Enregistrer</button>
           </div>
         </Form>
         <div className="space-y-5">
           <div className="card p-5" data-reveal="right">
-            <div className="flex items-center justify-between mb-3"><h2 className="font-display font-semibold text-ink">Journal Des Actions</h2><a href="/exports/journal-sm-ia.csv" className="btn-ghost btn-sm"><Download className="size-3.5" />Exporter</a></div>
+            <div className="flex items-center justify-between mb-3"><h2 className="font-display font-semibold text-ink">Journal Des Actions</h2><a href="/exports/journal-tsena-ia.csv" className="btn-ghost btn-sm"><Download className="size-3.5" />Exporter</a></div>
             {log.length ? (
               <ul className="space-y-2">
                 {log.slice(0, 15).map((j: any, i: number) => (
@@ -88,15 +88,15 @@ export default function SmiaOrders() {
                     <span className="flex-1 min-w-0 truncate">{j.summary}</span>
                     {j.credits > 0 && <span className="text-xs text-muted whitespace-nowrap">{j.credits} cr.</span>}
                     <span className={`chip ${STATUS[j.status]?.[1] || ''}`}>{STATUS[j.status]?.[0] || j.status}</span>
-                    {j.conversation_id && <Link prefetch="intent" to={`/messages/${j.conversation_id}`} aria-label="Ouvrir la conversation"><MessageCircle className="size-4 text-indigo" /></Link>}
+                    {j.conversation_id && <Link prefetch="intent" to={`/messages/${j.conversation_id}`} aria-label="Ouvrir la conversation"><MessageCircle className="size-4 text-titre" /></Link>}
                   </li>
                 ))}
               </ul>
-            ) : <p className="text-sm text-muted">SM-IA n’a encore traité aucun message.</p>}
+            ) : <p className="text-sm text-muted">Tsena IA n’a encore traité aucun message.</p>}
           </div>
-          <div className="card p-5 flex items-center gap-4 border-red-200" data-reveal="right">
-            <span className="size-11 rounded-xl bg-red-50 text-red-700 flex items-center justify-center"><Power className="size-5" /></span>
-            <div className="flex-1"><p className="font-semibold text-sm">{st.enabled ? 'Couper SM-IA Maintenant' : 'SM-IA Est Coupé'}</p><p className="text-xs text-muted">Effet immédiat, réactivable à tout moment.</p></div>
+          <div className="card p-5 flex items-center gap-4 border-err/40" data-reveal="right">
+            <span className="size-11 rounded-xl bg-errf text-err flex items-center justify-center"><Power className="size-5" /></span>
+            <div className="flex-1"><p className="font-semibold text-sm">{st.enabled ? 'Couper Tsena IA Maintenant' : 'Tsena IA Est Coupé'}</p><p className="text-xs text-muted">Effet immédiat, réactivable à tout moment.</p></div>
             <Form method="post"><input type="hidden" name="intent" value="power" /><input type="hidden" name="on" value={st.enabled ? '0' : '1'} />
               <button className={`btn-sm btn press ${st.enabled ? 'bg-red-700 text-white' : 'btn-primary'}`}>{st.enabled ? 'Couper' : 'Réactiver'}</button></Form>
           </div>

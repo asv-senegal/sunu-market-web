@@ -10,7 +10,7 @@ const nice = (v: number) => {
 export const kfmt = (v: number) => (v >= 1e6 ? `${(v / 1e6).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} M` : v >= 1000 ? `${Math.round(v / 1000)} k` : String(Math.round(v)));
 
 // Courbe principale (période en cours, aire dégradée) et période précédente en pointillés
-export function AreaChart({ values, prev, labels, height = 210, color = '#C94310', label, format = kfmt }: {
+export function AreaChart({ values, prev, labels, height = 210, color = 'var(--color-accent)', label, format = kfmt }: {
   values: number[]; prev?: number[]; labels: string[]; height?: number; color?: string; label: string; format?: (v: number) => string;
 }) {
   const id = useId().replace(/:/g, '');
@@ -33,23 +33,23 @@ export function AreaChart({ values, prev, labels, height = 210, color = '#C94310
   const every = Math.max(1, Math.ceil(labels.length / 10));
   const last = values.length - 1;
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label={label}>
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto overflow-visible" role="img" aria-label={label}>
       <defs><linearGradient id={`g${id}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={color} stopOpacity=".22" /><stop offset="1" stopColor={color} stopOpacity="0" /></linearGradient></defs>
       {ticks.map((t) => (
-        <g key={t}><line x1={L} x2={W - R} y1={y(t)} y2={y(t)} stroke="#EDE3D3" strokeDasharray={t ? '0' : '0'} />
-          <text x={L - 8} y={y(t) + 3.5} textAnchor="end" fontSize="10" fill="#9AA0B8">{format(t)}</text></g>
+        <g key={t}><line x1={L} x2={W - R} y1={y(t)} y2={y(t)} stroke="var(--color-line)" strokeDasharray={t ? '0' : '0'} />
+          <text x={L - 8} y={y(t) + 3.5} textAnchor="end" className="chart-axis" fill="var(--color-muted)">{format(t)}</text></g>
       ))}
-      {labels.map((l, i) => (i % every === 0 || i === labels.length - 1) && <text key={i} x={x(i)} y={H - 6} textAnchor="middle" fontSize="10" fill="#9AA0B8">{l}</text>)}
-      {prev && <path d={path(prev)} fill="none" stroke="#9AA0B8" strokeWidth="1.6" strokeDasharray="5 5" />}
+      {labels.map((l, i) => (i % every === 0 || i === labels.length - 1) && <text key={i} x={x(i)} y={H - 6} textAnchor="middle" className={`chart-axis ${Math.round(i / every) % 3 ? 'max-md:hidden' : ''}`} fill="var(--color-muted)">{l}</text>)}
+      {prev && <path d={path(prev)} fill="none" stroke="var(--color-muted)" strokeWidth="1.6" strokeDasharray="5 5" />}
       <path d={area} fill={`url(#g${id})`} className="chart-fade" />
       <path d={line} fill="none" stroke={color} strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round" pathLength={1} className="chart-draw" />
-      {last >= 0 && <circle cx={x(last)} cy={y(values[last])} r="5.5" fill="#fff" stroke={color} strokeWidth="2.6" className="chart-fade" />}
+      {last >= 0 && <circle cx={x(last)} cy={y(values[last])} r="5.5" fill="var(--color-surf)" stroke={color} strokeWidth="2.6" className="chart-fade" />}
       {values.map((v, i) => <rect key={i} x={x(i) - (W - L - R) / n / 2} y={T} width={(W - L - R) / n} height={H - T - B} fill="transparent"><title>{`${labels[i]} : ${format(v)}${prev ? ` (précédent : ${format(prev[i] || 0)})` : ''}`}</title></rect>)}
     </svg>
   );
 }
 
-export function Spark({ values, color = '#0B7F7C', w = 90, h = 28 }: { values: number[]; color?: string; w?: number; h?: number }) {
+export function Spark({ values, color = 'var(--color-ok)', w = 90, h = 28 }: { values: number[]; color?: string; w?: number; h?: number }) {
   if (!values.length) return null;
   const max = Math.max(1, ...values), min = Math.min(...values);
   const pts = values.map((v, i) => `${((i * w) / Math.max(1, values.length - 1)).toFixed(1)},${(h - 3 - ((v - min) / Math.max(1, max - min)) * (h - 6)).toFixed(1)}`).join(' ');
@@ -64,9 +64,9 @@ export function Bars({ values, labels, height = 180, label, format = kfmt }: { v
     <div className="flex items-end gap-4 md:gap-7 px-2" style={{ height }} role="img" aria-label={label}>
       {values.map((v, i) => (
         <div key={i} className="flex-1 h-full flex flex-col justify-end items-center gap-2 group" title={`${labels[i]} : ${format(v)}`}>
-          <span className="text-[10px] text-muted opacity-0 group-hover:opacity-100 transition-opacity">{format(v)}</span>
+          <span className="text-[12px] text-muted opacity-0 group-hover:opacity-100 transition-opacity">{format(v)}</span>
           <span className={`w-full max-w-11 rounded-t-md origin-bottom bar-grow ${i === values.length - 1 ? 'bg-orange' : 'bg-indigo'}`} style={{ height: `${Math.max(2, (v / max) * 100)}%`, animationDelay: `${i * 70}ms` }} />
-          <span className="text-[10.5px] text-muted">{labels[i]}</span>
+          <span className="text-[12px] text-muted">{labels[i]}</span>
         </div>
       ))}
     </div>
@@ -80,7 +80,7 @@ export function Donut({ parts, size = 140, thick = 18, center, sub }: { parts: {
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90" role="img" aria-label={parts.map((p) => `${p.label} ${Math.round((p.value / (total || 1)) * 100)} %`).join(', ')}>
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#F7EDDD" strokeWidth={thick} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--color-sable-2)" strokeWidth={thick} />
         {total > 0 && parts.map((p) => {
           const len = (p.value / total) * c;
           const el = <circle key={p.label} cx={size / 2} cy={size / 2} r={r} fill="none" stroke={p.color} strokeWidth={thick} strokeDasharray={`${len} ${c - len}`} strokeDashoffset={-off} className="chart-fade" />;
@@ -88,7 +88,7 @@ export function Donut({ parts, size = 140, thick = 18, center, sub }: { parts: {
           return el;
         })}
       </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center"><span className="font-display text-2xl font-semibold text-ink leading-none">{center}</span>{sub && <span className="text-[11px] text-muted mt-1">{sub}</span>}</div>
+      <div className="absolute inset-0 flex flex-col items-center justify-center"><span className="font-display text-2xl font-semibold text-ink leading-none">{center}</span>{sub && <span className="text-[12px] text-muted mt-1">{sub}</span>}</div>
     </div>
   );
 }
@@ -96,7 +96,7 @@ export function Donut({ parts, size = 140, thick = 18, center, sub }: { parts: {
 // Variation en pourcentage par rapport à la période précédente
 export function Delta({ now, before, suffix = '%' }: { now: number; before: number; suffix?: string }) {
   if (!before && !now) return <span className="chip bg-sable-2 text-muted">=</span>;
-  if (!before) return <span className="chip bg-turquoise-50 text-turquoise">Nouveau</span>;
+  if (!before) return <span className="chip bg-turquoise-50 text-ok">Nouveau</span>;
   const d = Math.round(((now - before) / before) * 100);
-  return <span className={`chip ${d >= 0 ? 'bg-turquoise-50 text-turquoise' : 'bg-red-50 text-red-700'}`}>{d >= 0 ? '↑' : '↓'} {d >= 0 ? '+' : ''}{d} {suffix}</span>;
+  return <span className={`chip whitespace-nowrap ${d >= 0 ? 'bg-turquoise-50 text-ok' : 'bg-errf text-err'}`}>{d >= 0 ? '↑' : '↓'} {d >= 0 ? '+' : ''}{d} {suffix}</span>;
 }

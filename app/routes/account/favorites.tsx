@@ -6,7 +6,7 @@ import { fcfa, img } from '~/lib/format';
 import { Empty } from '~/components/ui';
 import { stagger } from '~/components/motion';
 
-export const meta = () => [{ title: 'Favoris | Sunu-Market' }];
+export const meta = () => [{ title: 'Favoris | Tsena Market' }];
 export async function loader({ request }: any) { await requireMe(request, { verified: false }); return apiOrThrow(request, '/me/favorites'); }
 export async function action({ request }: any) {
   const f = await request.formData();
@@ -43,7 +43,7 @@ function Fav({ l, i }: { l: any; i: number }) {
       </Link>
       <f.Form method="post" className="absolute top-2 right-2">
         <input type="hidden" name="id" value={l.id} />
-        <button className="size-9 rounded-full bg-white/95 shadow flex items-center justify-center text-orange hover:scale-110 transition-transform" aria-label="Retirer des favoris"><Heart className="size-[18px] fill-current" /></button>
+        <button className="size-11 md:size-9 rounded-full bg-surf/95 shadow flex items-center justify-center text-accent hover:scale-110 transition-transform" aria-label="Retirer des favoris"><Heart className="size-[18px] fill-current" /></button>
       </f.Form>
     </div>
   );

@@ -9,7 +9,7 @@ import type { Cat } from '~/components/Shell';
 import { Select } from '~/components/Select';
 
 export const handle = { title: 'Poser Une Annonce' };
-export const meta = () => [{ title: 'Poser Une Annonce | Sunu-Market' }];
+export const meta = () => [{ title: 'Poser Une Annonce | Tsena Market' }];
 export async function loader({ request }: any) {
   const r = await api(request, '/me/shop');
   if (!r.ok) return redirect('/ma-boutique');
@@ -17,7 +17,7 @@ export async function loader({ request }: any) {
 }
 export async function action({ request }: any) {
   const form = await request.formData();
-  // Rédaction par SM-IA (crédits débités au token)
+  // Rédaction par Tsena IA (crédits débités au token)
   if (form.get('intent') === 'describe') {
     const r = await api(request, '/me/smia/describe', { json: { title: form.get('title') || undefined, subcategoryId: form.get('subcategoryId') ? Number(form.get('subcategoryId')) : undefined, condition: form.get('condition') || undefined, notes: form.get('description') || undefined }, idem: idemOf(form) });
     return r.ok ? { ai: r.data } : { aiError: r.data.error };
@@ -40,7 +40,7 @@ export default function NewListing() {
   const ai = useFetcher();
   const formRef = useRef<HTMLFormElement>(null);
   const aiData = ai.data as any;
-  // Insère le texte proposé par SM-IA dans le formulaire (le commerçant garde la main)
+  // Insère le texte proposé par Tsena IA dans le formulaire (le commerçant garde la main)
   useEffect(() => {
     if (!aiData?.ai || !formRef.current) return;
     (formRef.current.elements.namedItem('title') as HTMLInputElement).value = aiData.ai.title;
@@ -63,14 +63,14 @@ export default function NewListing() {
           <div><h2 className="font-display font-semibold text-ink">Photos</h2><p className="text-xs text-muted">La première photo sert de couverture (1 à 6).</p></div>
           <div className="grid grid-cols-3 gap-2">
             {previews.map((p, i) => <img key={p} src={p} alt={`Photo ${i + 1}`} className={`aspect-square w-full rounded-xl object-cover ${i === 0 ? 'ring-2 ring-orange ring-offset-1' : ''}`} loading="lazy" decoding="async" />)}
-            <label className="aspect-square rounded-xl border-2 border-dashed border-line flex flex-col items-center justify-center gap-1 text-muted cursor-pointer hover:border-turquoise hover:text-turquoise transition-colors">
-              <Camera className="size-5" /><span className="text-[11px]">Ajouter</span>
+            <label className="aspect-square rounded-xl border-2 border-dashed border-line flex flex-col items-center justify-center gap-1 text-muted cursor-pointer hover:border-turquoise hover:text-ok transition-colors">
+              <Camera className="size-5" /><span className="text-[12px]">Ajouter</span>
               <input type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple required className="sr-only"
                 onChange={(ev) => setPreviews(Array.from(ev.target.files || []).slice(0, 6).map((f) => URL.createObjectURL(f)))} />
             </label>
           </div>
-          <p className="text-[11.5px] text-muted">JPEG, PNG ou WebP, 5 Mo maximum chacune.</p>
-          <p className="rounded-xl bg-turquoise-50 text-turquoise text-xs p-3 flex gap-2"><Wifi className="size-4 shrink-0" />Photos compressées automatiquement pour économiser vos données.</p>
+          <p className="text-[12px] text-muted">JPEG, PNG ou WebP, 5 Mo maximum chacune.</p>
+          <p className="rounded-xl bg-turquoise-50 text-ok text-xs p-3 flex gap-2"><Wifi className="size-4 shrink-0" />Photos compressées automatiquement pour économiser vos données.</p>
         </div>
         <div className="card p-5 md:p-6 space-y-5">
         {a?.error && <Alert>{a.error}</Alert>}
@@ -85,11 +85,11 @@ export default function NewListing() {
         </div>
         <Field label="Description"><textarea name="description" rows={4} maxLength={3000} className="input h-auto py-2" placeholder="Taille, couleur, état, ce qui est inclus…" /></Field>
         <div className="-mt-3 flex flex-wrap items-center gap-3">
-          <button type="button" onClick={askAI} disabled={ai.state !== 'idle'} className="btn-ghost btn-sm text-turquoise border-turquoise/40">
-            <Sparkles className={`size-3.5 ${ai.state !== 'idle' ? 'animate-spin' : ''}`} />{ai.state !== 'idle' ? 'SM-IA Rédige…' : 'Rédiger Avec SM-IA'}
+          <button type="button" onClick={askAI} disabled={ai.state !== 'idle'} className="btn-ghost btn-sm text-ok border-turquoise/40">
+            <Sparkles className={`size-3.5 ${ai.state !== 'idle' ? 'animate-spin' : ''}`} />{ai.state !== 'idle' ? 'Tsena IA Rédige…' : 'Rédiger Avec Tsena IA'}
           </button>
           <span className="text-xs text-muted">{aiData?.ai ? `Texte proposé, ${aiData.ai.credits} crédits utilisés. Relisez-le avant de publier.` : 'Environ 3 à 5 crédits, selon la longueur.'}</span>
-          {aiData?.aiError && <span className="text-xs text-red-700 w-full">{aiData.aiError} <Link prefetch="intent" to="/ma-boutique/sm-ia/recharger" className="underline">Recharger</Link></span>}
+          {aiData?.aiError && <span className="text-xs text-err w-full">{aiData.aiError} <Link prefetch="intent" to="/ma-boutique/tsena-ia/recharger" className="underline">Recharger</Link></span>}
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
           <Field label="Prix (FCFA)" name="priceFcfa" type="number" min={0} inputMode="numeric" required error={e.priceFcfa} />
@@ -114,12 +114,12 @@ function Checks({ label, name, opts, def, error }: any) {
       <legend className="label">{label}</legend>
       <div className="flex flex-wrap gap-2">
         {Object.entries(opts).map(([k, v]: any) => (
-          <label key={k} className="flex items-center gap-2 text-[13.5px] text-ink-2 cursor-pointer pr-3">
+          <label key={k} className="flex items-center gap-2 text-sm text-ink-2 cursor-pointer pr-3">
             <input type="checkbox" name={name} value={k} defaultChecked={def.includes(k)} className="size-4 accent-indigo rounded" />{v}
           </label>
         ))}
       </div>
-      {error && <p className="text-xs text-red-700 mt-1">{[].concat(error)[0]}</p>}
+      {error && <p className="text-xs text-err mt-1">{[].concat(error)[0]}</p>}
     </fieldset>
   );
 }

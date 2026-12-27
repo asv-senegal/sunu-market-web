@@ -8,7 +8,7 @@ import { Alert, Field } from '~/components/ui';
 import { Ring } from '~/components/motion';
 
 export const handle = { title: 'Abonnement' };
-export const meta = () => [{ title: 'Abonnement | Sunu-Market' }];
+export const meta = () => [{ title: 'Abonnement | Tsena Market' }];
 export const loader = async ({ request }: any) => ({ ...(await apiOrThrow(request, '/me/subscription')), idem: newIdem() });
 export async function action({ request }: any) {
   const f = await request.formData();
@@ -20,7 +20,7 @@ export async function action({ request }: any) {
 }
 const KIND: Record<string, string> = { trial: 'Essai Gratuit', annual: 'Abonnement Annuel' };
 const ST: Record<string, string> = { active: 'Actif', cancelled: 'Annulé', pending: 'En Vérification', paid: 'Payé', failed: 'Échoué', refunded: 'Remboursé', refund_requested: 'Remboursement Demandé', expired: 'Expiré' };
-const FEATURES = (credits: number) => ['Boutique et badge Compte Vérifié', 'Annonces illimitées [à confirmer]', 'SM-Chat avec vos clients', `${credits.toLocaleString('fr-FR')} crédits SM-IA inclus`, 'Accès aux campagnes et à la mise en avant', 'Statistiques de la boutique'];
+const FEATURES = (credits: number) => ['Boutique et badge Compte Vérifié', 'Annonces illimitées', 'Tsena Chat avec vos clients', `${credits.toLocaleString('fr-FR')} crédits Tsena IA inclus`, 'Accès aux campagnes et à la mise en avant', 'Statistiques de la boutique'];
 
 export default function Subscription() {
   const d = useLoaderData<typeof loader>();
@@ -38,16 +38,16 @@ export default function Subscription() {
         <div className="card p-6 bg-indigo text-white border-indigo relative overflow-hidden animate-fade-up">
           <div className="absolute -right-10 -bottom-10 size-48 rounded-full bg-orange/25 blur-2xl floaty" aria-hidden="true" />
           <div className="flex flex-col sm:flex-row items-start gap-5">
-            <Ring value={left} max={total} color="var(--color-orange)"><span className="font-display text-2xl font-bold">{left}</span><span className="text-[11px] text-white/70">jours</span></Ring>
+            <Ring value={left} max={total} color="var(--color-orange)"><span className="font-display text-2xl font-bold">{left}</span><span className="text-[12px] text-white/70">jours</span></Ring>
             <div className="min-w-0">
               {cur?.kind === 'trial' && <span className="chip bg-white/15 text-white"><Gift className="size-3" />Essai : {left} jours restants</span>}
               <p className="text-white/70 text-sm mt-2">Abonnement Annuel Commerçant</p>
-              <p className="font-display text-3xl sm:text-4xl font-bold">{fcfa(d.price)}<span className="text-base font-normal text-white/70"> / an</span></p>
+              <p className="font-display text-2xl sm:text-4xl font-bold">{fcfa(d.price)}<span className="text-base font-normal text-white/70"> / an</span></p>
               <p className="text-sm text-white/70">Soit environ {fcfa(Math.round(d.price / 12))} par mois. Aucune commission sur vos ventes.</p>
             </div>
           </div>
           <ul className="mt-6 space-y-2 text-sm relative">
-            {FEATURES(d.credits).map((t, i) => <li key={t} className="flex gap-2" data-reveal="left" style={{ '--d': `${i * 60}ms` } as React.CSSProperties}><CheckCircle2 className="size-4 text-orange-50 shrink-0 mt-0.5" />{t}</li>)}
+            {FEATURES(d.credits).map((t, i) => <li key={t} className="flex gap-2" data-reveal="left" style={{ '--d': `${i * 60}ms` } as React.CSSProperties}><CheckCircle2 className="size-4 text-white/80 shrink-0 mt-0.5" />{t}</li>)}
           </ul>
           <p className="mt-5 text-sm relative">{cur ? <>Statut : <b>{KIND[cur.kind]}</b> jusqu’au <b>{dateFr(cur.ends_at)}</b>.</> : <b>Abonnement expiré : vos annonces sont masquées.</b>}</p>
         </div>
@@ -69,7 +69,7 @@ export default function Subscription() {
               {!live && (
                 <div className="space-y-3 animate-fade-up">
                   <ol className="text-sm text-ink/85 space-y-1 list-none">
-                    <li>1- Envoyez {fcfa(d.price)} par {PAY[method]} au numéro marchand Sunu-Market [à confirmer].</li>
+                    <li>1- Envoyez {fcfa(d.price)} par {PAY[method]} au numéro marchand communiqué par l’équipe Tsena Market.</li>
                     <li>2- Saisissez la référence reçue par SMS.</li>
                     <li>3- L’équipe confirme ; l’année démarre à la fin de votre période en cours.</li>
                   </ol>
@@ -77,11 +77,11 @@ export default function Subscription() {
                 </div>
               )}
               <button className="btn-primary w-full press" disabled={busy}>{live ? `Payer ${fcfa(d.price)} Avec ${PAY[method]}` : 'Déclarer Mon Paiement'}</button>
-              <p className="text-xs text-muted flex gap-1.5"><Info className="size-4 shrink-0" />Sunu-Market n’encaisse que ses services. Vos ventes vous sont payées directement.</p>
+              <p className="text-xs text-muted flex gap-1"><Info className="size-4 shrink-0" />Tsena Market n’encaisse que ses services. Vos ventes vous sont payées directement.</p>
             </Form>
           )}
           <div className="mt-6 pt-5 border-t border-sable-dark">
-            <h3 className="text-sm font-semibold text-indigo mb-3">Comment Ça Marche</h3>
+            <h3 className="text-sm font-semibold text-titre mb-3">Comment Ça Marche</h3>
             <ol className="space-y-3 text-sm">
               <li className="flex gap-3"><span className="size-6 rounded-full bg-turquoise text-white flex items-center justify-center"><BadgeCheck className="size-3.5" /></span>Compte vérifié</li>
               <li className="flex gap-3"><span className="size-6 rounded-full bg-orange text-white flex items-center justify-center"><Gift className="size-3.5" /></span>14 jours d’essai gratuit</li>

@@ -1,162 +1,149 @@
+// Accueil (maquette v1.3) : catégories, bannières, prix, campagnes en cours, nouveautés, boutiques, comment ça marche, partenaires
 import { Form, Link, useLoaderData, useRouteLoaderData } from 'react-router';
-import { BadgeCheck, MessageCircle, HandCoins, Store, Search, ChevronRight, Sparkles, MapPin } from 'lucide-react';
+import { BadgeCheck, MessageCircle, HandCoins, Store, Search, Sparkles, MapPin, Megaphone, LayoutGrid, Handshake, Smartphone } from 'lucide-react';
 import { api } from '~/lib/api.server';
-import { ListingCard, AdBanner } from '~/components/ui';
+import { fcfa } from '~/lib/format';
+import { ListingCard, ShopCard, AdBanner, BlockTitle, Empty } from '~/components/ui';
 import { CAT_IMG, CAT_ICON, catHref, type Cat } from '~/components/Shell';
-import { HeroSlider, Carousel, CountUp, stagger, type Slide } from '~/components/motion';
+import { LogoMark } from '~/components/Logo';
+import { InstallButton } from '~/components/Pwa';
+import { HeroSlider, type Slide } from '~/components/motion';
 
 export const meta = () => [
-  { title: 'Sunu-Market : Le Centre Commercial En Ligne De Dakar' },
-  { name: 'description', content: 'Achetez et vendez entre membres vérifiés à Dakar. Échangez dans SM-Chat, payez directement par Wave, Orange Money ou en espèces.' },
+  { title: 'Tsena Market | Votre Marché, Notre Priorité' },
+  { name: 'description', content: 'Achetez et vendez entre membres vérifiés au Sénégal. Discutez dans Tsena Chat, payez directement le vendeur par Wave, Orange Money ou en espèces.' },
 ];
 
 export async function loader({ request }: { request: Request }) {
-  const [featured, recent, shops, featuredShops, ads] = await Promise.all([
-    api(request, '/listings?sort=relevance'), api(request, '/listings?sort=recent'), api(request, '/shops'),
-    api(request, '/shops?sort=featured'), api(request, '/ads?placement=home'),
+  const [promo, recent, shops, ads] = await Promise.all([
+    api(request, '/listings?promo=1'), api(request, '/listings?sort=relevance'), api(request, '/shops'), api(request, '/ads?placement=home'),
   ]);
+  const allShops: any[] = shops.data.items || [];
+  const quarters = new Map<string, number>();
+  for (const s of allShops) if (s.quarter && s.listings) quarters.set(s.quarter, (quarters.get(s.quarter) || 0) + s.listings);
   return {
-    featured: (featured.data.items || []).filter((l: any) => l.featured).slice(0, 10),
-    recent: (recent.data.items || []).slice(0, 12),
-    total: recent.data.total || 0,
-    shops: (featuredShops.data.items?.length ? featuredShops.data.items : shops.data.items || []).slice(0, 8),
-    featuredShops: !!featuredShops.data.items?.length,
-    shopCount: shops.data.items?.length || 0,
-    ads: ads.data.items || [],
+    promo: (promo.data.items || []).slice(0, 5), recent: (recent.data.items || []).slice(0, 10), shops: allShops.slice(0, 4),
+    quarters: [...quarters].sort((a, b) => b[1] - a[1]).slice(0, 12), ads: ads.data.items || [],
   };
 }
 
 const SLIDES: Slide[] = [
-  { img: '/demo/artisan_stall.jpg', kicker: 'Marketplace Entre Membres Vérifiés', title: 'Le Centre Commercial En Ligne De Dakar', text: 'Chaque commerçant y tient sa boutique. Trouvez un article, discutez dans SM-Chat et payez directement le vendeur, sans commission.', cta: 'Voir Les Boutiques', to: '/boutiques' },
-  { img: '/demo/print_dress.jpg', kicker: 'Mode Et Tenues Traditionnelles', title: 'Boubous, Wax Et Bazin De Nos Ateliers', text: 'Des couturières et des créateurs de vos quartiers, des tenues pour la Tabaski, la Korité et chaque jour.', cta: 'Découvrir Femmes', to: '/c/femmes' },
-  { img: '/demo/phone_table.jpg', kicker: 'Électronique Testée', title: 'Téléphones Et Accessoires Entre Membres', text: 'Comparez les annonces, posez vos questions dans SM-Chat et vérifiez l’article avant de payer à la remise.', cta: 'Voir L’Électronique', to: '/c/electronique' },
-  { img: '/demo/tailor_sewing.jpg', kicker: 'Ouvrez Votre Boutique', title: '14 Jours D’Essai, Puis 2 500 FCFA Par An', text: 'Publiez vos articles, recevez vos commandes dans SM-Chat et laissez SM-IA répondre quand vous êtes occupé.', cta: 'Ouvrir Ma Boutique', to: '/ma-boutique' },
+  { img: '/demo/bn_hero.webp', kicker: 'Marketplace Entre Membres Vérifiés', title: 'Le Centre Commercial En Ligne', text: 'Chaque commerçant y tient sa boutique. Trouvez un article, discutez dans Tsena Chat et payez directement le vendeur, sans commission.', cta: 'Voir Les Boutiques', to: '/boutiques' },
+  { img: '/demo/print_dress.jpg', kicker: 'Mode & Tenues Traditionnelles', title: 'Boubous, Wax & Bazin De Nos Ateliers', text: 'Des couturières et des créateurs de vos quartiers, des tenues pour la Tabaski, la Korité et chaque jour.', cta: 'Découvrir Femmes', to: '/c/femmes' },
+  { img: '/demo/bn_artisan.webp', kicker: '14 Jours D’Essai', title: 'Ouvrez Votre Boutique En Ligne', text: `Ensuite ${fcfa(2500)} par an. Vos ventes vous reviennent en entier.`, cta: 'Commencer À Vendre', to: '/ma-boutique' },
 ];
+const TRUST = [[BadgeCheck, 'Comptes Vérifiés'], [MessageCircle, 'Tsena Chat Intégré'], [HandCoins, 'Zéro Commission'], [MapPin, 'Vendeurs De Votre Pays']] as const;
+const STEPS = [
+  ['Inscrivez-Vous', 'Avec votre numéro, votre pièce d’identité et une photo de votre visage.'],
+  ['Échangez', 'Posez vos questions et commandez dans Tsena Chat.'],
+  ['Payez & Notez', 'Réglez le vendeur par Wave, Orange Money ou en espèces. Notez-vous ensuite l’un l’autre.'],
+];
+const PARTNERS = [['African New Dream', 'african-new-dream'], ['RODING iTech', 'roding-itech'], ['Self Travel', 'self-travel'], ['Aïcha Beauty', 'enseigne-beaute'], ['Couna Fashion', 'enseigne-mode'], ['Terranga Space', 'terranga-space'], ['NA-Immo', 'enseigne-immo']];
 
-const TRUST = [
-  [BadgeCheck, 'Comptes Vérifiés', 'Chaque membre passe une vérification d’identité.'],
-  [MessageCircle, 'SM-Chat Intégré', 'Discutez et commandez sans quitter l’application.'],
-  [HandCoins, 'Zéro Commission', 'Payez directement le commerçant : Wave, Orange Money, espèces.'],
-  [Store, 'Boutiques Locales', 'Des commerçants de votre quartier, partout à Dakar.'],
-] as const;
+const row5 = 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-4 gap-y-6';
+const tile = 'flex flex-col items-center justify-center text-center gap-1 p-4 rounded-[14px] border border-line bg-surf hover:border-accent transition-colors';
 
 export default function Home() {
   const d = useLoaderData<typeof loader>();
   const { cats } = useRouteLoaderData('root') as { cats: Cat[] };
   return (
     <>
-      <div className="container-x pt-5 md:pt-8">
-        <HeroSlider slides={SLIDES}>
-          <Form action="/recherche" className="flex gap-2 animate-fade-up" style={{ animationDelay: '300ms' }}>
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted" />
-              <input name="q" placeholder="Boubou, téléphone, karité…" className="input pl-9 text-ink shadow-lg" aria-label="Rechercher" />
-            </div>
-            <button className="btn-primary shadow-lg press">Rechercher</button>
+      <section className="bg-sable py-4 md:py-6">
+        <div className="container-x grid gap-3 md:gap-4 lg:grid-cols-[232px_minmax(0,1fr)_220px]">
+          <nav className="hidden lg:flex flex-col justify-between bg-surf border border-line rounded-[14px] p-2" aria-label="Catégories">
+            {cats.map((c) => { const Icon = CAT_ICON[c.icon]; return <Link prefetch="intent" key={c.slug} to={catHref(c)} className="flex items-center gap-3 min-h-[30px] px-3 rounded-lg text-[13px] font-semibold hover:bg-orange-50">{Icon && <Icon className="size-[18px] text-accent" />}{c.name}</Link>; })}
+          </nav>
+          <h1 className="sr-only">Tsena Market, Le Centre Commercial En Ligne</h1>
+          <HeroSlider slides={SLIDES} />
+          <div className="grid grid-cols-2 lg:grid-cols-1 gap-3 md:gap-4">
+            <Link prefetch="intent" to="/ma-boutique" className={tile}><Store className="size-6 text-accent" /><b className="text-sm">Ma Boutique</b><span className="font-display font-extrabold text-lg text-titre">{fcfa(2500)}</span><small className="text-[13px] text-muted">par an, 14 jours d’essai</small></Link>
+            <Link prefetch="intent" to="/ma-boutique/visibilite" className={tile}><Megaphone className="size-6 text-accent" /><b className="text-sm">Lancer Une Campagne</b><span className="font-display font-extrabold text-lg text-titre">{fcfa(100)}</span><small className="text-[13px] text-muted">par jour</small></Link>
+          </div>
+          <Form action="/recherche" className="md:hidden order-first flex gap-2" role="search">
+            <input name="q" type="search" placeholder="Robe, téléphone, panier…" className="input flex-1" aria-label="Rechercher" />
+            <button className="btn-primary" aria-label="Rechercher"><Search className="size-5" /></button>
           </Form>
-        </HeroSlider>
-        {/* Sur téléphone, la recherche passe sous le carrousel pour ne pas masquer le bouton */}
-        <Form action="/recherche" className="md:hidden flex gap-2 mt-3">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted" />
-            <input name="q" placeholder="Boubou, téléphone, karité…" className="input pl-9" aria-label="Rechercher" />
-          </div>
-          <button className="btn-primary press">Rechercher</button>
-        </Form>
-      </div>
-
-      <section className="container-x mt-6 grid grid-cols-2 lg:grid-cols-4 gap-3">
-        {TRUST.map(([Icon, t, txt], i) => (
-          <div key={t} className="card p-4 flex gap-3 lift" {...stagger(i)}>
-            <span className="size-10 shrink-0 rounded-xl bg-turquoise-50 text-turquoise flex items-center justify-center"><Icon className="size-5" /></span>
-            <div><p className="font-semibold text-sm text-indigo">{t}</p><p className="text-xs text-muted mt-0.5 hidden sm:block">{txt}</p></div>
-          </div>
-        ))}
+          <ul className="lg:col-span-3 grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+            {TRUST.map(([Icon, t]) => <li key={t} className="flex items-center gap-3 bg-surf border border-line rounded-[14px] px-3 py-3 text-[13px]"><span className="size-10 rounded-[10px] bg-turquoise-50 text-ok flex items-center justify-center shrink-0"><Icon className="size-5" /></span><b className="leading-tight">{t}</b></li>)}
+          </ul>
+        </div>
       </section>
 
-      <Section title="Explorer Par Catégorie" link="/categories">
-        <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-3">
-          {cats.map((c, i) => {
-            const Icon = CAT_ICON[c.icon];
-            return (
-              <Link prefetch="intent" key={c.slug} to={catHref(c)} viewTransition className="group relative aspect-square rounded-2xl overflow-hidden" {...stagger(i, 40)}>
-                <img src={`/demo/${CAT_IMG[c.slug]}.jpg`} alt="" loading="lazy" className="absolute inset-0 size-full object-cover group-hover:scale-110 transition-transform duration-700" decoding="async" />
-                <span className="absolute inset-0 bg-gradient-to-t from-indigo/90 via-indigo/20 to-transparent group-hover:from-orange/85 transition-colors duration-500" />
-                <Icon className="absolute top-2.5 left-2.5 size-5 text-white/90 -translate-y-1 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition duration-300" />
-                <span className="absolute bottom-2 left-2 right-2 text-white text-xs sm:text-sm font-semibold leading-tight">{c.name}</span>
-              </Link>
-            );
-          })}
-        </div>
-      </Section>
-
-      {d.ads.length > 0 && <div className="container-x mt-10"><AdBanner ads={d.ads} /></div>}
-
-      {d.featured.length > 0 && (
-        <Section title="Mis En Avant" link="/recherche" icon={<Sparkles className="size-5 text-orange" />}>
-          <Carousel label="Articles mis en avant">
-            {d.featured.map((l: any, i: number) => <ListingCard key={l.id} l={l} i={i} className="snap-start shrink-0 w-[44%] sm:w-[30%] lg:w-[19%]" />)}
-          </Carousel>
-        </Section>
-      )}
-
-      <Section title="Nouveautés" link="/recherche?sort=recent">
-        <Carousel label="Nouveautés">
-          {d.recent.map((l: any, i: number) => <ListingCard key={l.id} l={l} i={i} className="snap-start shrink-0 w-[44%] sm:w-[30%] lg:w-[19%]" />)}
-        </Carousel>
-      </Section>
-
-      <section className="container-x mt-14">
-        <div className="rounded-3xl bg-indigo text-white p-6 md:p-10 grid md:grid-cols-4 gap-6 relative overflow-hidden" data-reveal="zoom">
-          <div className="absolute -right-16 -top-16 size-64 rounded-full bg-orange/20 blur-2xl floaty" aria-hidden="true" />
-          {[[d.total, 'Articles En Ligne'], [d.shopCount, 'Boutiques Vérifiées'], [12, 'Catégories'], [0, 'FCFA De Commission']].map(([v, l], i) => (
-            <div key={String(l)} {...stagger(i, 100)}>
-              <p className="font-display text-4xl md:text-5xl font-bold text-orange-50"><CountUp value={Number(v)} /></p>
-              <p className="text-sm text-white/75 mt-1">{l}</p>
+      <div className="container-x py-9 space-y-10">
+        {d.promo.length > 0 && (
+          <section>
+            <BlockTitle icon={Megaphone} title="Campagnes En Cours" to="/recherche?promo=1" />
+            <div className={row5}>
+              {d.promo.map((l: any) => <ListingCard key={l.id} l={l} />)}
+              {d.promo.length < 5 && <Link prefetch="intent" to="/ma-boutique/visibilite" className={`${tile} border-dashed min-h-40`}><Megaphone className="size-6 text-accent" /><b className="font-display text-[15px] text-titre">Votre Campagne Ici</b><small className="text-[13px] text-muted">Vos articles en promotion, dès la page d’accueil.</small></Link>}
             </div>
-          ))}
-        </div>
-      </section>
+          </section>
+        )}
 
-      {d.shops.length > 0 && (
-        <Section title={d.featuredShops ? 'Boutiques À La Une' : 'Boutiques À Découvrir'} link="/boutiques">
-          <Carousel label="Boutiques">
-            {d.shops.map((s: any, i: number) => (
-              <Link prefetch="intent" key={s.id} to={`/b/${s.slug}`} viewTransition className="card overflow-hidden lift snap-start shrink-0 w-[78%] sm:w-[45%] lg:w-[24%]" {...stagger(i)}>
-                <div className="h-32 overflow-hidden"><img src={s.banner || '/demo/artisan_stall.jpg'} alt="" className="h-full w-full object-cover hover:scale-105 transition-transform duration-700" loading="lazy" decoding="async" /></div>
-                <div className="p-4">
-                  <p className="font-display font-semibold text-indigo flex items-center gap-1">{s.name}<BadgeCheck className="size-4 text-turquoise" /></p>
-                  <p className="text-xs text-muted flex items-center gap-1 mt-0.5"><MapPin className="size-3" />{s.quarter} · {s.listings} annonces</p>
-                </div>
+        <section>
+          <BlockTitle icon={LayoutGrid} title="Explorer Par Catégorie" to="/categories" />
+          <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-3">
+            {cats.map((c) => (
+              <Link prefetch="intent" key={c.slug} to={catHref(c)} viewTransition className="group relative aspect-[4/3] rounded-[14px] overflow-hidden bg-[#13204F]" data-reveal="">
+                <img src={`/demo/${CAT_IMG[c.slug]}.jpg`} alt="" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                <span className="absolute inset-0 bg-gradient-to-t from-[#13204F] via-[#13204F]/35 to-transparent" />
+                <span className="absolute bottom-2 inset-x-2 text-center text-white text-[13px] sm:text-sm font-bold leading-tight">{c.name}</span>
               </Link>
             ))}
-          </Carousel>
-        </Section>
-      )}
+          </div>
+        </section>
 
-      <section className="container-x mt-14">
-        <div className="card p-6 md:p-10 grid md:grid-cols-4 gap-6">
-          <h2 className="font-display text-2xl font-bold text-indigo md:col-span-1" data-reveal="left">Comment Ça Marche</h2>
-          {[['Inscrivez-Vous', 'Créez votre compte et faites vérifier votre identité.'], ['Échangez', 'Posez vos questions et commandez dans SM-Chat.'], ['Payez Le Vendeur', 'Réglez directement à la remise : Wave, Orange Money ou espèces.']].map(([t, txt], i) => (
-            <div key={t} {...stagger(i + 1, 120)}>
-              <span className="size-9 rounded-full bg-orange text-white font-display font-bold flex items-center justify-center">{i + 1}</span>
-              <p className="font-semibold text-ink mt-3">{t}</p><p className="text-sm text-muted mt-1">{txt}</p>
-            </div>
-          ))}
+        <section>
+          <BlockTitle icon={Sparkles} title="Nouveautés" to="/recherche" />
+          {d.recent.length ? <div className={row5}>{d.recent.map((l: any) => <ListingCard key={l.id} l={l} />)}</div>
+            : <Empty title="Ce Marché Attend Ses Premiers Vendeurs" text="Aucune annonce pour le moment. Ouvrez la première boutique." action={<Link to="/ma-boutique" className="btn-primary">Ouvrir Ma Boutique</Link>} />}
+        </section>
+
+        {d.ads.length > 0 && <AdBanner ads={d.ads} />}
+
+        {d.quarters.length > 0 && (
+          <section>
+            <BlockTitle icon={MapPin} title="Chercher Par Quartier" />
+            <div className="flex flex-wrap gap-2">{d.quarters.map(([q, n]) => <Link prefetch="intent" key={q} to={`/recherche?quarter=${encodeURIComponent(q)}`} className="tabchip min-h-11">{q}<b>{n}</b></Link>)}</div>
+          </section>
+        )}
+
+        {d.shops.length > 0 && (
+          <section>
+            <BlockTitle icon={Store} title="Boutiques Vérifiées" to="/boutiques" />
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">{d.shops.map((s: any) => <ShopCard key={s.id} s={s} />)}</div>
+          </section>
+        )}
+      </div>
+
+      <section className="bg-sable py-10">
+        <div className="container-x grid md:grid-cols-2 gap-8 items-center">
+          <img src="/demo/bn_telephone.webp" alt="" className="w-full max-h-[380px] object-cover object-[50%_30%] rounded-[14px]" loading="lazy" decoding="async" />
+          <div>
+            <h2 className="font-display text-lg md:text-xl font-extrabold text-titre mb-5">Comment Ça Marche</h2>
+            <ol className="space-y-5">
+              {STEPS.map(([t, txt], i) => <li key={t} className="flex gap-4"><span className="size-11 rounded-xl bg-orange text-white font-display font-extrabold flex items-center justify-center shrink-0">{i + 1}</span><div><h3 className="font-display font-bold text-[15px] text-titre">{t}</h3><p className="text-sm text-muted mt-0.5">{txt}</p></div></li>)}
+            </ol>
+          </div>
         </div>
       </section>
-    </>
-  );
-}
 
-function Section({ title, link, icon, children }: { title: string; link?: string; icon?: React.ReactNode; children: React.ReactNode }) {
-  return (
-    <section className="container-x mt-12">
-      <div className="flex items-center justify-between mb-4" data-reveal="">
-        <h2 className="font-display text-xl md:text-2xl font-bold text-indigo flex items-center gap-2">{icon}{title}</h2>
-        {link && <Link prefetch="intent" to={link} className="text-sm font-semibold text-orange inline-flex items-center group">Tout Voir<ChevronRight className="size-4 group-hover:translate-x-1 transition-transform" /></Link>}
+      <div className="container-x py-10 space-y-10">
+        <section className="card p-5 flex flex-wrap items-center gap-4">
+          <LogoMark className="size-12" />
+          <div className="flex-1 min-w-[200px]"><h2 className="font-display font-bold text-[15px] text-titre">Installer Tsena Market</h2><p className="text-sm text-muted">Ouvrez le marché en un geste depuis votre écran d’accueil.</p></div>
+          <InstallButton className="btn-primary"><Smartphone className="size-4" />Installer</InstallButton>
+          <span className="chip bg-sable-2 text-ink rounded-lg py-2">App Store & Google Play : Bientôt Disponible</span>
+        </section>
+        <section>
+          <BlockTitle icon={Handshake} title="Nos Partenaires" />
+          <div className="defile"><ul>
+            {[0, 1].map((k) => PARTNERS.map(([name, f]) => (
+              <li key={f + k} aria-hidden={k === 1 || undefined}><a href="https://beta.asv-senegal.sn/" target="_blank" rel="noopener" tabIndex={k ? -1 : undefined} className="flex items-center justify-center w-[190px] h-24 bg-white border border-line rounded-[14px] p-3"><img src={`/partenaires/${f}.webp`} alt={name} className="max-h-[70px] max-w-[160px] object-contain" loading="lazy" /></a></li>
+            )))}
+          </ul></div>
+        </section>
       </div>
-      {children}
-    </section>
+    </>
   );
 }

@@ -1,10 +1,10 @@
-// Service worker de Sunu-Market (PWA).
+// Service worker de Tsena Market (PWA).
 // - Pages : toujours depuis le réseau (données à jour, pages privées jamais mises en cache) ;
 //   hors connexion, page « Vous êtes hors ligne ».
 // - Fichiers statiques (code, styles, icônes, photos de démonstration, polices) : cache, puis mise à jour en arrière-plan.
 // - Tout le reste (données des pages, API, images privées) passe directement par le réseau.
-const VERSION = 'v1';
-const STATIC = `sunu-static-${VERSION}`;
+const VERSION = 'v2';
+const STATIC = `tsena-static-${VERSION}`;
 const OFFLINE = '/offline.html';
 const PRECACHE = [OFFLINE, '/favicon.svg', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
 
@@ -15,13 +15,13 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('sunu-') && k !== STATIC).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => /^(tsena|sunu)-/.test(k) && k !== STATIC).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
 
 const isStatic = (url) =>
-  (url.origin === self.location.origin && /^\/(assets|demo|icons)\/|^\/(favicon\.svg|manifest\.webmanifest)$/.test(url.pathname)) ||
+  (url.origin === self.location.origin && /^\/(assets|demo|icons|partenaires)\/|^\/(favicon\.svg|manifest\.webmanifest)$/.test(url.pathname)) ||
   url.origin === 'https://fonts.googleapis.com' ||
   url.origin === 'https://fonts.gstatic.com';
 

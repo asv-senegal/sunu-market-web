@@ -29,10 +29,10 @@ export default function AdminSearch() {
       <form className="md:hidden flex gap-2"><input name="q" defaultValue={q} className="input" placeholder="Rechercher un compte, un ID…" /><button className="btn-indigo"><Search className="size-4" /></button></form>
       {error && <p className="text-sm text-muted">{error}</p>}
       {res && <p className="text-sm text-muted">{total} résultat{total > 1 ? 's' : ''} pour « {q} ». Chaque recherche est inscrite au journal d’audit.</p>}
-      {res && !total && <Empty title="Aucun Résultat" text="Essayez un nom, un numéro, une référence (SM-, SR-, AB-) ou un identifiant." />}
+      {res && !total && <Empty title="Aucun Résultat" text="Essayez un nom, un numéro, une référence (TS-, SR-, AB-) ou un identifiant." />}
       {groups.filter((g) => g[2].length).map(([t, Icon, items, row]) => (
         <section key={t} className="card overflow-hidden" data-reveal="">
-          <h2 className="font-display font-semibold text-ink px-5 pt-4 pb-2 flex items-center gap-2"><Icon className="size-4 text-turquoise" />{t}<span className="chip bg-sable-2 text-ink-2">{items.length}</span></h2>
+          <h2 className="font-display font-semibold text-ink px-5 pt-4 pb-2 flex items-center gap-2"><Icon className="size-4 text-ok" />{t}<span className="chip bg-sable-2 text-ink-2">{items.length}</span></h2>
           <ul className="divide-y divide-line">
             {items.map((x: any) => { const [a, b, to] = row(x); return (
               <li key={x.id}><Link prefetch="intent" to={to} className="block px-5 py-3 hover:bg-sable/60"><p className="text-sm font-semibold">{a}</p><p className="text-xs text-muted">{b}</p></Link></li>

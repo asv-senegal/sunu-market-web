@@ -23,6 +23,17 @@ async function start() {
   const app = express();
   app.disable('x-powered-by');
 
+  // Protections du navigateur : pas d'affichage dans un cadre, pas de type deviné, HTTPS forcé en production
+  app.use((_req, res, next) => {
+    res.set({
+      'Content-Security-Policy': "base-uri 'self'; object-src 'none'; frame-ancestors 'none'",
+      'X-Frame-Options': 'DENY', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin',
+      'Permissions-Policy': 'camera=(self), microphone=(self), geolocation=(), payment=()',
+    });
+    if (production) res.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    next();
+  });
+
   // Le site n'est joignable que par le proxy de l'hébergeur : on lit X-Forwarded-Proto / X-Forwarded-Host.
   app.set('trust proxy', true);
   // Si le proxy n'indique pas le protocole, on considère le HTTPS en production
@@ -59,7 +70,7 @@ async function start() {
 
   // Passenger choisit lui-même le port ; PORT sert aux essais en local
   const port = Number(process.env.PORT) || 3000;
-  app.listen(port, () => console.log(`[sunu-market-web] prêt sur le port ${port}`));
+  app.listen(port, () => console.log(`[tsena-market-web] prêt sur le port ${port}`));
 }
 
 start().catch((err) => {

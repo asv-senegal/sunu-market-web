@@ -7,7 +7,7 @@ import { ago } from '~/lib/format';
 import { Empty } from '~/components/ui';
 import { stagger } from '~/components/motion';
 
-export const meta = () => [{ title: 'Notifications | Sunu-Market' }];
+export const meta = () => [{ title: 'Notifications | Tsena Market' }];
 export async function loader({ request }: any) {
   await requireMe(request, { verified: false });
   const [n, p] = await Promise.all([apiOrThrow(request, '/me/notifications'), apiOrThrow(request, '/me/notification-prefs')]);
@@ -24,9 +24,9 @@ export async function action({ request }: any) {
   return null;
 }
 const KIND_ICON: Record<string, [any, string]> = {
-  order: [ShoppingBag, 'bg-orange-50 text-orange'], message: [MessageCircle, 'bg-indigo-50 text-indigo'], smia: [Sparkles, 'bg-turquoise-50 text-turquoise'],
-  smia_low: [Coins, 'bg-indigo-50 text-indigo'], verification: [ShieldCheck, 'bg-turquoise-50 text-turquoise'], trial: [Gift, 'bg-[#FDF3D7] text-[#8A5A00]'],
-  subscription: [Gift, 'bg-[#FDF3D7] text-[#8A5A00]'], review: [Star, 'bg-turquoise-50 text-turquoise'], report: [Flag, 'bg-red-50 text-red-700'],
+  order: [ShoppingBag, 'bg-orange-50 text-accent'], message: [MessageCircle, 'bg-indigo-50 text-titre'], smia: [Sparkles, 'bg-turquoise-50 text-ok'],
+  smia_low: [Coins, 'bg-indigo-50 text-titre'], verification: [ShieldCheck, 'bg-turquoise-50 text-ok'], trial: [Gift, 'bg-warnf text-warn'],
+  subscription: [Gift, 'bg-warnf text-warn'], review: [Star, 'bg-turquoise-50 text-ok'], report: [Flag, 'bg-errf text-err'],
 };
 
 export default function Notifications() {
@@ -38,7 +38,7 @@ export default function Notifications() {
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-display text-2xl md:text-[28px] font-semibold text-ink animate-fade-up">Notifications</h1>
-        {unread && <Form method="post"><button className="text-[13px] font-semibold text-orange hover:underline">Tout Marquer Comme Lu</button></Form>}
+        {unread && <Form method="post"><button className="text-[13px] font-semibold text-accent hover:underline">Tout Marquer Comme Lu</button></Form>}
       </div>
       <div className="grid lg:grid-cols-[1fr_340px] gap-5 items-start">
         {items.length ? (
@@ -46,11 +46,11 @@ export default function Notifications() {
             {items.map((n: any, i: number) => {
               const [Icon, tone] = KIND_ICON[n.kind] || [Bell, 'bg-sable-2 text-ink-2'];
               const inner = (
-                <div className={`flex gap-3.5 p-4 rounded-2xl transition-colors ${n.read_at ? 'hover:bg-white/60' : 'card'}`}>
+                <div className={`flex gap-3 p-4 rounded-2xl transition-colors ${n.read_at ? 'hover:bg-surf/60' : 'card'}`}>
                   <span className={`size-10 rounded-xl shrink-0 flex items-center justify-center ${tone}`}><Icon className="size-5" /></span>
                   <div className="flex-1 min-w-0"><p className="font-semibold text-sm text-ink">{n.title}</p>{n.body && <p className="text-[13px] text-ink-2 mt-0.5">{n.body}</p>}
-                    <p className="text-[11.5px] text-muted mt-1">{ago(n.created_at)}</p></div>
-                  {!n.read_at && <span className="size-2 rounded-full bg-orange mt-1.5 shrink-0" aria-label="Non lue" />}
+                    <p className="text-[12px] text-muted mt-1">{ago(n.created_at)}</p></div>
+                  {!n.read_at && <span className="size-2 rounded-full bg-orange mt-2 shrink-0" aria-label="Non lue" />}
                 </div>
               );
               return <li key={n.id} {...stagger(i, 40)}>{n.link ? <Link prefetch="intent" to={n.link} className="block rounded-2xl">{inner}</Link> : inner}</li>;
@@ -61,11 +61,11 @@ export default function Notifications() {
           <input type="hidden" name="intent" value="prefs" /><input type="hidden" name="prefs" value={JSON.stringify(prefs)} />
           <h2 className="font-display font-semibold text-ink">Canaux</h2>
           <p className="text-xs text-muted mt-0.5 mb-3">Choisissez comment être prévenu, sujet par sujet.</p>
-          <table className="w-full text-[13.5px]">
-            <thead className="text-[11px] text-muted"><tr><th className="pb-2 text-left align-bottom font-medium">Sujet</th>{CHANNELS.map(([c, l, I]) => <th key={c} className="w-[68px] pb-2 font-medium" title={l}><I className="size-4 mx-auto mb-0.5" aria-hidden />{l}</th>)}</tr></thead>
+          <table className="w-full text-sm">
+            <thead className="text-[12px] text-muted"><tr><th className="pb-2 text-left align-bottom font-medium">Sujet</th>{CHANNELS.map(([c, l, I]) => <th key={c} className="w-[68px] pb-2 font-medium" title={l}><I className="size-4 mx-auto mb-0.5" aria-hidden />{l}</th>)}</tr></thead>
             <tbody className="divide-y divide-line">
               {Object.entries(groups).map(([k, g]: any) => (
-                <tr key={k}><td className="py-2.5 pr-2 text-ink-2">{g.label}</td>
+                <tr key={k}><td className="py-3 pr-2 text-ink-2">{g.label}</td>
                   {CHANNELS.map(([c, l]) => (
                     <td key={c} className="text-center align-middle leading-none">
                       <Toggle on={!!prefs[k][c]} disabled={c === 'app'} label={`${g.label} par ${l}`} onChange={(v) => setPrefs({ ...prefs, [k]: { ...prefs[k], [c]: v } })} />
@@ -73,10 +73,10 @@ export default function Notifications() {
                   ))}
                 </tr>
               ))}
-              <tr><td className="py-2.5 text-muted">E-mail</td><td colSpan={3} className="text-center text-[11px] text-muted">[à confirmer]</td></tr>
+              <tr><td className="py-3 text-muted">E-mail</td><td colSpan={3} className="text-center text-[12px] text-muted">Bientôt Disponible</td></tr>
             </tbody>
           </table>
-          <p className="text-[11.5px] text-muted mt-3">L’application reste toujours active. Envoi WhatsApp : bientôt disponible.</p>
+          <p className="text-[12px] text-muted mt-3">L’application reste toujours active. Envoi WhatsApp : bientôt disponible.</p>
           <button className="btn-indigo btn-sm mt-3">{f.state !== 'idle' ? 'Enregistrement…' : (f.data as any)?.saved ? 'Enregistré' : 'Enregistrer'}</button>
         </f.Form>
       </div>
@@ -90,7 +90,7 @@ export function Toggle({ on, onChange, disabled, label }: { on: boolean; onChang
   return (
     <button type="button" role="switch" aria-checked={on} aria-label={label} disabled={disabled} onClick={() => onChange?.(!on)}
       className={`relative inline-flex w-9 h-5 rounded-full transition-colors ${on ? 'bg-turquoise' : 'bg-line'} ${disabled ? 'opacity-60' : ''}`}>
-      <span className={`absolute top-0.5 size-4 rounded-full bg-white shadow transition-transform ${on ? 'translate-x-[18px]' : 'translate-x-0.5'}`} />
+      <span className={`absolute top-0.5 size-4 rounded-full bg-surf shadow transition-transform ${on ? 'translate-x-[18px]' : 'translate-x-0.5'}`} />
     </button>
   );
 }

@@ -1,4 +1,4 @@
-// Fiche article : Commander ou Écrire Via SM-Chat. Paiement direct au commerçant.
+// Fiche article : Commander ou Écrire Via Tsena Chat. Paiement direct au commerçant.
 import { Form, Link, redirect, useActionData, useLoaderData, useNavigation, data } from 'react-router';
 import { useState } from 'react';
 import { BadgeCheck, MapPin, Star, MessageCircle, ShoppingBag, Flag, Info, Megaphone } from 'lucide-react';
@@ -13,7 +13,7 @@ export async function loader({ request, params }: any) {
 }
 
 export const meta = ({ data: d }: any) => [
-  { title: d ? `${d.l.title} | Sunu-Market` : 'Annonce | Sunu-Market' },
+  { title: d ? `${d.l.title} | Tsena Market` : 'Annonce | Tsena Market' },
   { name: 'description', content: d?.l.description?.slice(0, 150) },
   { property: 'og:image', content: d?.l.photos?.[0] },
 ];
@@ -58,7 +58,7 @@ export default function Listing() {
         <div>
           <div className="relative aspect-[4/5] md:aspect-[5/4] rounded-3xl overflow-hidden bg-sable-dark">
             <img key={photo} src={img(photos[photo])} alt={l.title} className="size-full object-cover animate-[fade-in_.4s_ease-out]" style={photo === 0 ? { viewTransitionName: `photo-${l.id}` } : undefined} loading="eager" fetchPriority="high" decoding="async" />
-            {l.featured && <span className="chip absolute top-3 left-3 bg-indigo text-white"><Megaphone className="size-3" />Mis En Avant</span>}
+            {l.featured && <span className="chip absolute top-3 left-3 bg-indigo text-white"><Megaphone className="size-3" />En Avant</span>}
           </div>
           {photos.length > 1 && (
             <div className="flex gap-2 mt-3">
@@ -75,22 +75,22 @@ export default function Listing() {
           <div>
             <h1 className="font-display text-2xl md:text-3xl font-bold text-ink">{l.title}</h1>
             {l.promo_price_fcfa != null ? (
-              <p className="mt-2 flex items-baseline gap-3 animate-fade-up"><span className="font-display text-3xl font-bold text-orange">{fcfa(l.promo_price_fcfa)}</span><s className="text-muted">{fcfa(l.price_fcfa)}</s><span className="chip bg-orange text-white">Campagne En Cours</span></p>
-            ) : <p className="font-display text-3xl font-bold text-orange mt-2 animate-fade-up">{fcfa(l.price_fcfa)}</p>}
+              <p className="mt-2 flex items-baseline gap-3 animate-fade-up"><span className="font-display text-2xl font-bold text-accent">{fcfa(l.promo_price_fcfa)}</span><s className="text-muted">{fcfa(l.price_fcfa)}</s><span className="chip bg-orange text-white">Campagne En Cours</span></p>
+            ) : <p className="font-display text-2xl font-bold text-accent mt-2 animate-fade-up">{fcfa(l.price_fcfa)}</p>}
             <div className="flex flex-wrap gap-2 mt-3">
-              <span className="chip bg-indigo-50 text-indigo">{CONDITION[l.condition]}</span>
+              <span className="chip bg-indigo-50 text-titre">{CONDITION[l.condition]}</span>
               <span className="chip bg-sable-dark text-ink">{l.stock > 0 ? `${l.stock} en stock` : 'Épuisé'}</span>
-              {l.status !== 'active' && <span className="chip bg-red-50 text-red-700">Annonce {l.status === 'sold' ? 'Vendue' : 'Inactive'}</span>}
+              {l.status !== 'active' && <span className="chip bg-errf text-err">Annonce {l.status === 'sold' ? 'Vendue' : 'Inactive'}</span>}
             </div>
           </div>
 
           <Link prefetch="intent" to={`/b/${l.shop.slug}`} className="card p-4 flex items-center gap-3 hover:shadow-md transition-shadow">
             <span className="size-12 rounded-full bg-indigo text-white flex items-center justify-center font-display font-bold">{l.shop.name[0]}</span>
             <div className="flex-1 min-w-0">
-              <p className="font-semibold text-indigo flex items-center gap-1">{l.shop.name}<BadgeCheck className="size-4 text-turquoise" /></p>
-              <p className="text-xs text-muted flex items-center gap-1"><MapPin className="size-3" />{l.shop.quarter || 'Dakar'} · Membre depuis {dateFr(l.shop.since)}</p>
+              <p className="font-semibold text-titre flex items-center gap-1">{l.shop.name}<BadgeCheck className="size-4 text-ok" /></p>
+              <p className="text-xs text-muted flex items-center gap-1"><MapPin className="size-3" />{l.shop.quarter || 'Sénégal'} · Membre depuis {dateFr(l.shop.since)}</p>
             </div>
-            {rating?.count > 0 && <span className="text-sm font-semibold flex items-center gap-1"><Star className="size-4 fill-orange text-orange" />{rating.avg} ({rating.count})</span>}
+            {rating?.count > 0 && <span className="text-sm font-semibold flex items-center gap-1"><Star className="size-4 fill-accent text-accent" />{rating.avg} ({rating.count})</span>}
           </Link>
 
           {err?.error && <Alert>{err.error}</Alert>}
@@ -100,7 +100,7 @@ export default function Listing() {
           ) : !me ? (
             <div className="grid grid-cols-2 gap-3">
               <Link prefetch="intent" to={`/connexion?suite=/a/${l.id}`} className="btn-primary"><ShoppingBag className="size-4" />Commander</Link>
-              <Link prefetch="intent" to={`/connexion?suite=/a/${l.id}`} className="btn-ghost"><MessageCircle className="size-4" />Écrire Via SM-Chat</Link>
+              <Link prefetch="intent" to={`/connexion?suite=/a/${l.id}`} className="btn-ghost"><MessageCircle className="size-4" />Écrire Via Tsena Chat</Link>
             </div>
           ) : (
             <>
@@ -108,7 +108,7 @@ export default function Listing() {
                 {l.stock > 0 && l.status === 'active'
                   ? <Link prefetch="intent" to={`/a/${l.id}/commander`} viewTransition className="btn-primary press"><ShoppingBag className="size-4" />Commander</Link>
                   : <button className="btn-primary" disabled><ShoppingBag className="size-4" />Indisponible</button>}
-                <button onClick={() => setMode(mode === 'message' ? null : 'message')} className="btn-ghost press"><MessageCircle className="size-4" />Écrire Via SM-Chat</button>
+                <button onClick={() => setMode(mode === 'message' ? null : 'message')} className="btn-ghost press"><MessageCircle className="size-4" />Écrire Via Tsena Chat</button>
               </div>
               {mode === 'message' && (
                 <Form method="post" className="card p-5 space-y-3 animate-slide-down">
@@ -117,14 +117,14 @@ export default function Listing() {
                   <label className="block"><span className="label">Votre Message</span>
                     <textarea name="body" rows={3} required className="input h-auto py-2" defaultValue="Bonjour, cet article est-il toujours disponible ?" />
                   </label>
-                  <button className="btn-indigo w-full" disabled={busy}>Envoyer Dans SM-Chat</button>
+                  <button className="btn-indigo w-full" disabled={busy}>Envoyer Dans Tsena Chat</button>
                 </Form>
               )}
             </>
           )}
 
           <div className="card p-5">
-            <h2 className="font-display font-semibold text-indigo mb-2">Description</h2>
+            <h2 className="font-display font-semibold text-titre mb-2">Description</h2>
             <p className="text-sm text-ink/85 whitespace-pre-line">{l.description || 'Aucune description.'}</p>
             <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
               <div><dt className="text-muted text-xs">Remise</dt><dd>{l.delivery.map((d: string) => DELIVERY[d]).join(', ')}</dd></div>
@@ -134,7 +134,7 @@ export default function Listing() {
             </dl>
           </div>
           {me && !mine && (
-            <Link prefetch="intent" to={`/signaler?type=listing&id=${l.id}`} className="text-xs text-muted inline-flex items-center gap-1 hover:text-red-700"><Flag className="size-3.5" />Signaler Cette Annonce</Link>
+            <Link prefetch="intent" to={`/signaler?type=listing&id=${l.id}`} className="text-xs text-muted inline-flex items-center gap-1 hover:text-err"><Flag className="size-3.5" />Signaler Cette Annonce</Link>
           )}
         </div>
       </div>

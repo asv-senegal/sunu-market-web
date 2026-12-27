@@ -6,7 +6,7 @@ import { api, apiOrThrow } from '~/lib/api.server';
 import { img, REPORT_REASON } from '~/lib/format';
 import { Alert, Seg } from '~/components/ui';
 
-export const handle = { title: 'Annonces Et Boutiques' };
+export const handle = { title: 'Annonces & Boutiques' };
 export async function loader({ request }: any) {
   const url = new URL(request.url);
   const vue = url.searchParams.get('vue') || 'signalees';
@@ -54,8 +54,8 @@ export default function AdminListings() {
           </div>
           {d.stats && (
             <div className="grid sm:grid-cols-3 gap-3 mt-4">
-              {[[Trash2, 'bg-red-50 text-red-700', d.stats.removed_month, 'Annonces retirées ce mois'], [TriangleAlert, 'bg-[#FDF3D7] text-[#8A5A00]', d.stats.warned_month, 'Commerçants avertis ce mois'],
-                [Clock, 'bg-indigo-50 text-indigo', d.stats.avg_hours != null ? `${d.stats.avg_hours} h` : '–', 'Délai moyen de traitement (30 jours)']].map(([I, tone, v, l]: any) => (
+              {[[Trash2, 'bg-errf text-err', d.stats.removed_month, 'Annonces retirées ce mois'], [TriangleAlert, 'bg-warnf text-warn', d.stats.warned_month, 'Commerçants avertis ce mois'],
+                [Clock, 'bg-indigo-50 text-titre', d.stats.avg_hours != null ? `${d.stats.avg_hours} h` : '–', 'Délai moyen de traitement (30 jours)']].map(([I, tone, v, l]: any) => (
                 <div key={l} className="card p-4 flex items-center gap-3" data-reveal=""><span className={`size-11 rounded-xl flex items-center justify-center ${tone}`}><I className="size-5" /></span>
                   <div><p className="font-display text-xl font-semibold text-ink">{v}</p><p className="text-xs text-muted">{l}</p></div></div>
               ))}
@@ -70,9 +70,9 @@ export default function AdminListings() {
             <tbody>
               {d.shops.map((s: any) => (
                 <tr key={s.id}><td data-main=""><Link prefetch="intent" to={`/b/${s.slug}`} className="font-semibold hover:underline">{s.name}</Link><p className="text-xs text-muted">{s.quarter}</p></td><td data-label="Commerçant">{s.owner}</td>
-                  <td data-label="Abonnement">{s.subscription ? `${s.subscription.split(':')[0] === 'trial' ? 'Essai' : 'Annuel'} jusqu’au ${s.subscription.split(':')[1]}` : <span className="text-red-700">Expiré</span>}</td>
+                  <td data-label="Abonnement">{s.subscription ? `${s.subscription.split(':')[0] === 'trial' ? 'Essai' : 'Annuel'} jusqu’au ${s.subscription.split(':')[1]}` : <span className="text-err">Expiré</span>}</td>
                   <td data-label="Annonces" className="num">{s.listings}</td><td data-label="Signalements" className="num">{s.reports}</td>
-                  <td data-act=""><Form method="post" className="flex items-center gap-1.5"><input type="hidden" name="intent" value="shop" /><input type="hidden" name="id" value={s.id} /><input type="hidden" name="status" value={s.status === 'active' ? 'suspended' : 'active'} />
+                  <td data-act=""><Form method="post" className="flex items-center gap-1"><input type="hidden" name="intent" value="shop" /><input type="hidden" name="id" value={s.id} /><input type="hidden" name="status" value={s.status === 'active' ? 'suspended' : 'active'} />
                     <input name="reason" required minLength={3} placeholder="Motif" className="input h-9 w-36 text-[13px]" /><button className={`btn-sm btn ${s.status === 'active' ? 'bg-red-700 text-white' : 'btn-primary'}`}>{s.status === 'active' ? 'Suspendre' : 'Réactiver'}</button></Form></td></tr>
               ))}
             </tbody>
@@ -86,12 +86,12 @@ export default function AdminListings() {
               <p className="font-display font-semibold text-ink mb-2">{c.name} <span className="text-xs text-muted font-normal">{c.subs.length} sous-catégories</span></p>
               <ul className="divide-y divide-sable-dark text-sm">
                 {c.subs.map((s: any) => (
-                  <li key={s.id} className={`py-1.5 flex items-center gap-2 ${s.hidden ? 'opacity-50' : ''}`}>
+                  <li key={s.id} className={`py-2 flex items-center gap-2 ${s.hidden ? 'opacity-50' : ''}`}>
                     <Form method="post" className="flex-1 min-w-0 flex gap-1"><input type="hidden" name="intent" value="rename" /><input type="hidden" name="id" value={s.id} />
                       <input name="name" defaultValue={s.name} className="flex-1 min-w-0 bg-transparent border-b border-transparent focus:border-turquoise outline-none" aria-label="Nom de la sous-catégorie" /></Form>
-                    <span className="text-[11px] text-muted shrink-0">{s.source}</span><span className="text-xs text-muted w-8 text-right">{s.listings}</span>
+                    <span className="text-[12px] text-muted shrink-0">{s.source}</span><span className="text-xs text-muted w-8 text-right">{s.listings}</span>
                     <Form method="post"><input type="hidden" name="intent" value="sub" /><input type="hidden" name="id" value={s.id} /><input type="hidden" name="hidden" value={s.hidden ? '0' : '1'} />
-                      <button className="p-1 text-muted hover:text-indigo" aria-label={s.hidden ? 'Afficher' : 'Masquer'}>{s.hidden ? <Eye className="size-4" /> : <EyeOff className="size-4" />}</button></Form>
+                      <button className="p-1 text-muted hover:text-titre" aria-label={s.hidden ? 'Afficher' : 'Masquer'}>{s.hidden ? <Eye className="size-4" /> : <EyeOff className="size-4" />}</button></Form>
                   </li>
                 ))}
               </ul>
@@ -104,8 +104,8 @@ export default function AdminListings() {
       {d.vue === 'interdits' && (
         <Form method="post" className="card p-5 max-w-xl space-y-3 animate-fade-up">
           <input type="hidden" name="intent" value="prohibited" />
-          <p className="font-display font-semibold text-ink flex items-center gap-2"><Ban className="size-4 text-red-700" />Articles Interdits</p>
-          <p className="text-xs text-muted">Un article par ligne. Cette liste guide la modération humaine et la modération automatique de SM-IA. À faire valider par un juriste.</p>
+          <p className="font-display font-semibold text-ink flex items-center gap-2"><Ban className="size-4 text-err" />Articles Interdits</p>
+          <p className="text-xs text-muted">Un article par ligne. Cette liste guide la modération humaine et la modération automatique de Tsena IA. À faire valider par un juriste.</p>
           <textarea name="items" rows={8} defaultValue={(d.prohibited || []).join('\n')} className="input h-auto py-2" disabled={!d.canEdit} />
           {d.canEdit ? <button className="btn-indigo btn-sm">Enregistrer</button> : <p className="text-xs text-muted">Modification réservée à l’administrateur.</p>}
           {a?.ok && <Alert tone="success">Liste enregistrée.</Alert>}
@@ -115,23 +115,23 @@ export default function AdminListings() {
   );
 }
 
-const STATE: Record<string, [string, string]> = { active: ['En Ligne', 'bg-turquoise-50 text-turquoise'], removed: ['Retirée', 'bg-red-50 text-red-700'], paused: ['En Pause', 'bg-sable-2 text-ink-2'], sold: ['Vendue', 'bg-indigo-50 text-indigo'], draft: ['Brouillon', 'bg-sable-2 text-ink-2'] };
+const STATE: Record<string, [string, string]> = { active: ['En Ligne', 'bg-turquoise-50 text-ok'], removed: ['Retirée', 'bg-errf text-err'], paused: ['En Pause', 'bg-sable-2 text-ink-2'], sold: ['Vendue', 'bg-indigo-50 text-titre'], draft: ['Brouillon', 'bg-sable-2 text-ink-2'] };
 function Row({ l, i }: { l: any; i: number }) {
   const [remove, setRemove] = useState(false);
-  const st = l.open_reports && l.status === 'active' ? ['À Examiner', 'bg-[#FDF3D7] text-[#8A5A00]'] : STATE[l.status] || [l.status, 'bg-sable-2'];
+  const st = l.open_reports && l.status === 'active' ? ['À Examiner', 'bg-warnf text-warn'] : STATE[l.status] || [l.status, 'bg-sable-2'];
   return (
     <tr data-reveal="">
       <td data-main=""><div className="flex items-center gap-3"><img src={img(l.photo)} alt="" className="size-11 shrink-0 rounded-lg object-cover bg-sable-2" loading="lazy" decoding="async" />
-        <div className="min-w-0"><Link prefetch="intent" to={`/a/${l.id}`} className="font-semibold hover:underline line-clamp-2">{l.title}</Link><p className="text-xs text-muted flex items-center gap-1">{l.shop_name}{l.featured && <Megaphone className="size-3 text-indigo" aria-label="Mis en avant" />}</p></div></div></td>
+        <div className="min-w-0"><Link prefetch="intent" to={`/a/${l.id}`} className="font-semibold hover:underline line-clamp-2">{l.title}</Link><p className="text-xs text-muted flex items-center gap-1">{l.shop_name}{l.featured && <Megaphone className="size-3 text-titre" aria-label="Mis en avant" />}</p></div></div></td>
       <td data-label="Catégorie" className="text-muted">{l.category} / {l.sub}</td>
       <td data-label="Motif principal">{l.top_reason ? REPORT_REASON[l.top_reason] || l.top_reason : <span className="text-muted">–</span>}</td>
       <td data-label="Signalements" className="num font-semibold">{l.open_reports || 0}</td>
       <td data-label="État"><span className={`chip ${st[1]}`}>{st[0]}</span></td>
-      <td data-act=""><div className="flex items-center gap-1.5">
+      <td data-act=""><div className="flex items-center gap-1">
         {l.status !== 'removed' && (remove ? (
           <Form method="post" className="flex gap-1"><input type="hidden" name="intent" value="remove" /><input type="hidden" name="id" value={l.id} />
             <input name="reason" required minLength={3} autoFocus placeholder="Motif du retrait" className="input h-9 w-40 text-[13px]" /><button className="btn-sm btn bg-red-700 text-white">Confirmer</button></Form>
-        ) : <button onClick={() => setRemove(true)} className="btn-sm btn border border-red-200 bg-white text-red-700 hover:bg-red-50">Retirer</button>)}
+        ) : <button onClick={() => setRemove(true)} className="btn-sm btn border border-err/40 bg-surf text-err hover:bg-errf">Retirer</button>)}
         {l.report_id && !remove && <Link prefetch="intent" to={`/admin/signalements/${l.report_id}`} className="btn-ghost btn-sm">Classer</Link>}
       </div></td>
     </tr>

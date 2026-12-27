@@ -1,26 +1,55 @@
 @import "tailwindcss";
 
-/* Charte Sunu-Market */
+/* Charte Tsena Market */
 @theme {
+  /* Fonds de marque : le texte posé dessus est blanc */
   --color-indigo: #1B2A6B;
-  --color-indigo-50: #EEF0F8;
-  --color-indigo-100: #DCE0F0;
+  --color-indigo-900: #13204F;
   --color-orange: #C94310;
   --color-orange-dark: #A9370B;
-  --color-orange-50: #FBEBE3;
   --color-turquoise: #0B7F7C;
-  --color-turquoise-50: #DDF1EF;
-  --color-sable: #FFF7EC;
-  --color-sable-dark: #F3E6D2;
-  --color-ink: #1A1F36;
-  --color-muted: #5E6482;
-  --color-indigo-900: #111B47;
-  --color-sable-2: #F7EDDD;
-  --color-line: #EDE3D3;
+  --color-night: #C9CFEB;
+  --color-night-2: #A3ACD6;
+  /* Surfaces et textes : ces couleurs changent en mode sombre */
+  --color-fond: #FFFFFF;
+  --color-surf: #FFFFFF;
+  --color-sable: #FBF4E9;
+  --color-sable-2: #F5ECDD;
+  --color-sable-dark: #E6DDCF;
+  --color-line: #E3DFD8;
   --color-admin: #F6F4F0;
+  --color-ink: #161C3A;
   --color-ink-2: #3C4363;
-  --font-display: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --color-muted: #535A78;
+  --color-titre: #1B2A6B;
+  --color-accent: #C94310;
+  --color-accent-d: #A9370B;
+  --color-ok: #086561;
+  --color-err: #B3261E;
+  --color-errf: #FCECEA;
+  --color-warn: #8A5A00;
+  --color-warnf: #FDF1D2;
+  --color-star: #D98A00;
+  --color-serie: #1B2A6B;
+  --color-indigo-50: #EEF0F8;
+  --color-indigo-100: #DCE0F0;
+  --color-orange-50: #FBEBE3;
+  --color-turquoise-50: #DDF1EF;
+  --font-display: "Montserrat", "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Mode sombre : celui de l'appareil, ou le choix du visiteur (attribut data-theme, voir ThemeButton) */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+:root { color-scheme: light; }
+:root[data-theme=dark] {
+  color-scheme: dark;
+  --color-indigo: #253680; --color-indigo-900: #0A1028;
+  --color-fond: #0E1430; --color-surf: #1A2249; --color-sable: #141B3D; --color-sable-2: #232C59; --color-sable-dark: #323B69;
+  --color-line: #323B69; --color-admin: #0E1430; --color-ink: #F1F2FA; --color-ink-2: #D5DAF0; --color-muted: #B4BAD6;
+  --color-titre: #F6F2E9; --color-accent: #FF9A6E; --color-accent-d: #FFC9B0; --color-ok: #8FE3DA; --color-err: #FFB4AB; --color-errf: #4A2028;
+  --color-warn: #FFD27A; --color-warnf: #42351B; --color-star: #FFC24D; --color-serie: #A9B6FF;
+  --color-indigo-50: #28336B; --color-indigo-100: #334081; --color-orange-50: #4A2620; --color-turquoise-50: #143F4B;
 }
 
 html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
@@ -28,24 +57,26 @@ html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent;
 html { scrollbar-gutter: stable; }
 .overflow-y-auto, .overflow-x-auto { -webkit-overflow-scrolling: touch; }
 button, a, input, [role="option"] { touch-action: manipulation; }
-body { @apply bg-sable text-ink font-sans antialiased; }
+body { @apply bg-fond text-ink font-sans antialiased; }
 /* Aucun défilement horizontal sur téléphone : les décors et animations (glissements, zoom, halos) ne doivent jamais élargir la page.
    « clip » ne crée pas de zone de défilement, l'en-tête collant continue de fonctionner. */
 body { overflow-x: clip; }
-h1, h2, h3, .font-display { font-family: var(--font-display); }
-:focus-visible { outline: 3px solid var(--color-turquoise); outline-offset: 2px; }
+h1, h2, h3, .font-display { font-family: var(--font-display); letter-spacing: -.01em; text-wrap: balance; }
+:focus-visible { outline: 3px solid var(--color-ok); outline-offset: 2px; }
 
-@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 h-11 text-sm font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed; }
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 h-11 text-sm font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed; }
 @utility btn-primary { @apply btn bg-orange text-white hover:bg-orange-dark; }
 @utility btn-indigo { @apply btn bg-indigo text-white hover:bg-indigo/90; }
-@utility btn-ghost { @apply btn border border-sable-dark bg-white text-indigo hover:bg-indigo-50; }
-@utility btn-sm { @apply h-9 px-3 text-xs rounded-lg; }
-@utility card { @apply rounded-2xl bg-white border border-line shadow-[0_1px_2px_rgb(22_28_58/.04),0_6px_18px_-10px_rgb(22_28_58/.12)]; }
-@utility input { @apply w-full h-11 rounded-xl border border-sable-dark bg-white px-3 text-sm placeholder:text-muted/70 focus:border-turquoise focus:outline-none; }
+@utility btn-ghost { @apply btn border border-sable-dark bg-surf text-ink hover:border-titre; }
+@utility btn-sm { @apply h-11 md:h-10 px-3 text-xs rounded-[10px]; }
+@utility card { @apply rounded-[14px] bg-surf border border-line shadow-[0_1px_2px_rgb(22_28_58/.04),0_6px_18px_-10px_rgb(22_28_58/.12)]; }
+@utility input { @apply w-full h-11 rounded-xl border border-[#8D93AB] bg-surf px-3 text-sm placeholder:text-muted/70 focus:border-turquoise focus:outline-none; }
 @utility label { @apply block text-sm font-medium text-ink mb-1; }
-@utility tabchip { @apply inline-flex items-center gap-1.5 h-[34px] px-4 rounded-full text-[13px] font-medium whitespace-nowrap border border-line bg-white text-ink-2 transition-colors hover:border-indigo/30; }
-@utility chip { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold; }
-@utility container-x { @apply mx-auto w-full max-w-[1440px] px-4 md:px-8 xl:px-12; }
+@utility tabchip { @apply inline-flex items-center gap-1 h-11 md:h-9 px-4 rounded-full text-[13px] font-medium whitespace-nowrap border border-line bg-surf text-ink-2 transition-colors hover:border-titre/40; }
+@utility chip { @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold; }
+/* Au doigt : 44 px de haut au moins pour ce qui se touche */
+@media (max-width: 767px), (pointer: coarse) { a.chip, button.chip, input.input { min-height: 44px; } }
+@utility container-x { @apply mx-auto w-full max-w-[1304px] px-4 md:px-8; }
 
 /* ================= Tableaux =================
    <div class="card tbl-box"> <table class="tbl"> : colonnes alignées quand la place le permet ; quand la CARTE est
@@ -56,19 +87,19 @@ h1, h2, h3, .font-display { font-family: var(--font-display); }
      .num        montants et nombres, à droite       .tbl-wide  tableau à nombreuses colonnes (bascule plus tôt)
      .tbl-tight  tableau court dans une colonne étroite (bascule plus tard) */
 .tbl-box { container: tbl / inline-size; }
-.tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; line-height: 1.45; }
-.tbl th { padding: 11px 14px; background: var(--color-sable); color: var(--color-muted); font-size: 12px; font-weight: 500; text-align: left; white-space: nowrap; }
-.tbl td { padding: 13px 14px; vertical-align: middle; border-top: 1px solid var(--color-line); }
+.tbl { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 1.45; }
+.tbl th { padding: 12px 16px; background: var(--color-sable); color: var(--color-muted); font-size: 12px; font-weight: 500; text-align: left; white-space: nowrap; }
+.tbl td { padding: 12px 16px; vertical-align: middle; border-top: 1px solid var(--color-line); }
 .tbl th:first-child, .tbl td:first-child { padding-left: 20px; }
 .tbl th:last-child, .tbl td:last-child { padding-right: 20px; }
 .tbl th:first-child { border-top-left-radius: 15px; } .tbl th:last-child { border-top-right-radius: 15px; }
-.tbl tbody tr { transition: background-color .15s; } .tbl tbody tr:hover { background: rgb(255 247 236 / .6); }
+.tbl tbody tr { transition: background-color .15s; } .tbl tbody tr:hover { background: var(--color-sable); }
 .tbl .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .tbl .mid { text-align: center; }
 .tbl .chip { white-space: nowrap; }
 .tbl td[data-act] > * { justify-content: flex-end; }
 .tbl td[colspan] { padding: 28px 20px; text-align: center; color: var(--color-muted); }
-.tbl-tight th, .tbl-tight td { padding-left: 9px; padding-right: 9px; }
+.tbl-tight th, .tbl-tight td { padding-left: 8px; padding-right: 8px; }
 @container tbl (max-width: 539px) { .tbl-tight { @apply tbl-stack; } }
 @container tbl (max-width: 679px) { .tbl:not(.tbl-tight) { @apply tbl-stack; } }
 @container tbl (max-width: 899px) { .tbl-wide { @apply tbl-stack; } }
@@ -76,24 +107,21 @@ h1, h2, h3, .font-display { font-family: var(--font-display); }
   display: block;
   & thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   & tbody { display: block; }
-  & tbody tr { display: flex; flex-direction: column; padding: 14px 16px; }
+  & tbody tr { display: flex; flex-direction: column; padding: 16px; }
   & tbody tr + tr { border-top: 1px solid var(--color-line); }
-  & tbody td, & tbody td:first-child, & tbody td:last-child { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 5px 0; border: 0; text-align: right; min-width: 0; overflow-wrap: anywhere; }
-  & tbody td::before { content: attr(data-label); flex-shrink: 0; color: var(--color-muted); font-size: 12.5px; font-weight: 400; font-family: var(--font-sans); text-align: left; }
+  & tbody td, & tbody td:first-child, & tbody td:last-child { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 4px 0; border: 0; text-align: right; min-width: 0; overflow-wrap: anywhere; }
+  & tbody td::before { content: attr(data-label); flex-shrink: 0; color: var(--color-muted); font-size: 12px; font-weight: 400; font-family: var(--font-sans); text-align: left; }
   & tbody td[data-main] { order: -1; display: block; padding: 0 0 8px; text-align: left; }
   & tbody td[data-wide] { display: block; text-align: left; }
   & tbody td[data-wide]::before { display: block; margin-bottom: 2px; }
   & tbody td[data-main]::before, & tbody td[data-act]::before, & tbody td[colspan]::before { content: none; }
-  & tbody td[data-act] { order: 9; padding-top: 10px; justify-content: flex-start; }
+  & tbody td[data-act] { order: 9; padding-top: 8px; justify-content: flex-start; }
   & tbody td[data-act] > * { flex: 1; justify-content: flex-start; flex-wrap: wrap; }
   & tbody td[data-act]:empty, & tbody td[data-hide] { display: none; }
   & tbody td[colspan] { display: block; padding: 16px 0; text-align: center; }
 }
 
-/* 5 lignes (4 avis + la première répétée) : chaque pas vaut 20 % de la liste, quelle que soit la hauteur d'une ligne */
-@keyframes ticker { 0%, 18% { transform: translateY(0); } 25%, 43% { transform: translateY(-20%); } 50%, 68% { transform: translateY(-40%); } 75%, 93% { transform: translateY(-60%); } 100% { transform: translateY(-80%); } }
-
-/* ================= Animations Sunu-Market =================
+/* ================= Animations Tsena Market =================
    Légères (CSS + IntersectionObserver), désactivées si l'utilisateur préfère réduire les animations. */
 @keyframes fade-up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
@@ -158,7 +186,7 @@ button[aria-busy="true"]::before { content: ""; width: 1em; height: 1em; flex-sh
 .kenburns { animation: kenburns 9s ease-out both; }
 .live-dot { animation: pulse-ring 1.6s infinite; }
 .floaty { animation: float 4s ease-in-out infinite; }
-.skeleton { background: linear-gradient(90deg, var(--color-sable-dark) 25%, #fff 50%, var(--color-sable-dark) 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; }
+.skeleton { background: linear-gradient(90deg, var(--color-sable-dark) 25%, var(--color-surf) 50%, var(--color-sable-dark) 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; }
 .nav-progress { transform-origin: left; animation: progress 2.5s ease-out forwards; }
 .lift { transition: transform .25s ease, box-shadow .25s ease; }
 .lift:hover { transform: translateY(-4px); box-shadow: 0 14px 30px -12px rgb(27 42 107 / .25); }
@@ -176,3 +204,28 @@ button[aria-busy="true"]::before { content: ""; width: 1em; height: 1em; flex-sh
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
   .reveal-on [data-reveal]:not([data-shown]), .js [data-reveal] { opacity: 1; animation: none !important; }
 }
+
+/* ================= Signature : l'auvent du marché ================= */
+.auvent { --c: var(--color-orange); --b: #fff; --p: 34px; height: var(--p);
+  background: repeating-linear-gradient(90deg, var(--c) 0 var(--p), var(--b) var(--p) calc(2 * var(--p)));
+  mask: linear-gradient(#000 0 0) top / 100% calc(var(--p) / 2) no-repeat, radial-gradient(circle at calc(var(--p) / 2) 0, #000 calc(var(--p) / 2 - .5px), transparent calc(var(--p) / 2)) 0 calc(var(--p) / 2) / var(--p) calc(var(--p) / 2) repeat-x; }
+.auvent-fin { --p: 20px; }
+.card .auvent, .auvent-doux { --b: color-mix(in srgb, var(--c) 16%, #fff); }
+
+/* Axes des courbes : le dessin rétrécit sur téléphone, le texte garde une taille lisible */
+.chart-axis { font-size: 12px; }
+@media (max-width: 767px) { .chart-axis { font-size: 22px; } }
+
+/* Bannière d'une page : photo pleine largeur, texte sur le bleu nuit */
+.ban { position: relative; isolation: isolate; overflow: hidden; background: #13204F; color: #fff; }
+.ban > img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.ban::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(13 22 58 / .94) 0, rgb(13 22 58 / .8) 42%, rgb(13 22 58 / .15) 80%); }
+.ban .auvent { position: absolute; inset: 0 0 auto; }
+@media (max-width: 700px) { .ban::before { background: linear-gradient(0deg, rgb(13 22 58 / .95) 0, rgb(13 22 58 / .82) 58%, rgb(13 22 58 / .35) 100%); } }
+
+/* Logos des partenaires : défilement lent, arrêté au survol et au clavier */
+.defile { overflow: hidden; }
+.defile ul { display: flex; gap: 20px; width: max-content; animation: defile 34s linear infinite; }
+.defile:hover ul, .defile:focus-within ul { animation-play-state: paused; }
+@keyframes defile { to { transform: translateX(calc(-50% - 10px)); } }
+@media (prefers-reduced-motion: reduce) { .defile { overflow-x: auto; } .defile ul { animation: none !important; } }

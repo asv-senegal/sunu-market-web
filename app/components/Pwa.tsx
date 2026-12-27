@@ -8,8 +8,8 @@ declare global { interface Window { __bip?: BIPEvent | null } }
 // Script placé dans <head> : l'événement d'installation peut arriver avant que React ne démarre.
 export const PWA_HEAD_SCRIPT = `
 window.__bip=null;
-addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e;dispatchEvent(new Event('sunu:bip'));});
-addEventListener('appinstalled',function(){window.__bip=null;dispatchEvent(new Event('sunu:installed'));});
+addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e;dispatchEvent(new Event('tsena:bip'));});
+addEventListener('appinstalled',function(){window.__bip=null;dispatchEvent(new Event('tsena:installed'));});
 `;
 
 export function useServiceWorker() {
@@ -40,16 +40,16 @@ export function InstallPrompt() {
     };
     const onBip = () => setMode('native');
     const onInstalled = () => { setOpen(false); setMode(null); };
-    window.addEventListener('sunu:bip', onBip);
-    window.addEventListener('sunu:installed', onInstalled);
+    window.addEventListener('tsena:bip', onBip);
+    window.addEventListener('tsena:installed', onInstalled);
     // Après l'écran d'accueil ; Chrome peut annoncer l'installation un peu plus tard, on lui laisse 4 s
     const afterSplash = () => { decide(); setOpen(true); timer = setTimeout(decide, 4000); };
     if (document.documentElement.classList.contains('splash-done')) afterSplash();
-    else window.addEventListener('sunu:splash-done', afterSplash, { once: true });
+    else window.addEventListener('tsena:splash-done', afterSplash, { once: true });
     return () => {
-      window.removeEventListener('sunu:bip', onBip);
-      window.removeEventListener('sunu:installed', onInstalled);
-      window.removeEventListener('sunu:splash-done', afterSplash);
+      window.removeEventListener('tsena:bip', onBip);
+      window.removeEventListener('tsena:installed', onInstalled);
+      window.removeEventListener('tsena:splash-done', afterSplash);
       clearTimeout(timer);
     };
   }, []);
@@ -75,14 +75,14 @@ export function InstallPrompt() {
   return (
     <div className="fixed z-[80] inset-x-3 bottom-20 md:bottom-6 md:left-auto md:right-6 md:w-[380px] animate-[install-in_.35s_cubic-bezier(.2,.8,.2,1)_both]"
       role="dialog" aria-modal="false" aria-labelledby="install-title">
-      <div className="rounded-2xl bg-white shadow-2xl border border-sable-dark p-4">
+      <div className="rounded-2xl bg-surf shadow-2xl border border-sable-dark p-4">
         <div className="flex items-start gap-3">
           <img src="/icons/icon-192.png" alt="" className="size-12 rounded-xl shrink-0" loading="eager" decoding="async" />
           <div className="min-w-0 flex-1">
-            <p id="install-title" className="font-display font-semibold text-indigo">Installer Sunu-Market</p>
+            <p id="install-title" className="font-display font-semibold text-titre">Installer Tsena Market</p>
             <p className="text-sm text-muted mt-0.5">Ouvrez la boutique en un geste depuis votre écran d’accueil, plein écran et plus rapide.</p>
           </div>
-          <button type="button" onClick={() => setOpen(false)} className="-mr-1 -mt-1 p-1.5 rounded-full text-muted hover:bg-sable" aria-label="Fermer"><X className="size-4" /></button>
+          <button type="button" onClick={() => setOpen(false)} className="-mr-1 -mt-1 p-2 rounded-full text-muted hover:bg-sable" aria-label="Fermer"><X className="size-4" /></button>
         </div>
         {mode === 'native' && (
           <div className="mt-4 flex gap-2">
@@ -92,8 +92,8 @@ export function InstallPrompt() {
         )}
         {mode === 'ios' && (
           <ol className="mt-3 space-y-2 text-sm text-ink">
-            <li className="flex items-center gap-2"><span className="size-6 rounded-full bg-indigo-50 text-indigo text-xs font-bold flex items-center justify-center">1</span>Touchez <Share className="size-4 text-indigo" aria-label="Partager" /> en bas de Safari</li>
-            <li className="flex items-center gap-2"><span className="size-6 rounded-full bg-indigo-50 text-indigo text-xs font-bold flex items-center justify-center">2</span>Choisissez <SquarePlus className="size-4 text-indigo" /> « Sur l’écran d’accueil »</li>
+            <li className="flex items-center gap-2"><span className="size-6 rounded-full bg-indigo-50 text-titre text-xs font-bold flex items-center justify-center">1</span>Touchez <Share className="size-4 text-titre" aria-label="Partager" /> en bas de Safari</li>
+            <li className="flex items-center gap-2"><span className="size-6 rounded-full bg-indigo-50 text-titre text-xs font-bold flex items-center justify-center">2</span>Choisissez <SquarePlus className="size-4 text-titre" /> « Sur l’écran d’accueil »</li>
           </ol>
         )}
         {mode === 'mac' && (
@@ -102,4 +102,15 @@ export function InstallPrompt() {
       </div>
     </div>
   );
+}
+
+// Bouton de la page d'accueil : rouvre la fenêtre du navigateur, ou explique le geste à faire
+export function InstallButton({ className = 'btn-primary', children }: { className?: string; children: React.ReactNode }) {
+  const [help, setHelp] = useState('');
+  const click = async () => {
+    const e = window.__bip;
+    if (e) { await e.prompt(); await e.userChoice.catch(() => null); window.__bip = null; return; }
+    setHelp(isStandalone() ? 'Tsena Market est déjà installé.' : isIOS() ? 'Dans Safari, touchez Partager puis « Sur l’écran d’accueil ».' : 'Ouvrez le menu de votre navigateur, puis choisissez « Installer l’application ».');
+  };
+  return <span className="inline-flex flex-col gap-1 max-w-full"><button type="button" onClick={click} className={className}>{children}</button>{help && <span role="status" className="text-[13px] text-muted max-w-[260px]">{help}</span>}</span>;
 }

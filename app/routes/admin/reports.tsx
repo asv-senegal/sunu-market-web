@@ -27,11 +27,11 @@ export default function Reports() {
               <Link prefetch="intent" key={r.id} to={`/admin/signalements/${r.id}`} viewTransition className="card p-4 flex flex-wrap items-center gap-3 lift" data-reveal="" style={{ '--d': `${Math.min(i, 8) * 40}ms` } as React.CSSProperties}>
                 <div className="flex-1 min-w-[220px]">
                   <p className="font-semibold">{r.ref} · {REPORT_REASON[r.reason]}</p>
-                  <p className="text-xs text-muted flex items-center gap-1">{!r.reporter_id && <Sparkles className="size-3 text-turquoise" />}{r.reporter_name} → {r.reported_name || '—'} · {dateFr(r.created_at)}</p>
+                  <p className="text-xs text-muted flex items-center gap-1">{!r.reporter_id && <Sparkles className="size-3 text-ok" />}{r.reporter_name} → {r.reported_name || '—'} · {dateFr(r.created_at)}</p>
                 </div>
                 {r.status === 'open'
-                  ? <span className={`chip ${h < 12 ? 'bg-red-50 text-red-700' : 'bg-orange-50 text-orange-dark'}`}><Clock className="size-3" />{h > 0 ? `${h} h restantes` : 'Délai dépassé'}</span>
-                  : <span className="chip bg-turquoise-50 text-turquoise">{DEC[r.decision]}</span>}
+                  ? <span className={`chip ${h < 12 ? 'bg-errf text-err' : 'bg-orange-50 text-accent-d'}`}><Clock className="size-3" />{h > 0 ? `${h} h restantes` : 'Délai dépassé'}</span>
+                  : <span className="chip bg-turquoise-50 text-ok">{DEC[r.decision]}</span>}
               </Link>
             );
           })}

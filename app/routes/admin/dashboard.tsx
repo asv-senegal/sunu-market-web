@@ -8,7 +8,7 @@ import { CountUp, stagger } from '~/components/motion';
 
 export const handle = { title: 'Tableau De Bord' };
 export const loader = ({ request }: any) => apiOrThrow(request, '/admin/stats');
-const SRC: Record<string, [string, string]> = { subscription: ['Abonnements', '#1B2A6B'], featured: ['Mise En Avant', '#C94310'], campaign: ['Campagnes', '#0B7F7C'], ad: ['Publicité', '#E8A317'], credits: ['Commissions SM-IA', '#8A90A8'] };
+const SRC: Record<string, [string, string]> = { subscription: ['Abonnements', 'var(--color-serie)'], featured: ['Mise En Avant', 'var(--color-accent)'], campaign: ['Campagnes', 'var(--color-ok)'], ad: ['Publicité', 'var(--color-star)'], credits: ['Commissions Tsena IA', 'var(--color-muted)'] };
 const MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 
 // Montant lisible : en millions à partir de 1 M FCFA, sinon le montant exact (2 500 FCFA, et non « 0,00 M »)
@@ -27,25 +27,25 @@ export default function AdminDashboard() {
   const pendingH = k.oldest_verification ? Math.round((Date.now() - new Date(k.oldest_verification).getTime()) / 36e5) : 0;
   const aiUp = k.ai_cost_prev ? Math.round(((k.ai_cost_week - k.ai_cost_prev) / k.ai_cost_prev) * 100) : null;
   const alerts = [
-    urgent && { icon: Flag, tone: 'bg-red-50 text-red-700', t: `Signalement ${urgent.ref}${k.late_reports ? ' en retard' : ''}`, sub: `${REPORT_REASON[urgent.reason] || urgent.reason}, ${urgent.n} signalement${urgent.n > 1 ? 's' : ''} sur cet objet`, to: `/admin/signalements/${urgent.id}`, cta: 'Traiter' },
-    k.pending_verifications > 0 && { icon: ScanFace, tone: 'bg-orange-50 text-orange', t: `${k.pending_verifications} vérification${k.pending_verifications > 1 ? 's' : ''} en attente`, sub: `Plus ancienne : ${pendingH} h, objectif 24 h [à confirmer]`, to: '/admin/verifications', cta: 'Ouvrir' },
-    k.pending_payments > 0 && { icon: Wallet, tone: 'bg-indigo-50 text-indigo', t: `${k.pending_payments} paiement${k.pending_payments > 1 ? 's' : ''} à vérifier`, sub: 'Références déclarées par les commerçants', to: '/admin/revenus?statut=pending', cta: 'Vérifier' },
-    k.trials_ending > 0 && { icon: Gift, tone: 'bg-[#FDF3D7] text-[#8A5A00]', t: `${k.trials_ending} essai${k.trials_ending > 1 ? 's' : ''} finissent cette semaine`, sub: 'Relance SMS des commerçants [à confirmer]', to: '/admin/annonces?vue=boutiques', cta: 'Voir' },
-    aiUp != null && aiUp > 15 && { icon: Coins, tone: 'bg-indigo-50 text-indigo', t: 'Coût API SM-IA en hausse', sub: `+${aiUp} % sur 7 jours, marge à surveiller`, to: '/admin/sm-ia', cta: 'Analyser' },
+    urgent && { icon: Flag, tone: 'bg-errf text-err', t: `Signalement ${urgent.ref}${k.late_reports ? ' en retard' : ''}`, sub: `${REPORT_REASON[urgent.reason] || urgent.reason}, ${urgent.n} signalement${urgent.n > 1 ? 's' : ''} sur cet objet`, to: `/admin/signalements/${urgent.id}`, cta: 'Traiter' },
+    k.pending_verifications > 0 && { icon: ScanFace, tone: 'bg-orange-50 text-accent', t: `${k.pending_verifications} vérification${k.pending_verifications > 1 ? 's' : ''} en attente`, sub: `Plus ancienne : ${pendingH} h`, to: '/admin/verifications', cta: 'Ouvrir' },
+    k.pending_payments > 0 && { icon: Wallet, tone: 'bg-indigo-50 text-titre', t: `${k.pending_payments} paiement${k.pending_payments > 1 ? 's' : ''} à vérifier`, sub: 'Références déclarées par les commerçants', to: '/admin/revenus?statut=pending', cta: 'Vérifier' },
+    k.trials_ending > 0 && { icon: Gift, tone: 'bg-warnf text-warn', t: `${k.trials_ending} essai${k.trials_ending > 1 ? 's' : ''} finissent cette semaine`, sub: 'Commerçants à relancer', to: '/admin/annonces?vue=boutiques', cta: 'Voir' },
+    aiUp != null && aiUp > 15 && { icon: Coins, tone: 'bg-indigo-50 text-titre', t: 'Coût API Tsena IA en hausse', sub: `+${aiUp} % sur 7 jours, marge à surveiller`, to: '/admin/tsena-ia', cta: 'Analyser' },
   ].filter(Boolean) as any[];
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="animate-fade-up"><h2 className="font-display text-2xl md:text-[26px] font-semibold text-ink">Vue D’Ensemble</h2>
-          <p className="text-[13px] text-muted">{new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' }).format(new Date()).replace(/^./, (c) => c.toUpperCase())}. Sunu-Market encaisse uniquement ses services, jamais les ventes entre membres.</p></div>
-        <a href="/exports/rapport.csv" className="btn-indigo h-10"><Download className="size-4" />Exporter Le Rapport</a>
+        <div className="animate-fade-up"><h2 className="font-display text-2xl md:text-[28px] font-semibold text-ink">Vue D’Ensemble</h2>
+          <p className="text-[13px] text-muted">{new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' }).format(new Date()).replace(/^./, (c) => c.toUpperCase())}. Tsena Market encaisse uniquement ses services, jamais les ventes entre membres.</p></div>
+        <a href="/exports/rapport.csv" className="btn-indigo h-11 md:h-10"><Download className="size-4" />Exporter Le Rapport</a>
       </div>
       <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
-        <Kpi i={0} to="/admin/revenus" icon={Wallet} tone="bg-orange-50 text-orange" label="Revenus du mois" value={<>{money(k.revenue_month).value}<span className="text-[13px] font-medium text-muted ml-1">{money(k.revenue_month).unit}</span></>} foot={<Delta now={k.revenue_month} before={k.revenue_prev} />} spark={revenue.months.map((m: any) => m.total)} />
-        <Kpi i={1} icon={BadgeCheck} tone="bg-turquoise-50 text-turquoise" label="Comptes vérifiés" value={<CountUp value={k.verified_users} />} foot={<span className="chip bg-turquoise-50 text-turquoise">↑ +{k.verified_30d}</span>} spark={signups.map((x: any) => x.n)} />
-        <Kpi i={2} icon={CreditCard} tone="bg-indigo-50 text-indigo" label="Abonnés actifs" value={<CountUp value={k.paying_shops} />} foot={<span className="text-[11.5px] text-muted">{k.trial_shops} en essai de 14 jours</span>} />
-        <Kpi i={3} to="/admin/verifications" icon={ScanFace} tone="bg-[#FDF3D7] text-[#8A5A00]" label="Vérifications en attente" value={<CountUp value={k.pending_verifications} />} foot={<span className="text-[11.5px] text-muted">{k.pending_verifications ? `plus ancienne : ${pendingH} h` : 'File vide'}</span>} />
-        <Kpi i={4} to="/admin/signalements" icon={Flag} tone="bg-red-50 text-red-700" label="Signalements ouverts" value={<CountUp value={k.open_reports} />} foot={<span className="text-[11.5px] text-muted">{k.late_reports ? `${k.late_reports} en retard` : 'Aucun retard'}</span>} />
+        <Kpi i={0} to="/admin/revenus" icon={Wallet} tone="bg-orange-50 text-accent" label="Revenus du mois" value={<>{money(k.revenue_month).value}<span className="text-[13px] font-medium text-muted ml-1">{money(k.revenue_month).unit}</span></>} foot={<Delta now={k.revenue_month} before={k.revenue_prev} />} spark={revenue.months.map((m: any) => m.total)} />
+        <Kpi i={1} icon={BadgeCheck} tone="bg-turquoise-50 text-ok" label="Comptes vérifiés" value={<CountUp value={k.verified_users} />} foot={<span className="chip bg-turquoise-50 text-ok">↑ +{k.verified_30d}</span>} spark={signups.map((x: any) => x.n)} />
+        <Kpi i={2} icon={CreditCard} tone="bg-indigo-50 text-titre" label="Abonnés actifs" value={<CountUp value={k.paying_shops} />} foot={<span className="text-[12px] text-muted">{k.trial_shops} en essai de 14 jours</span>} />
+        <Kpi i={3} to="/admin/verifications" icon={ScanFace} tone="bg-warnf text-warn" label="Vérifications en attente" value={<CountUp value={k.pending_verifications} />} foot={<span className="text-[12px] text-muted">{k.pending_verifications ? `plus ancienne : ${pendingH} h` : 'File vide'}</span>} />
+        <Kpi i={4} to="/admin/signalements" icon={Flag} tone="bg-errf text-err" label="Signalements ouverts" value={<CountUp value={k.open_reports} />} foot={<span className="text-[12px] text-muted">{k.late_reports ? `${k.late_reports} en retard` : 'Aucun retard'}</span>} />
       </div>
       <div className="grid xl:grid-cols-[1.5fr_1fr] gap-4">
         <div className="card p-5" data-reveal="">
@@ -53,13 +53,13 @@ export default function AdminDashboard() {
           <Bars values={revenue.months.map((m: any) => m.total)} labels={revenue.months.map((m: any) => MONTHS[Number(m.month.slice(5)) - 1])} label="Revenus de la plateforme sur 6 mois" height={200} />
         </div>
         <div className="card p-5" data-reveal="right">
-          <div className="flex justify-between items-center mb-2"><h3 className="font-display font-semibold text-ink">Alertes Prioritaires</h3><span className="chip bg-red-50 text-red-700">{alerts.length}</span></div>
+          <div className="flex justify-between items-center mb-2"><h3 className="font-display font-semibold text-ink">Alertes Prioritaires</h3><span className="chip bg-errf text-err">{alerts.length}</span></div>
           {alerts.length ? (
             <ul className="divide-y divide-line">
               {alerts.map((x, i) => (
-                <li key={i} className="flex items-center gap-3 py-2.5">
+                <li key={i} className="flex items-center gap-3 py-3">
                   <span className={`size-9 rounded-xl flex items-center justify-center shrink-0 ${x.tone}`}><x.icon className="size-[18px]" /></span>
-                  <div className="flex-1 min-w-0"><p className="text-[13.5px] font-semibold text-ink">{x.t}</p><p className="text-[11.5px] text-muted">{x.sub}</p></div>
+                  <div className="flex-1 min-w-0"><p className="text-sm font-semibold text-ink">{x.t}</p><p className="text-[12px] text-muted">{x.sub}</p></div>
                   <Link prefetch="intent" to={x.to} className="btn-ghost btn-sm">{x.cta}</Link>
                 </li>
               ))}
