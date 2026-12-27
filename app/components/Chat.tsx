@@ -55,8 +55,8 @@ export function Chat() {
   return (
     <div data-chat className="fixed z-[45] right-4 bottom-[84px] md:right-6 md:bottom-6 print:hidden">
       {ouvert && (
-        <section role="dialog" aria-label={tr('Aide Tsena Market')} className="absolute right-0 bottom-[72px] w-[min(360px,calc(100vw-32px))] h-[min(520px,calc(100dvh-190px))] card shadow-2xl flex flex-col overflow-hidden animate-[dropdown_.18s_ease-out]">
-          <header className="bg-[#1B2A6B] text-white p-3 flex items-center gap-3"><img src="/photos/conseillere.webp" alt="" width={44} height={44} className="size-11 rounded-full object-cover" /><div className="flex-1"><b className="block text-[15px]">{tr('Aide Tsena Market')}</b><span className="text-xs">{tr('Réponses de l’équipe, tout de suite')}</span></div>
+        <section role="dialog" aria-label={tr('Tsena Assistant')} className="absolute right-0 bottom-[72px] w-[min(360px,calc(100vw-32px))] h-[min(520px,calc(100dvh-190px))] card shadow-2xl flex flex-col overflow-hidden animate-[dropdown_.18s_ease-out]">
+          <header className="bg-[#1B2A6B] text-white p-3 flex items-center gap-3"><img src="/photos/conseillere.webp" alt="" width={44} height={44} className="size-11 rounded-full object-cover" /><div className="flex-1"><b className="block text-[15px]">{tr('Tsena Assistant')}</b><span className="text-xs">{tr('Réponses de l’équipe, tout de suite')}</span></div>
             <button type="button" onClick={() => setOuvert(false)} aria-label={tr('Fermer l’aide')} className="size-11 rounded-full hover:bg-white/10 flex items-center justify-center"><X className="size-5" /></button></header>
           <div className="flex-1 overflow-y-auto overscroll-contain bg-sable p-3 space-y-3 text-sm" aria-live="polite">
             <p className="bg-surf rounded-lg p-3 mr-8">{tr('Bonjour, bienvenue sur Tsena Market. Que cherchez-vous ?')}</p>

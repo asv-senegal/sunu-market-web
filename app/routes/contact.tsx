@@ -25,10 +25,10 @@ export default function Contact() {
       <Banner img="bn_lagos" pos="50% 22%" title={tr('Contact')} text={tr('Écrivez-nous ou appelez-nous : une personne de l’équipe vous répond.')} />
       <section className="container-x py-10 space-y-8">
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
-          <a href={CONTACT.whatsapp} target="_blank" rel="noopener" className={carte}><MessageCircle className={ico} /><b className={b}>{tr('WhatsApp')}</b><span>{CONTACT.tel}</span></a>
-          <div className={carte}><Phone className={ico} /><b className={b}>{tr('Téléphone')}</b><a href={CONTACT.telHref} className="hover:underline">{CONTACT.tel}</a><a href={CONTACT.tel2Href} className="hover:underline">{CONTACT.tel2}</a></div>
+          <a href={CONTACT.whatsapp} target="_blank" rel="noopener" className={carte}><MessageCircle className={ico} /><b className={b}>{tr('WhatsApp')}</b><span className="whitespace-nowrap">{CONTACT.whatsappTel}</span></a>
+          <a href={CONTACT.telHref} className={carte}><Phone className={ico} /><b className={b}>{tr('Téléphone')}</b><span className="whitespace-nowrap">{CONTACT.tel}</span></a>
           <a href={`mailto:${CONTACT.mail}`} className={carte}><Mail className={ico} /><b className={b}>{tr('Courriel')}</b><span className="break-all">{CONTACT.mail}</span></a>
-          <div className={carte}><MapPin className={ico} /><b className={b}>{tr('Adresse')}</b><span>{CONTACT.adresse}</span></div>
+          <div className={carte}><MapPin className={ico} /><b className={b}>{tr('Adresse')}</b><span className="whitespace-nowrap">{CONTACT.adresse}</span></div>
         </div>
         <div className="grid lg:grid-cols-[1.3fr_1fr] gap-6 items-start">
           <div className="card p-5 md:p-6 space-y-4">

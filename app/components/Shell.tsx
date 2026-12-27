@@ -236,7 +236,7 @@ const FOOT: [string, [string, string][]][] = [
   ['Nos Applications', [['Baobab', 'https://app.asv-senegal.sn/'], ['Kora Visio', 'https://kora.asv-senegal.sn/'], ['Self Travel', 'https://selftravel.asv-senegal.sn/'], ['Mboa Food', 'https://mboafood.asv-senegal.sn/'], ['Nzela Maps', 'https://nzela.asv-senegal.sn/'], ['Ikaya House', ASV]]],
   ['African Silicon Valley', [['Équipe', `${ASV}equipe`], ['Baobab', ASV], ['Start-Up', `${ASV}startups`], ['Incubation', `${ASV}incubation`], ['TontFunding', `${ASV}offre/tontfunding`], ['1000 Femmes IA', 'https://1000femmes.asv-senegal.sn/fr']]],
 ];
-export const CONTACT = { tel: '+221 78 122 37 78', telHref: 'tel:+221781223778', whatsapp: 'https://wa.me/221781223778', tel2: '+221 78 794 05 00', tel2Href: 'tel:+221787940500', mail: 'contact@asv-senegal.sn', adresse: 'Rue Lib-90, 8027, Dakar, Sénégal' };
+export const CONTACT = { whatsappTel: '+221 78 122 37 78', whatsapp: 'https://wa.me/221781223778', tel: '+221 78 794 05 00', telHref: 'tel:+221787940500', mail: 'contact@asv-senegal.sn', adresse: 'Rue Lib-90, 8027, Dakar, Sénégal' };
 const SOCIAL: [string, string, string][] = [
   ['facebook', 'Facebook', 'https://www.facebook.com/profile.php?id=61589862585333'], ['instagram', 'Instagram', 'https://www.instagram.com/africansiliconvalleysenegal/'],
   ['linkedin', 'LinkedIn', 'https://www.linkedin.com/in/african-silicon-valley-s%C3%A9n%C3%A9gal'], ['youtube', 'YouTube', 'https://www.youtube.com/@AfricanSiliconValleySenegal'],
@@ -263,16 +263,17 @@ export function Footer() {
             </nav>
           ))}
         </div>
-        <div className="border-t border-[#35417B] py-2 flex flex-wrap items-center gap-x-6 text-[13px]">
+        {/* Place gardée à droite : la bulle de l’assistant ne cache aucun lien */}
+        <div className="border-t border-[#35417B] py-2 md:pr-20 min-[1420px]:pr-0 flex flex-wrap items-center gap-x-6 text-[13px]">
           <ChoixPays label className="flex items-center gap-2 min-h-11 hover:underline" />
           <span className="flex items-center gap-2 min-h-11"><MapPin className="size-4 text-[#FF9A6E]" />{CONTACT.adresse}</span>
           <a href={CONTACT.telHref} className="flex items-center gap-2 min-h-11 hover:underline"><Phone className="size-4 text-[#FF9A6E]" />{CONTACT.tel}</a>
-          <a href={CONTACT.whatsapp} {...ext} className="flex items-center gap-2 min-h-11 hover:underline"><MessageCircle className="size-4 text-[#FF9A6E]" />{tr('WhatsApp')}</a>
+          <a href={CONTACT.whatsapp} {...ext} className="flex items-center gap-2 min-h-11 hover:underline"><MessageCircle className="size-4 text-[#FF9A6E]" />WhatsApp {CONTACT.whatsappTel}</a>
           <div className="flex flex-wrap -mx-3 md:mx-0 lg:ml-auto">
             {SOCIAL.map(([k, name, url]) => <a key={k} href={url} {...ext} aria-label={name} className="size-11 rounded-full flex items-center justify-center hover:bg-white/10"><Brand name={k} className="size-[18px]" /></a>)}
           </div>
         </div>
-        <div className="border-t border-[#35417B] py-3 flex flex-wrap items-center justify-between gap-x-5 text-[13px]">
+        <div className="border-t border-[#35417B] py-3 md:pr-20 min-[1420px]:pr-0 flex flex-wrap items-center justify-between gap-x-5 text-[13px]">
           <p className="flex flex-wrap items-center gap-x-1.5">© {YEAR} <Link to="/" className={lk}>{tr('Tsena Market')}</Link> By <a href={ASV} {...ext} className={lk}>African Silicon Valley</a></p>
           <p className="flex flex-wrap gap-x-4">
             {enPyramide([['Confidentialité', 'confidentialite'], ['Cookies', 'cookies'], ['Conditions', 'conditions'], ['Témoignages', 'temoignages'], ['Soutenir', 'soutenir']], ([l]) => tr(l)).map(([l, k]) => (
