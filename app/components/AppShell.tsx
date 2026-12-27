@@ -48,7 +48,7 @@ export function AppShell({ dark = false, brand, top, groups, foot, title, search
             <p className={`text-[12px] font-semibold mx-3 mt-5 mb-2 ${dark ? 'text-night-2' : 'text-muted'}`}>{g.title}</p>
             {g.items.map((it) => (
               <NavLink key={it.to} to={it.to} end={it.end} prefetch="intent" viewTransition
-                className={({ isActive }) => `flex items-center gap-3 min-h-[42px] px-3 py-2 rounded-[10px] text-sm font-medium transition-colors ${
+                className={({ isActive }) => `flex items-center gap-3 min-h-[42px] px-3 py-2 rounded text-sm font-medium transition-colors ${
                   dark ? (isActive ? 'bg-white/10 text-white font-semibold' : 'text-night hover:bg-white/5 hover:text-white')
                        : (isActive ? 'bg-orange-50 text-accent-d font-semibold' : 'text-ink-2 hover:bg-sable')}`}>
                 <it.icon className="size-[19px] shrink-0" strokeWidth={1.8} />
@@ -78,7 +78,7 @@ export function AppShell({ dark = false, brand, top, groups, foot, title, search
         <header className="sticky top-0 z-30 h-14 md:h-[68px] bg-surf/95 backdrop-blur border-b border-line flex items-center gap-3 md:gap-[18px] px-4 md:px-8">
           <button className="lg:hidden p-2 -ml-2.5 text-titre" onClick={() => setOpen(true)} aria-label={tr('Ouvrir le menu')} aria-expanded={open}><Menu className="size-6" /></button>
           <h1 className="font-display text-lg md:text-xl font-semibold text-ink truncate" style={{ viewTransitionName: 'shell-title' }}>{title}</h1>
-          <Form action={search.action} className="hidden md:flex ml-auto h-10 w-[300px] rounded-[10px] bg-sable items-center gap-2 px-3 focus-within:ring-2 focus-within:ring-turquoise/40" role="search">
+          <Form action={search.action} className="hidden md:flex ml-auto h-10 w-[300px] rounded bg-sable items-center gap-2 px-3 focus-within:ring-2 focus-within:ring-turquoise/40" role="search">
             <Search className="size-4 text-muted shrink-0" />
             <input name={search.name || 'q'} defaultValue={q} placeholder={search.placeholder} aria-label={search.placeholder} className="flex-1 min-w-0 h-full bg-transparent text-[13px] outline-none placeholder:text-muted" />
           </Form>

@@ -66,15 +66,15 @@ export const PAGES: Record<string, InfoPage> = {
 };
 
 export const BLOG = [
-  { id: 'photos', img: 'bn_telephone', img2: 'cream_basket.jpg', title: 'Réussir Ses Photos Avec Un Téléphone', intro: 'Une photo nette répond à la moitié des questions d’un client.', body: [
+  { id: 'photos', img: 'bn_telephone', img2: 'cream_basket.webp', title: 'Réussir Ses Photos Avec Un Téléphone', intro: 'Une photo nette répond à la moitié des questions d’un client.', body: [
     'Placez l’article près d’une fenêtre ou à l’ombre, jamais en plein soleil. La lumière douce garde les vraies couleurs du tissu.',
     'Choisissez un fond uni : un drap, un mur, une table propre. Prenez une vue d’ensemble, puis un détail, puis l’article porté ou utilisé.',
     'Montrez aussi le défaut s’il y en a un. L’acheteur vous fera confiance, et vous éviterez un retour.'] },
-  { id: 'confiance', img: 'bn_perles', img2: 'phone_table.jpg', title: 'Acheter En Confiance Entre Membres', intro: 'Trois gestes simples avant de payer un vendeur que vous ne connaissez pas.', body: [
+  { id: 'confiance', img: 'bn_perles', img2: 'phone_table.webp', title: 'Acheter En Confiance Entre Membres', intro: 'Trois gestes simples avant de payer un vendeur que vous ne connaissez pas.', body: [
     'Regardez le badge « Compte Vérifié ». Il indique que notre équipe a contrôlé la pièce d’identité. Lisez aussi les notes laissées par les autres acheteurs.',
     'Posez vos questions dans Tsena Chat. Les échanges restent visibles en cas de désaccord.',
     'Quand c’est possible, choisissez le paiement à la remise de l’article. Vous voyez, puis vous payez.'] },
-  { id: 'livraison', img: 'bn_tissus', img2: 'moto_parcel.jpg', title: 'Livrer Dans Tout Le Pays', intro: 'Votre boutique est vue partout. Voici comment préparer un premier envoi.', body: [
+  { id: 'livraison', img: 'bn_tissus', img2: 'moto_parcel.webp', title: 'Livrer Dans Tout Le Pays', intro: 'Votre boutique est vue partout. Voici comment préparer un premier envoi.', body: [
     'Indiquez dans l’annonce les villes où vous livrez et le délai habituel.',
     'Demandez le prix au coursier ou au transporteur avant de confirmer la commande, puis donnez-le dans Tsena Chat.',
     'Emballez l’article, notez le nom et le numéro de l’acheteur, et gardez le reçu jusqu’à la remise.'] },

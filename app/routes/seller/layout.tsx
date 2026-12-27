@@ -44,14 +44,14 @@ export default function SellerLayout() {
     <>
       {/* Bascule entre le rôle d'acheteur et celui de vendeur : un seul compte, deux rôles */}
       <div className="flex bg-sable-2 rounded-xl p-1 gap-0.5 mb-3" role="tablist" aria-label={tr('Rôle')}>
-        <Link prefetch="intent" to="/commandes" role="tab" aria-selected="false" className="flex-1 h-[34px] rounded-[9px] flex items-center justify-center text-[13px] font-medium text-ink-2 hover:text-ink">{tr('Mes Achats')}</Link>
-        <span role="tab" aria-selected="true" className="flex-1 h-[34px] rounded-[9px] flex items-center justify-center text-[13px] font-semibold text-ink bg-surf shadow-sm">{tr('Ma Boutique')}</span>
+        <Link prefetch="intent" to="/commandes" role="tab" aria-selected="false" className="flex-1 h-[34px] rounded flex items-center justify-center text-[13px] font-medium text-ink-2 hover:text-ink">{tr('Mes Achats')}</Link>
+        <span role="tab" aria-selected="true" className="flex-1 h-[34px] rounded flex items-center justify-center text-[13px] font-semibold text-ink bg-surf shadow-sm">{tr('Ma Boutique')}</span>
       </div>
       {me.shop && (
-        <Link prefetch="intent" to={`/b/${me.shop.slug}`} className="flex gap-2 items-center p-3 rounded-[14px] bg-sable hover:bg-sable-2 transition-colors" title={tr('Voir ma boutique publique')}>
+        <Link prefetch="intent" to={`/b/${me.shop.slug}`} className="flex gap-2 items-center p-3 rounded bg-sable hover:bg-sable-2 transition-colors" title={tr('Voir ma boutique publique')}>
           {me.shop.banner
-            ? <img src={img(me.shop.banner)} alt="" className="size-[42px] rounded-[11px] object-cover shrink-0" loading="lazy" decoding="async" />
-            : <span className="size-[42px] rounded-[11px] bg-orange text-white flex items-center justify-center shrink-0"><Store className="size-5" /></span>}
+            ? <img src={img(me.shop.banner)} alt="" className="size-[42px] rounded object-cover shrink-0" loading="lazy" decoding="async" />
+            : <span className="size-[42px] rounded bg-orange text-white flex items-center justify-center shrink-0"><Store className="size-5" /></span>}
           <div className="min-w-0">
             <p className="font-semibold text-sm text-ink truncate">{me.shop.name}</p>
             {me.user.verificationStatus === 'verified' && <p className="text-[12px] text-ok font-medium flex items-center gap-1"><BadgeCheck className="size-3" />{tr('Compte Vérifié')}</p>}

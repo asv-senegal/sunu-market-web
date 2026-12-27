@@ -1,4 +1,4 @@
-// Accueil (maquette v1.3) : catégories, bannières, prix, campagnes en cours, nouveautés, boutiques, comment ça marche, partenaires
+// Accueil (maquette v2.0) : photo et message, catégories, vendre, campagnes en cours, nouveautés, boutiques, comment ça marche, partenaires
 import { langueMeta, traduire, useTr } from '~/lib/i18n';
 import { Form, Link, useLoaderData, useRouteLoaderData } from 'react-router';
 import { BadgeCheck, MessageCircle, HandCoins, Store, Search, Sparkles, MapPin, Megaphone, LayoutGrid, Handshake, Smartphone } from 'lucide-react';
@@ -7,10 +7,9 @@ import { ListingCard, ShopCard, AdBanner, BlockTitle, Empty } from '~/components
 import { CAT_IMG, CAT_ICON, catHref, type Cat } from '~/components/Shell';
 import { LogoMark } from '~/components/Logo';
 import { InstallButton } from '~/components/Pwa';
-import { HeroSlider, type Slide } from '~/components/motion';
 
 export const meta = (args: any) => [
-  { title: traduire('Tsena Market | Votre Marché, Notre Priorité', langueMeta(args)) },
+  { title: traduire('Tsena Market | Votre Centre Commercial En Ligne', langueMeta(args)) },
   { name: 'description', content: traduire('Achetez et vendez entre membres vérifiés de votre pays. Discutez dans Tsena Chat et payez directement le vendeur.', langueMeta(args)) },
 ];
 
@@ -27,11 +26,6 @@ export async function loader({ request }: { request: Request }) {
   };
 }
 
-const SLIDES: Slide[] = [
-  { img: '/demo/bn_hero.webp', kicker: 'Marketplace Entre Membres Vérifiés', title: 'Le Centre Commercial En Ligne', text: 'Chaque commerçant y tient sa boutique. Trouvez un article, discutez dans Tsena Chat et payez directement le vendeur, sans commission.', cta: 'Voir Les Boutiques', to: '/boutiques' },
-  { img: '/demo/print_dress.jpg', kicker: 'Mode & Tenues Traditionnelles', title: 'Boubous, Wax & Bazin De Nos Ateliers', text: 'Des couturières et des créateurs de vos quartiers, des tenues pour les fêtes et pour chaque jour.', cta: 'Découvrir Femmes', to: '/c/femmes' },
-  { img: '/demo/bn_artisan.webp', kicker: '14 Jours D’Essai', title: 'Ouvrez Votre Boutique En Ligne', text: 'Ensuite {abonnement} par an. Vos ventes vous reviennent en entier.', cta: 'Commencer À Vendre', to: '/ma-boutique' },
-];
 const TRUST = [[BadgeCheck, 'Comptes Vérifiés'], [MessageCircle, 'Tsena Chat Intégré'], [HandCoins, 'Zéro Commission'], [MapPin, 'Vendeurs De Votre Pays']] as const;
 const STEPS = [
   ['Inscrivez-Vous', 'Avec votre numéro, votre pièce d’identité et une photo de votre visage.'],
@@ -41,7 +35,7 @@ const STEPS = [
 const PARTNERS = [['African New Dream', 'african-new-dream'], ['RODING iTech', 'roding-itech'], ['Self Travel', 'self-travel'], ['Aïcha Beauty', 'enseigne-beaute'], ['Couna Fashion', 'enseigne-mode'], ['Terranga Space', 'terranga-space'], ['NA-Immo', 'enseigne-immo']];
 
 const row5 = 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-4 gap-y-6';
-const tile = 'flex flex-col items-center justify-center text-center gap-1 p-4 rounded-[14px] border border-line bg-surf hover:border-accent transition-colors';
+const tile = 'flex flex-col items-center justify-center text-center gap-1 p-4 rounded border border-line bg-surf hover:border-accent transition-colors';
 
 export default function Home() {
   const { tr, fcfa, zone } = useTr();
@@ -49,52 +43,52 @@ export default function Home() {
   const { cats } = useRouteLoaderData('root') as { cats: Cat[] };
   return (
     <>
-      <section className="bg-sable py-4 md:py-6">
-        <div className="container-x grid gap-3 md:gap-4 lg:grid-cols-[232px_minmax(0,1fr)_220px]">
-          <nav className="hidden lg:flex flex-col justify-between bg-surf border border-line rounded-[14px] p-2" aria-label={tr('Catégories')}>
-            {cats.map((c) => { const Icon = CAT_ICON[c.icon]; return <Link prefetch="intent" key={c.slug} to={catHref(c)} className="flex items-center gap-3 min-h-[30px] px-3 rounded-lg text-[13px] font-semibold hover:bg-orange-50">{Icon && <Icon className="size-[18px] text-accent" />}{c.name}</Link>; })}
-          </nav>
-          <h1 className="sr-only">{tr('Tsena Market, Le Centre Commercial En Ligne')}</h1>
-          <HeroSlider slides={SLIDES} />
-          <div className="grid grid-cols-2 lg:grid-cols-1 gap-3 md:gap-4">
-            <Link prefetch="intent" to="/ma-boutique" className={tile}><Store className="size-6 text-accent" /><b className="text-sm">{tr('Ma Boutique')}</b><span className="font-display font-extrabold text-lg text-titre">{fcfa(zone.tarifs.abonnement ?? 0)}</span><small className="text-[13px] text-muted">{tr('par an, 14 jours d’essai')}</small></Link>
-            <Link prefetch="intent" to="/ma-boutique/visibilite" className={tile}><Megaphone className="size-6 text-accent" /><b className="text-sm">{tr('Lancer Une Campagne')}</b><span className="font-display font-extrabold text-lg text-titre">{fcfa(zone.tarifs.campagne ?? 0)}</span><small className="text-[13px] text-muted">{tr('par jour')}</small></Link>
+      <section className="relative md:h-[430px] bg-[#13204F]">
+        <img src="/photos/bn_accueil.webp" alt="" className="w-full h-60 md:h-full object-cover object-[50%_34%]" loading="eager" fetchPriority="high" decoding="async" />
+        <div className="md:absolute md:inset-0"><div className="container-x h-full flex items-center max-md:px-0">
+          <div className="bg-surf w-full md:w-[400px] md:rounded p-5 md:p-8">
+            <h1 className="font-display text-[28px] md:text-[34px] font-extrabold leading-[1.08] tracking-tight text-titre">{tr('Le Marché Vient À Vous')}</h1>
+            <p className="mt-3 text-[15px] text-muted">{tr('Des boutiques et des vendeurs vérifiés, tout près de chez vous. Vous payez directement le vendeur, sans commission.')}</p>
+            <Link prefetch="intent" to="/recherche" className="btn-primary w-full mt-5 text-[15px]">{tr('Commencer Mes Achats')}</Link>
+            <Link prefetch="intent" to="/boutiques" className="btn-ghost w-full mt-2.5 text-[15px]"><Store className="size-4" />{tr('Voir Les Boutiques')}</Link>
           </div>
-          <Form action="/recherche" className="md:hidden order-first flex gap-2" role="search">
-            <input name="q" type="search" placeholder={tr('Robe, téléphone, panier…')} className="input flex-1" aria-label={tr('Rechercher')} />
-            <button className="btn-primary" aria-label={tr('Rechercher')}><Search className="size-5" /></button>
-          </Form>
-          <ul className="lg:col-span-3 grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
-            {TRUST.map(([Icon, t]) => <li key={t} className="flex items-center gap-3 bg-surf border border-line rounded-[14px] px-3 py-3 text-[13px]"><span className="size-10 rounded-[10px] bg-turquoise-50 text-ok flex items-center justify-center shrink-0"><Icon className="size-5" /></span><b className="leading-tight">{tr(t)}</b></li>)}
-          </ul>
-        </div>
+        </div></div>
       </section>
+      <div className="bg-sable">
+      <div className="container-x pt-4">
+        <Form action="/recherche" className="md:hidden flex gap-2 mb-3" role="search">
+          <input name="q" type="search" placeholder={tr('Robe, téléphone, panier…')} className="input flex-1" aria-label={tr('Rechercher')} />
+          <button className="btn-primary" aria-label={tr('Rechercher')}><Search className="size-5" /></button>
+        </Form>
+        <ul className="card px-5 py-3 grid grid-cols-2 lg:flex justify-between gap-x-4 gap-y-3 text-[13px] md:text-sm font-semibold">
+          {TRUST.map(([Icon, t]) => <li key={t} className="flex items-center gap-2"><Icon className="size-5 text-accent shrink-0" />{tr(t)}</li>)}
+        </ul>
+      </div>
 
-      <div className="container-x py-9 space-y-10">
+      <div className="container-x py-4 space-y-4">
         {d.promo.length > 0 && (
-          <section>
+          <section className="card p-4 md:p-5">
             <BlockTitle icon={Megaphone} title={tr('Campagnes En Cours')} to="/recherche?promo=1" />
             <div className={row5}>
               {d.promo.map((l: any) => <ListingCard key={l.id} l={l} />)}
-              {d.promo.length < 5 && <Link prefetch="intent" to="/ma-boutique/visibilite" className={`${tile} border-dashed min-h-40`}><Megaphone className="size-6 text-accent" /><b className="font-display text-[15px] text-titre">{tr('Votre Campagne Ici')}</b><small className="text-[13px] text-muted">{tr('Vos articles en promotion, dès la page d’accueil.')}</small></Link>}
+              {d.promo.length < 5 && <Link prefetch="intent" to="/ma-boutique/visibilite" className={`${tile} border-dashed min-h-40 ${d.promo.length % 2 ? '' : 'max-sm:col-span-2'} ${['', 'lg:col-span-4', 'lg:col-span-3', 'lg:col-span-2', ''][d.promo.length]}`}><Megaphone className="size-6 text-accent" /><b className="font-display text-[15px] text-titre">{tr('Votre Campagne Ici')}</b><small className="text-[13px] text-muted">{tr('Vos articles en promotion, dès la page d’accueil.')}</small></Link>}
             </div>
           </section>
         )}
 
-        <section>
+        <section className="card p-4 md:p-5">
           <BlockTitle icon={LayoutGrid} title={tr('Explorer Par Catégorie')} to="/categories" />
           <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-3">
             {cats.map((c) => (
-              <Link prefetch="intent" key={c.slug} to={catHref(c)} viewTransition className="group relative aspect-[4/3] rounded-[14px] overflow-hidden bg-[#13204F]" data-reveal="">
-                <img src={`/demo/${CAT_IMG[c.slug]}.jpg`} alt="" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                <span className="absolute inset-0 bg-gradient-to-t from-[#13204F] via-[#13204F]/35 to-transparent" />
-                <span className="absolute bottom-2 inset-x-2 text-center text-white text-[13px] sm:text-sm font-bold leading-tight">{c.name}</span>
+              <Link prefetch="intent" key={c.slug} to={catHref(c)} viewTransition className="group block">
+                <img src={`/photos/${CAT_IMG[c.slug]}.webp`} alt="" loading="lazy" decoding="async" className="w-full aspect-[4/3] object-cover rounded" />
+                <span className="block mt-2 text-[13px] sm:text-sm font-semibold leading-tight text-ink group-hover:text-accent group-hover:underline">{c.name}</span>
               </Link>
             ))}
           </div>
         </section>
 
-        <section>
+        <section className="card p-4 md:p-5">
           <BlockTitle icon={Sparkles} title={tr('Nouveautés')} to="/recherche" />
           {d.recent.length ? <div className={row5}>{d.recent.map((l: any) => <ListingCard key={l.id} l={l} />)}</div>
             : <Empty title={tr('Ce Marché Attend Ses Premiers Vendeurs')} text={tr('Aucune annonce pour le moment. Ouvrez la première boutique.')} action={<Link to="/ma-boutique" className="btn-primary">{tr('Ouvrir Ma Boutique')}</Link>} />}
@@ -103,23 +97,30 @@ export default function Home() {
         {d.ads.length > 0 && <AdBanner ads={d.ads} />}
 
         {d.quarters.length > 0 && (
-          <section>
+          <section className="card p-4 md:p-5">
             <BlockTitle icon={MapPin} title={tr('Chercher Par Quartier')} />
             <div className="flex flex-wrap gap-2">{d.quarters.map(([q, n]) => <Link prefetch="intent" key={q} to={`/recherche?quarter=${encodeURIComponent(q)}`} className="tabchip min-h-11">{q}<b>{n}</b></Link>)}</div>
           </section>
         )}
 
         {d.shops.length > 0 && (
-          <section>
+          <section className="card p-4 md:p-5">
             <BlockTitle icon={Store} title={tr('Boutiques Vérifiées')} to="/boutiques" />
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">{d.shops.map((s: any) => <ShopCard key={s.id} s={s} />)}</div>
           </section>
         )}
+
+        <section className="card p-4 md:p-5 grid md:grid-cols-[1fr_auto_auto] gap-4 items-center">
+          <div><h2 className="font-display text-lg md:text-xl font-extrabold text-titre">{tr('Ouvrez Votre Boutique En Ligne')}</h2><p className="text-sm text-muted mt-1">{tr('14 jours gratuits, puis {prix} par an. Vos ventes vous reviennent en entier.', { prix: fcfa(zone.tarifs.abonnement ?? 0) })}</p></div>
+          <Link prefetch="intent" to="/ma-boutique" className="btn-primary"><Store className="size-4" />{tr('Commencer À Vendre')}</Link>
+          <Link prefetch="intent" to="/ma-boutique/visibilite" className="btn-ghost"><Megaphone className="size-4" />{tr('Lancer Une Campagne : {prix} Par Jour', { prix: fcfa(zone.tarifs.campagne ?? 0) })}</Link>
+        </section>
+      </div>
       </div>
 
-      <section className="bg-sable py-10">
+      <section className="bg-surf py-10">
         <div className="container-x grid md:grid-cols-2 gap-8 items-center">
-          <img src="/demo/bn_telephone.webp" alt="" className="w-full max-h-[380px] object-cover object-[50%_30%] rounded-[14px]" loading="lazy" decoding="async" />
+          <img src="/photos/bn_telephone.webp" alt="" className="w-full max-h-[380px] object-cover object-[50%_30%] rounded" loading="lazy" decoding="async" />
           <div>
             <h2 className="font-display text-lg md:text-xl font-extrabold text-titre mb-5">{tr('Comment Ça Marche')}</h2>
             <ol className="space-y-5">
@@ -140,7 +141,7 @@ export default function Home() {
           <BlockTitle icon={Handshake} title={tr('Nos Partenaires')} />
           <div className="defile"><ul>
             {[0, 1].map((k) => PARTNERS.map(([name, f]) => (
-              <li key={f + k} aria-hidden={k === 1 || undefined}><a href="https://beta.asv-senegal.sn/" target="_blank" rel="noopener" tabIndex={k ? -1 : undefined} className="flex items-center justify-center w-[190px] h-24 bg-white border border-line rounded-[14px] p-3"><img src={`/partenaires/${f}.webp`} alt={name} className="max-h-[70px] max-w-[160px] object-contain" loading="lazy" /></a></li>
+              <li key={f + k} aria-hidden={k === 1 || undefined}><a href="https://beta.asv-senegal.sn/" target="_blank" rel="noopener" tabIndex={k ? -1 : undefined} className="flex items-center justify-center w-[190px] h-24 bg-white border border-line rounded p-3"><img src={`/partenaires/${f}.webp`} alt={name} className="max-h-[70px] max-w-[160px] object-contain" loading="lazy" /></a></li>
             )))}
           </ul></div>
         </section>

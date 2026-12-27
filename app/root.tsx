@@ -14,9 +14,7 @@ import { THEME_HEAD_SCRIPT } from './components/Theme';
 import { InstallPrompt, PWA_HEAD_SCRIPT, useServiceWorker } from './components/Pwa';
 
 export const links: LinksFunction = () => [
-  { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
-  { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossOrigin: 'anonymous' },
-  { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap' },
+  { rel: 'preload', href: '/fonts/hanken-latin.woff2', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' },
   { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
   { rel: 'manifest', href: '/manifest.webmanifest' },
   { rel: 'apple-touch-icon', href: '/icons/apple-touch-icon.png' },
@@ -32,8 +30,8 @@ html.splash-lock{overflow:hidden}
 /* Les animations de la page attendent que le logo s'efface */
 html.splash-lock body>:not(#splash),html.splash-lock body>:not(#splash) *{animation-play-state:paused!important}
 #splash .sp-icon{width:84px;height:84px;border-radius:22px;box-shadow:0 18px 40px -18px rgb(27 42 107/.55);animation:sp-pop .6s cubic-bezier(.2,.8,.2,1.2) both}
-#splash .sp-logo{font:800 24px/1.2 Montserrat,ui-sans-serif,system-ui,sans-serif;color:#1B2A6B;letter-spacing:-.01em;animation:sp-up .5s .15s cubic-bezier(.2,.7,.2,1) both}
-#splash .sp-msg{font:500 14px/1.5 Inter,ui-sans-serif,system-ui,sans-serif;color:#535A78;max-width:300px;animation:sp-up .5s .3s cubic-bezier(.2,.7,.2,1) both}
+#splash .sp-logo{font:800 24px/1.2 'Hanken Grotesk',ui-sans-serif,system-ui,sans-serif;color:#1B2A6B;letter-spacing:-.01em;animation:sp-up .5s .15s cubic-bezier(.2,.7,.2,1) both}
+#splash .sp-msg{font:500 14px/1.5 'Hanken Grotesk',ui-sans-serif,system-ui,sans-serif;color:#535A78;max-width:300px;animation:sp-up .5s .3s cubic-bezier(.2,.7,.2,1) both}
 #splash .sp-spin{margin-top:10px;width:28px;height:28px;border-radius:50%;border:3px solid #DCE0F0;border-top-color:#C94310;animation:spin .7s linear infinite}
 @keyframes sp-pop{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
 @keyframes sp-up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -41,13 +39,14 @@ html.splash-lock body>:not(#splash),html.splash-lock body>:not(#splash) *{animat
 [data-theme=dark] #splash{background:#0E1430}[data-theme=dark] #splash .sp-logo{color:#F6F2E9}[data-theme=dark] #splash .sp-msg{color:#B4BAD6}
 @media (prefers-reduced-motion:reduce){#splash *{animation-duration:.01ms!important}}
 `;
+// Il s'efface dès que la page est lisible, sans attendre les photos ni le code.
 const SPLASH_JS = `
 (function(){var d=document.documentElement,t0=Date.now(),done=false;d.classList.add('splash-lock');
 function end(){if(done)return;done=true;d.classList.add('splash-out');d.classList.remove('splash-lock');dispatchEvent(new Event('tsena:splash-out'));
 setTimeout(function(){d.classList.add('splash-done');dispatchEvent(new Event('tsena:splash-done'));},450);}
-function hide(){setTimeout(end,Math.max(0,500-(Date.now()-t0)));}
-if(document.readyState==='complete')hide();else addEventListener('load',hide);
-setTimeout(end,5000);})();
+function hide(){setTimeout(end,Math.max(0,400-(Date.now()-t0)));}
+if(document.readyState!=='loading')hide();else addEventListener('DOMContentLoaded',hide);
+setTimeout(end,3000);})();
 `;
 
 export async function loader({ request }: { request: Request }) {
@@ -94,8 +93,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <body>
         <div id="splash" role="status" aria-label={tr('Chargement de Tsena Market')}>
           <img className="sp-icon" src="/icons/icon-192.png" alt="" width={84} height={84} />
-          <div className="sp-logo">{tr('Tsena Market')}</div>
-          <p className="sp-msg">{tr('Votre Marché, Notre Priorité.')}</p>
+          <div className="sp-logo">{tr('Bienvenue Sur Tsena Market')}</div>
+          <p className="sp-msg">{tr('Votre Centre Commercial En Ligne')}</p>
           <div className="sp-spin" />
         </div>
         <script dangerouslySetInnerHTML={{ __html: SPLASH_JS }} />

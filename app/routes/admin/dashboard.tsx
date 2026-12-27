@@ -102,7 +102,7 @@ export default function AdminDashboard() {
 function Kpi({ icon: Icon, tone, label, value, foot, spark, to, i }: any) {
   const inner = (
     <>
-      <p className="text-[13px] text-muted flex items-center gap-2"><span className={`size-8 rounded-[10px] flex items-center justify-center shrink-0 ${tone}`}><Icon className="size-4" /></span><span className="leading-tight">{label}</span></p>
+      <p className="text-[13px] text-muted flex items-center gap-2"><span className={`size-8 rounded flex items-center justify-center shrink-0 ${tone}`}><Icon className="size-4" /></span><span className="leading-tight">{label}</span></p>
       <p className="font-display text-[28px] font-semibold text-ink mt-3 leading-none">{value}</p>
       <div className="flex items-end justify-between gap-2 mt-3 min-h-7">{foot}{spark && <Spark values={spark} w={70} />}</div>
     </>

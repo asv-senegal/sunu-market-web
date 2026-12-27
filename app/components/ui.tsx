@@ -3,14 +3,6 @@ import { Link } from 'react-router';
 import { ArrowRight, BadgeCheck, Megaphone, MapPin, Star, ThumbsUp } from 'lucide-react';
 import { img, CONDITION } from '~/lib/format';
 
-// Signature visuelle : l'auvent rayé du marché
-export const Auvent = ({ color, fine = false, className = '' }: { color?: string; fine?: boolean; className?: string }) => (
-  <div className={`auvent ${fine ? 'auvent-fin' : ''} ${className}`} style={color ? { '--c': color } as React.CSSProperties : undefined} aria-hidden="true" />
-);
-// Une couleur d'auvent par boutique, toujours la même
-const TONS = ['#C94310', '#0B7F7C', '#1B2A6B', '#7A3E1D', '#2B5C9E', '#A81E4D'];
-export const shopTone = (slug: string) => TONS[[...slug].reduce((a, c) => a + c.charCodeAt(0), 0) % TONS.length];
-
 export const Stars = ({ n, size = 'size-4' }: { n: number; size?: string }) => {
   const { tr, note } = useTr();
   return (
@@ -54,14 +46,13 @@ export function ReviewsBlock({ d, empty }: { d: { items: any[]; average: number 
   );
 }
 
-// Bannière d'une page : photo, auvent, titre et phrase
+// Bannière d'une page : photo, titre et phrase
 export function Banner({ img: src, title, text, children }: { img: string; title: string; text?: string; children?: React.ReactNode }) {
   const { tr } = useTr();
   return (
     <div className="ban">
-      <img src={`/demo/${src}.webp`} alt="" loading="eager" fetchPriority="high" decoding="async" />
-      <Auvent />
-      <div className="container-x pt-20 pb-10 md:pt-[84px] md:pb-12">
+      <img src={`/photos/${src}.webp`} alt="" loading="eager" fetchPriority="high" decoding="async" />
+      <div className="container-x py-10 md:py-14">
         <h1 className="font-display text-[22px] md:text-[28px] font-extrabold text-white max-w-[24ch] leading-tight">{tr(title)}</h1>
         {text && <p className="mt-2 text-[15px] text-white/90 max-w-[52ch]">{tr(text)}</p>}
         {children && <div className="mt-5 flex flex-wrap gap-3">{children}</div>}
@@ -86,7 +77,7 @@ export function ListingCard({ l, className = '' }: { l: any; i?: number; classNa
   const promo = l.promo_price_fcfa != null;
   return (
     <Link prefetch="intent" to={`/a/${l.id}`} viewTransition className={`group flex flex-col ${className}`} data-reveal="">
-      <div className="relative aspect-[4/5] rounded-[14px] overflow-hidden bg-sable-2">
+      <div className="relative aspect-square rounded overflow-hidden bg-sable-2">
         <img src={img(l.photo)} alt={l.title} loading="lazy" decoding="async" className="size-full object-cover group-hover:scale-[1.04] transition-transform duration-300" style={{ viewTransitionName: `photo-${l.id}` }} />
         {promo ? <span className="chip absolute top-2.5 left-2.5 bg-orange text-white rounded-lg">-{Math.round(100 - (l.promo_price_fcfa / l.price_fcfa) * 100)} %</span>
           : l.featured && <span className="chip absolute top-2.5 left-2.5 bg-[#13204F] text-white rounded-lg"><Megaphone className="size-3.5" />{tr('En Avant')}</span>}
@@ -105,8 +96,7 @@ export function ShopCard({ s, className = '' }: { s: any; className?: string }) 
   const { tr, pays } = useTr();
   return (
     <Link prefetch="intent" to={`/b/${s.slug}`} viewTransition className={`card overflow-hidden flex flex-col hover:border-accent transition-colors ${className}`} data-reveal="">
-      <Auvent fine color={shopTone(s.slug)} className="relative z-10" />
-      <img src={s.banner || '/demo/artisan_stall.jpg'} alt="" className="h-40 w-full object-cover -mt-2.5" loading="lazy" decoding="async" />
+      <img src={s.banner || '/photos/artisan_stall.webp'} alt="" className="h-40 w-full object-cover" loading="lazy" decoding="async" />
       <div className="p-4 flex-1 flex flex-col items-center text-center gap-2">
         <h3 className="font-display font-bold text-[15px] text-titre">{s.name}</h3>
         <span className="chip bg-turquoise-50 text-ok rounded-lg py-1"><BadgeCheck className="size-3.5" />{tr('Compte Vérifié')}</span>
@@ -158,8 +148,7 @@ export function Field({ label, name, error, hint, children, ...p }: any) {
 export function Empty({ title, text, action }: { title: string; text?: string; action?: React.ReactNode }) {
   const { tr } = useTr();
   return (
-    <div className="card overflow-hidden text-center pb-9">
-      <Auvent className="mb-6" />
+    <div className="card overflow-hidden text-center py-9">
       <p className="font-display font-bold text-titre text-lg px-5">{tr(title)}</p>
       {text && <p className="text-sm text-muted mt-2 max-w-md mx-auto px-5">{tr(text)}</p>}
       {action && <div className="mt-5">{action}</div>}
@@ -188,7 +177,7 @@ export function Seg({ items, className = '' }: { items: { label: React.ReactNode
   return (
     <div className={`inline-flex bg-sable-2 rounded-xl p-1 gap-0.5 ${className}`}>
       {items.map((it, i) => {
-        const cls = `h-11 md:h-[34px] px-3 rounded-[9px] flex items-center justify-center gap-1 text-[13px] whitespace-nowrap transition-all ${it.on ? 'bg-surf text-ink font-semibold shadow-sm' : 'text-ink-2 font-medium hover:text-ink'}`;
+        const cls = `h-11 md:h-[34px] px-3 rounded flex items-center justify-center gap-1 text-[13px] whitespace-nowrap transition-all ${it.on ? 'bg-surf text-ink font-semibold shadow-sm' : 'text-ink-2 font-medium hover:text-ink'}`;
         return it.to ? <Link key={i} prefetch="intent" to={it.to} className={cls} aria-current={it.on ? 'page' : undefined}>{it.label}</Link>
           : <button key={i} type="button" onClick={it.onClick} className={cls} aria-pressed={it.on}>{it.label}</button>;
       })}

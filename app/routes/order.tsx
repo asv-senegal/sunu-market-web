@@ -42,7 +42,7 @@ export default function OrderPage() {
       <div className="grid lg:grid-cols-[1fr_340px] gap-5">
         <div className="space-y-5">
           <div className="card p-4 flex gap-4 items-center">
-            <img src={img(o.photo)} alt="" className="size-16 rounded-[14px] object-cover bg-sable-2" loading="lazy" decoding="async" />
+            <img src={img(o.photo)} alt="" className="size-16 rounded object-cover bg-sable-2" loading="lazy" decoding="async" />
             <div className="flex-1 min-w-0"><p className="font-semibold text-sm">{o.quantity > 1 ? `${o.quantity} × ` : ''}{o.title_snapshot}</p>
               <p className="text-xs text-muted flex items-center gap-1 mt-0.5"><BadgeCheck className="size-3.5 text-ok" />{role === 'buyer' ? o.shop_name : o.buyer_name} · {tr(DELIVERY[o.delivery_mode])}</p></div>
             <p className="font-display font-semibold text-ink">{fcfa(o.total_fcfa)}</p>
@@ -106,7 +106,7 @@ function MutualReview({ o, role, mine, theirs }: { o: any; role: string; mine: a
   const { tr } = useTr();
   const other = role === 'buyer' ? o.shop_name : o.buyer_name;
   const One = ({ title, r, children }: any) => (
-    <div className="rounded-[14px] border border-line p-4 flex flex-col items-center text-center gap-2">
+    <div className="rounded border border-line p-4 flex flex-col items-center text-center gap-2">
       <h3 className="font-display font-bold text-[15px] text-titre">{title}</h3>
       {r?.rating ? <><Stars n={r.rating} size="size-5" />{r.comment && <p className="text-sm text-ink-2 break-words max-w-full">{r.comment}</p>}{r.tags?.length > 0 && <p className="text-xs text-muted">{r.tags.join(' · ')}</p>}</> : children}
     </div>

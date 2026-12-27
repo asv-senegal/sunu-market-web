@@ -55,7 +55,7 @@ export default function MyListings() {
                 return (
                   <tr key={l.id} {...stagger(i, 30)}>
                     <td data-main=""><div className="flex items-center gap-3">
-                      <img src={img(l.photo)} alt="" className="size-12 shrink-0 rounded-[10px] object-cover bg-sable-2" loading="lazy" decoding="async" />
+                      <img src={img(l.photo)} alt="" className="size-12 shrink-0 rounded object-cover bg-sable-2" loading="lazy" decoding="async" />
                       <div className="min-w-0"><Link prefetch="intent" to={`/a/${l.id}`} className="font-semibold text-ink hover:underline line-clamp-2">{l.title}</Link><p className="text-xs text-muted">{l.category} / {l.sub}</p></div>
                     </div></td>
                     <td data-label={tr('Prix')} className="num font-semibold">{l.price_to_confirm ? (

@@ -3,7 +3,7 @@ import { titre, useTr } from '~/lib/i18n';
 import { useLoaderData } from 'react-router';
 import { BadgeCheck, Calendar, ShoppingBag } from 'lucide-react';
 import { apiOrThrow } from '~/lib/api.server';
-import { Auvent, ReviewsBlock } from '~/components/ui';
+import { ReviewsBlock } from '~/components/ui';
 
 export const meta = (args: any) => titre(args.data?.member?.name || 'Membre')(args);
 export const loader = ({ request, params }: any) => apiOrThrow(request, `/members/${params.id}`);
@@ -14,8 +14,7 @@ export default function Member() {
   const m = d.member;
   return (
     <>
-      <div className="card overflow-hidden text-center pb-6 flex flex-col items-center gap-2">
-        <Auvent className="w-full mb-3" />
+      <div className="card overflow-hidden text-center py-6 flex flex-col items-center gap-2">
         <span className="size-16 rounded-full bg-indigo text-white font-display font-bold text-xl flex items-center justify-center">{m.name[0]}</span>
         <h1 className="font-display text-[22px] font-extrabold text-titre">{m.name}</h1>
         {m.verified && <span className="chip bg-turquoise-50 text-ok rounded-lg"><BadgeCheck className="size-3.5" />{tr('Compte Vérifié')}</span>}

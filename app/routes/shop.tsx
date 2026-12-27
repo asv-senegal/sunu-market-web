@@ -2,7 +2,7 @@ import { titre, useTr } from '~/lib/i18n';
 import { Link, useLoaderData, data } from 'react-router';
 import { BadgeCheck, MapPin, Star, ShoppingBag, Calendar, Tags } from 'lucide-react';
 import { api } from '~/lib/api.server';
-import { ListingCard, Grid, Empty, Auvent, Rating, ReviewsBlock, BlockTitle, shopTone } from '~/components/ui';
+import { ListingCard, Grid, Empty, Rating, ReviewsBlock, BlockTitle } from '~/components/ui';
 
 export async function loader({ request, params }: any) {
   const [s, l] = await Promise.all([api(request, `/shops/${params.slug}`), api(request, `/listings?shop=${encodeURIComponent(params.slug)}&sort=recent`)]);
@@ -17,7 +17,6 @@ export default function Shop() {
   return (
     <div>
       <div className="h-48 md:h-64 bg-sable-2 relative overflow-hidden">
-        <Auvent color={shopTone(shop.slug)} className="absolute top-0 inset-x-0 z-10" />
         {shop.banner && <img src={shop.banner} alt="" className="size-full object-cover" loading="eager" fetchPriority="high" decoding="async" />}
       </div>
       <div className="container-x -mt-12 relative">

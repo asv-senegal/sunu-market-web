@@ -11,9 +11,9 @@ export function AuthFrame({ title, sub, step, image = 'man_phone_park', caption,
   title: string; sub?: string; step?: number; image?: string; caption?: string; children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-dvh flex bg-sable">
+    <div className="min-h-dvh flex bg-surf">
       <div className="hidden lg:block relative w-[41.5%] shrink-0 overflow-hidden">
-        <img src={`/demo/${image}.jpg`} alt="" className="absolute inset-0 size-full object-cover kenburns" loading="eager" fetchPriority="high" decoding="async" />
+        <img src={`/photos/${image}.webp`} alt="" className="absolute inset-0 size-full object-cover kenburns" loading="eager" fetchPriority="high" decoding="async" />
         <div className="absolute inset-0 bg-gradient-to-t from-indigo-900/90 via-indigo-900/10 to-transparent" />
         <span className="absolute top-7 left-7 bg-surf rounded-xl px-3 py-2 shadow-lg"><Logo /></span>
         {caption && <p className="absolute bottom-10 left-8 right-10 text-white font-display text-[28px] font-semibold leading-tight animate-fade-up">{caption}</p>}

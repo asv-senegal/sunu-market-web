@@ -3,7 +3,7 @@ import { langueMeta, traduire, useTr } from '~/lib/i18n';
 import { Link, useLoaderData, data } from 'react-router';
 import { BadgeCheck, Ban, Camera, ChevronDown, CircleHelp, CircleUser, Clock, Gauge, Globe, GraduationCap, HandCoins, HandHeart, Handshake, IdCard, Image, KeyRound, Lightbulb, MapPin, Megaphone, MessageCircle, Moon, Plug, Plus, Share2, ShieldCheck, ShoppingBag, Sparkles, Star, Store, Tags, Truck } from 'lucide-react';
 import { PAGES, type InfoPage } from '~/lib/pages';
-import { Auvent, Banner, Empty } from '~/components/ui';
+import { Banner, Empty } from '~/components/ui';
 
 const ICONS: Record<string, any> = { 'badge-check': BadgeCheck, ban: Ban, camera: Camera, 'circle-user': CircleUser, clock: Clock, gauge: Gauge, globe: Globe, 'graduation-cap': GraduationCap, 'hand-coins': HandCoins, 'hand-heart': HandHeart, handshake: Handshake, 'id-card': IdCard, 'key-round': KeyRound, lightbulb: Lightbulb, 'map-pin': MapPin, megaphone: Megaphone, 'message-circle': MessageCircle, moon: Moon, plug: Plug, plus: Plus, 'share-2': Share2, 'shield-check': ShieldCheck, 'shopping-bag': ShoppingBag, sparkles: Sparkles, star: Star, store: Store, tags: Tags, truck: Truck };
 
@@ -38,7 +38,7 @@ export default function Page() {
             {p.soon && <p className="rounded-xl bg-warnf text-warn text-sm p-4 flex gap-2"><Clock className="size-5 shrink-0" /><span><b>{tr('Bientôt Disponible.')}</b> {tr(p.soon)}</span></p>}
             {p.blocs?.map(([icon, t, txt]) => { const Icon = ICONS[icon]; return (
               <div key={t} className="flex gap-4">
-                <span className="size-14 rounded-[14px] bg-orange-50 text-accent-d flex items-center justify-center shrink-0"><Icon className="size-6" /></span>
+                <span className="size-14 rounded bg-orange-50 text-accent-d flex items-center justify-center shrink-0"><Icon className="size-6" /></span>
                 <div><h2 className="font-display font-bold text-[15px] text-titre">{tr(t)}</h2><p className="text-sm text-muted mt-1 leading-relaxed">{tr(txt)}</p></div>
               </div>
             ); })}
@@ -53,7 +53,7 @@ export default function Page() {
             {p.empty && <Empty title={p.empty[0]} text={p.empty[1]} />}
           </div>
           <div className="space-y-4">
-            <img src={`/demo/${p.img2}.webp`} alt="" className="w-full max-h-[400px] object-cover rounded-[14px]" loading="lazy" decoding="async" />
+            <img src={`/photos/${p.img2}.webp`} alt="" className="w-full max-h-[400px] object-cover rounded" loading="lazy" decoding="async" />
             {!p.pricing && <Cta cta={p.cta} />}
           </div>
         </div>
@@ -72,8 +72,7 @@ function Pricing() {
   ];
   return (
     <section className="container-x py-10 grid md:grid-cols-2 gap-6">
-      <div className="card overflow-hidden text-center pb-7 flex flex-col items-center gap-3">
-        <Auvent className="w-full mb-3" />
+      <div className="card overflow-hidden text-center py-7 flex flex-col items-center gap-3">
         <h2 className="font-display text-lg font-extrabold text-titre">{tr('Ma Boutique')}</h2>
         <p className="font-display text-[28px] font-extrabold text-titre leading-none">{fcfa(t.abonnement ?? 0)}</p>
         <p className="text-sm text-muted">{tr('par an, après 14 jours gratuits')}</p>

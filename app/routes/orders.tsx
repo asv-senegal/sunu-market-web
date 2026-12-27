@@ -55,7 +55,7 @@ export default function Orders() {
             const st = o.reported ? { label: tr('Signalée'), cls: 'bg-errf text-err' } : ORDER_STATUS[o.status];
             return (
               <div key={o.id} className="card p-4 flex flex-wrap sm:flex-nowrap gap-x-4 gap-y-3 items-start sm:items-center" {...stagger(i, 50)}>
-                <img src={img(o.photo)} alt="" className="size-16 rounded-[14px] object-cover shrink-0 bg-sable-2" loading="lazy" decoding="async" />
+                <img src={img(o.photo)} alt="" className="size-16 rounded object-cover shrink-0 bg-sable-2" loading="lazy" decoding="async" />
                 <div className="flex-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2"><p className="font-semibold text-[15px] text-ink line-clamp-2">{o.title_snapshot}</p><span className={`chip shrink-0 ${st.cls}`}>{tr(st.label)}</span></div>
                   <p className="text-[13px] text-muted mt-0.5">{tr('Commande {ref}, {role}', { ref: o.ref, role: role === 'buyer' ? o.shop_name : o.buyer_name })}</p>
