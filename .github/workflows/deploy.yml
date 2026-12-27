@@ -81,7 +81,7 @@ jobs:
         run: |
           mkdir -p deploy/tmp
           cp -r build deploy/
-          cp package.json package-lock.json server.cjs .env.example deploy/
+          cp package.json package-lock.json server.cjs server.cjs.js .env.example deploy/
           echo "${GITHUB_SHA} $(date -u +%Y-%m-%dT%H:%M:%SZ)" > deploy/tmp/restart.txt
 
       - name: Envoyer sur le serveur
