@@ -1,4 +1,5 @@
 // Graphiques SVG légers (sans bibliothèque) : courbe avec aire, sparkline, barres, anneau
+import { useTr } from '~/lib/i18n';
 import { useId } from 'react';
 
 const nice = (v: number) => {
@@ -7,12 +8,13 @@ const nice = (v: number) => {
   const n = v / p;
   return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p;
 };
-export const kfmt = (v: number) => (v >= 1e6 ? `${(v / 1e6).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} M` : v >= 1000 ? `${Math.round(v / 1000)} k` : String(Math.round(v)));
 
 // Courbe principale (période en cours, aire dégradée) et période précédente en pointillés
-export function AreaChart({ values, prev, labels, height = 210, color = 'var(--color-accent)', label, format = kfmt }: {
+export function AreaChart({ values, prev, labels, height = 210, color = 'var(--color-accent)', label, format }: {
   values: number[]; prev?: number[]; labels: string[]; height?: number; color?: string; label: string; format?: (v: number) => string;
 }) {
+  const { tr, kfmt } = useTr();
+  const f = format || kfmt;
   const id = useId().replace(/:/g, '');
   const W = 640, H = height, L = 40, R = 12, T = 12, B = 24;
   const max = nice(Math.max(1, ...values, ...(prev || [])) * 1.1);
@@ -37,14 +39,14 @@ export function AreaChart({ values, prev, labels, height = 210, color = 'var(--c
       <defs><linearGradient id={`g${id}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={color} stopOpacity=".22" /><stop offset="1" stopColor={color} stopOpacity="0" /></linearGradient></defs>
       {ticks.map((t) => (
         <g key={t}><line x1={L} x2={W - R} y1={y(t)} y2={y(t)} stroke="var(--color-line)" strokeDasharray={t ? '0' : '0'} />
-          <text x={L - 8} y={y(t) + 3.5} textAnchor="end" className="chart-axis" fill="var(--color-muted)">{format(t)}</text></g>
+          <text x={L - 8} y={y(t) + 3.5} textAnchor="end" className="chart-axis" fill="var(--color-muted)">{f(t)}</text></g>
       ))}
       {labels.map((l, i) => (i % every === 0 || i === labels.length - 1) && <text key={i} x={x(i)} y={H - 6} textAnchor="middle" className={`chart-axis ${Math.round(i / every) % 3 ? 'max-md:hidden' : ''}`} fill="var(--color-muted)">{l}</text>)}
       {prev && <path d={path(prev)} fill="none" stroke="var(--color-muted)" strokeWidth="1.6" strokeDasharray="5 5" />}
       <path d={area} fill={`url(#g${id})`} className="chart-fade" />
       <path d={line} fill="none" stroke={color} strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round" pathLength={1} className="chart-draw" />
       {last >= 0 && <circle cx={x(last)} cy={y(values[last])} r="5.5" fill="var(--color-surf)" stroke={color} strokeWidth="2.6" className="chart-fade" />}
-      {values.map((v, i) => <rect key={i} x={x(i) - (W - L - R) / n / 2} y={T} width={(W - L - R) / n} height={H - T - B} fill="transparent"><title>{`${labels[i]} : ${format(v)}${prev ? ` (précédent : ${format(prev[i] || 0)})` : ''}`}</title></rect>)}
+      {values.map((v, i) => <rect key={i} x={x(i) - (W - L - R) / n / 2} y={T} width={(W - L - R) / n} height={H - T - B} fill="transparent"><title>{`${labels[i]} : ${f(v)}${prev ? tr(' (précédent : {i})', { i: f(prev[i] || 0) }) : ''}`}</title></rect>)}
     </svg>
   );
 }
@@ -58,13 +60,15 @@ export function Spark({ values, color = 'var(--color-ok)', w = 90, h = 28 }: { v
 }
 
 // Barres verticales ; la dernière (mois en cours) en orange
-export function Bars({ values, labels, height = 180, label, format = kfmt }: { values: number[]; labels: string[]; height?: number; label: string; format?: (v: number) => string }) {
+export function Bars({ values, labels, height = 180, label, format }: { values: number[]; labels: string[]; height?: number; label: string; format?: (v: number) => string }) {
+  const { kfmt } = useTr();
+  const f = format || kfmt;
   const max = Math.max(1, ...values);
   return (
     <div className="flex items-end gap-4 md:gap-7 px-2" style={{ height }} role="img" aria-label={label}>
       {values.map((v, i) => (
-        <div key={i} className="flex-1 h-full flex flex-col justify-end items-center gap-2 group" title={`${labels[i]} : ${format(v)}`}>
-          <span className="text-[12px] text-muted opacity-0 group-hover:opacity-100 transition-opacity">{format(v)}</span>
+        <div key={i} className="flex-1 h-full flex flex-col justify-end items-center gap-2 group" title={`${labels[i]} : ${f(v)}`}>
+          <span className="text-[12px] text-muted opacity-0 group-hover:opacity-100 transition-opacity">{f(v)}</span>
           <span className={`w-full max-w-11 rounded-t-md origin-bottom bar-grow ${i === values.length - 1 ? 'bg-orange' : 'bg-indigo'}`} style={{ height: `${Math.max(2, (v / max) * 100)}%`, animationDelay: `${i * 70}ms` }} />
           <span className="text-[12px] text-muted">{labels[i]}</span>
         </div>
@@ -95,8 +99,9 @@ export function Donut({ parts, size = 140, thick = 18, center, sub }: { parts: {
 
 // Variation en pourcentage par rapport à la période précédente
 export function Delta({ now, before, suffix = '%' }: { now: number; before: number; suffix?: string }) {
+  const { tr } = useTr();
   if (!before && !now) return <span className="chip bg-sable-2 text-muted">=</span>;
-  if (!before) return <span className="chip bg-turquoise-50 text-ok">Nouveau</span>;
+  if (!before) return <span className="chip bg-turquoise-50 text-ok">{tr('Nouveau')}</span>;
   const d = Math.round(((now - before) / before) * 100);
   return <span className={`chip whitespace-nowrap ${d >= 0 ? 'bg-turquoise-50 text-ok' : 'bg-errf text-err'}`}>{d >= 0 ? '↑' : '↓'} {d >= 0 ? '+' : ''}{d} {suffix}</span>;
 }

@@ -6,10 +6,10 @@
   "scripts": {
     "dev": "react-router dev",
     "build": "react-router build",
-    "start": "react-router-serve ./build/server/index.js",
-    "controle": "node scripts/controle-code.mjs",
+    "start": "node server.cjs",
+    "controle": "node scripts/controle-code.mjs && node scripts/controle-traductions.mjs",
     "typecheck": "react-router typegen && tsc",
-    "preview": "react-router build && react-router-serve ./build/server/index.js",
+    "preview": "react-router build && node server.cjs",
     "controle:ecrans": "node scripts/controle-ecrans.mjs",
     "parcours": "node scripts/parcours.mjs"
   },

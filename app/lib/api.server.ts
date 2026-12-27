@@ -1,6 +1,8 @@
 import { redirect, data } from 'react-router';
 import { API_URL } from './env.server';
-import { getToken } from './session.server';
+import { langueEn } from './langue';
+import { getCompte, getToken } from './session.server';
+import { adresse, entetes } from './zone.server';
 
 export type ApiResult<T = any> = { ok: boolean; status: number; data: T };
 
@@ -21,11 +23,10 @@ export function logApiUnreachable(url: string, err: unknown) {
 }
 
 // Appel à l'API Express depuis le serveur web (loaders et actions).
-// « token » remplace le jeton de session (juste après la connexion, avant que le cookie existe).
-export async function api<T = any>(request: Request, path: string, init: { method?: string; json?: unknown; form?: FormData; idem?: string; token?: string } = {}): Promise<ApiResult<T>> {
+// « token » remplace le jeton de session (juste après la connexion, avant que le cookie existe) ; « pays » remplace le pays de l'adresse.
+export async function api<T = any>(request: Request, path: string, init: { method?: string; json?: unknown; form?: FormData; idem?: string; token?: string; pays?: string } = {}): Promise<ApiResult<T>> {
   const token = init.token ?? await getToken(request);
-  const headers: Record<string, string> = {};
-  if (token) headers.Authorization = `Bearer ${token}`;
+  const headers = entetes(request, token, init.pays);
   if (init.idem) headers['Idempotency-Key'] = init.idem;
   let body: BodyInit | undefined;
   if (init.json !== undefined) { headers['Content-Type'] = 'application/json'; body = JSON.stringify(init.json); }
@@ -41,7 +42,8 @@ export async function api<T = any>(request: Request, path: string, init: { metho
       logApiUnreachable(url, err);
       return { ok: false, status: 503, data: { error: API_UNREACHABLE, code: 'api_unreachable' } as T };
     }
-    const d = await res.json().catch(() => ({}));
+    let d = await res.json().catch(() => ({}));
+    if (headers['X-Langue'] === 'en' && !path.startsWith('/admin/')) d = langueEn(d);
     if (res.status === 409 && d?.code === 'request_in_progress' && init.idem && attempt < 30) {
       await new Promise((r) => setTimeout(r, 500));
       continue;
@@ -54,22 +56,26 @@ export async function api<T = any>(request: Request, path: string, init: { metho
 export async function apiOrThrow<T = any>(request: Request, path: string): Promise<T> {
   const r = await api<T>(request, path);
   if (r.ok) return r.data;
-  const url = new URL(request.url);
-  if (r.status === 401) throw redirect(`/connexion?suite=${encodeURIComponent(url.pathname + url.search)}`);
+  if (r.status === 401) throw await versConnexion(request);
   if (r.status === 403 && (r.data as any)?.code === 'not_verified') throw redirect('/verification');
   throw data((r.data as any)?.error || 'Erreur', { status: r.status });
 }
 
+// Page réservée : connexion, ou page « Ce marché n'est pas le vôtre » pour le membre d'un autre pays
+export async function versConnexion(request: Request, chemin = adresse(request).chemin) {
+  return redirect(`${(await getCompte(request)).ailleurs ? '/ailleurs' : '/connexion'}?suite=${encodeURIComponent(chemin)}`);
+}
+
 export async function getMe(request: Request) {
-  if (!(await getToken(request))) return null;
+  const { token, ailleurs } = await getCompte(request);
+  if (!token || ailleurs) return null;
   const r = await api(request, '/me');
   return r.ok ? r.data : null;
 }
 
 export async function requireMe(request: Request, opts: { verified?: boolean; role?: string[] } = {}) {
   const me = await getMe(request);
-  const url = new URL(request.url);
-  if (!me) throw redirect(`/connexion?suite=${encodeURIComponent(url.pathname + url.search)}`);
+  if (!me) throw await versConnexion(request);
   if (opts.verified !== false && me.user.verificationStatus !== 'verified') throw redirect('/verification');
   if (opts.role && !opts.role.includes(me.user.role)) throw redirect('/');
   return me;

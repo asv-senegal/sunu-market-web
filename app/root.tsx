@@ -1,10 +1,14 @@
-import { Links, Meta, Outlet, Scripts, ScrollRestoration, isRouteErrorResponse, useLoaderData, useRouteError, Link, useNavigation, useLocation } from 'react-router';
+import { useTr, ZoneProvider, type Langue, type Zone } from '~/lib/i18n';
+import { Links, Meta, Outlet, Scripts, ScrollRestoration, data, isRouteErrorResponse, useHref, useRouteLoaderData, useLoaderData, useRouteError, Link, useNavigation, useLocation } from 'react-router';
 import type { ShouldRevalidateFunctionArgs } from 'react-router';
 import type { LinksFunction } from 'react-router';
 import './app.css';
 import { getMe } from './lib/api.server';
+import { getCompte } from './lib/session.server';
+import { adresse, getPays } from './lib/zone.server';
 import { getCategories } from './lib/catalog.server';
 import { Header, Footer, TabBar } from './components/Shell';
+import { BandeauAilleurs, Bientot } from './components/Pays';
 import { NavProgress, PageSpinner, useBusyButtons, useRevealOnScroll } from './components/motion';
 import { THEME_HEAD_SCRIPT } from './components/Theme';
 import { InstallPrompt, PWA_HEAD_SCRIPT, useServiceWorker } from './components/Pwa';
@@ -47,42 +51,51 @@ setTimeout(end,5000);})();
 `;
 
 export async function loader({ request }: { request: Request }) {
-  const [me, cats] = await Promise.all([getMe(request), getCategories()]);
-  return { me, cats };
+  const { pays: code, langue } = adresse(request);
+  const [me, cats, { items, fermees }, { ailleurs }] = await Promise.all([getMe(request), getCategories(langue), getPays(), getCompte(request)]);
+  const zone = items.find((z) => z.code === code);
+  if (!zone) throw data('Ce pays n’existe pas.', { status: 404 });
+  return { me, cats, langue, zone, fermees, ouverts: items.filter((z) => z.state === 'open'), ailleurs: items.find((z) => z.code === ailleurs) || null, origine: new URL(request.url).origin };
 }
 
 // Le profil et le menu ne sont rechargés qu'après une action (formulaire) ou en ouvrant
 // Tsena Chat et les notifications : une requête de moins à chaque changement de page.
 export function shouldRevalidate({ formMethod, nextUrl, defaultShouldRevalidate }: ShouldRevalidateFunctionArgs) {
   if (formMethod && formMethod !== 'GET') return defaultShouldRevalidate;
-  return /^\/(messages|notifications|connexion|deconnexion|verification|compte|ma-boutique\/tsena-chat)/.test(nextUrl.pathname);
+  return /^\/([a-z]{2}(\/en)?\/)?(messages|notifications|connexion|deconnexion|verification|compte|ma-boutique\/tsena-chat)/.test(nextUrl.pathname);
 }
 
+// Pages lisibles même quand le marché du pays n'est pas encore ouvert
+const LIBRES = /^\/(pages|blog|pays|deconnexion)(\/|$)/;
+// Pages sans adresse publique : ni moteur de recherche, ni version dans les autres pays
+const PRIVEES = /^\/(ma-boutique|admin|compte|commandes|membres|messages|notifications|signal|paiement|profil|verification|ailleurs|deconnexion|a\/[^/]+\/)/;
 const BARE = /^\/(ma-boutique|admin|connexion|inscription|verification|mot-de-passe-oublie)(\/|$)/;
 
 export function Layout({ children }: { children: React.ReactNode }) {
+  const { tr, langue } = useTr();
   return (
-    <html lang="fr" suppressHydrationWarning>
+    <html lang={langue} suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="theme-color" content="#1B2A6B" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-title" content="Tsena Market" />
+        <meta name="apple-mobile-web-app-title" content={tr('Tsena Market')} />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <Meta />
         <Links />
+        <Versions />
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
         <script dangerouslySetInnerHTML={{ __html: THEME_HEAD_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: PWA_HEAD_SCRIPT }} />
         <style dangerouslySetInnerHTML={{ __html: SPLASH_CSS }} />
       </head>
       <body>
-        <div id="splash" role="status" aria-label="Chargement de Tsena Market">
+        <div id="splash" role="status" aria-label={tr('Chargement de Tsena Market')}>
           <img className="sp-icon" src="/icons/icon-192.png" alt="" width={84} height={84} />
-          <div className="sp-logo">Tsena Market</div>
-          <p className="sp-msg">Votre Marché, Notre Priorité.</p>
+          <div className="sp-logo">{tr('Tsena Market')}</div>
+          <p className="sp-msg">{tr('Votre Marché, Notre Priorité.')}</p>
           <div className="sp-spin" />
         </div>
         <script dangerouslySetInnerHTML={{ __html: SPLASH_JS }} />
@@ -94,8 +107,26 @@ export function Layout({ children }: { children: React.ReactNode }) {
   );
 }
 
+// Adresse de référence et versions par pays et par langue, pour les moteurs de recherche
+function Versions() {
+  const d = useRouteLoaderData<typeof loader>('root');
+  const chemin = useLocation().pathname.replace(/\/$/, ''), base = useHref('/').replace(/\/$/, '');
+  if (!d) return null;
+  if (PRIVEES.test(chemin) || d.zone.state !== 'open') return <meta name="robots" content="noindex" />;
+  // Une annonce ou une boutique n'existe que dans son pays
+  const zones = /^\/[ab]\//.test(chemin) ? [d.zone] : d.ouverts;
+  const url = (z: Zone, l: Langue) => `${d.origine}/${z.code.toLowerCase()}${l === 'en' ? '/en' : ''}${chemin}`;
+  return (
+    <>
+      <link rel="canonical" href={`${d.origine}${base || `/${d.zone.code.toLowerCase()}`}${chemin}`} />
+      {zones.flatMap((z) => (['fr', 'en'] as const).map((l) => <link key={z.code + l} rel="alternate" hrefLang={`${l}-${z.code}`} href={url(z, l)} />))}
+      <link rel="alternate" hrefLang="x-default" href={url(zones[0], 'fr')} />
+    </>
+  );
+}
+
 export default function App() {
-  const { me, cats } = useLoaderData<typeof loader>();
+  const { me, cats, zone, ailleurs } = useLoaderData<typeof loader>();
   useRevealOnScroll();
   useBusyButtons();
   useServiceWorker();
@@ -103,30 +134,36 @@ export default function App() {
   const loading = nav.state === 'loading' && !nav.formMethod;
   const path = useLocation().pathname;
   // Espaces « application » (commerçant, administration) et écrans d'inscription : pleine page, sans en-tête ni pied du site
-  if (BARE.test(path)) return (<><NavProgress /><PageSpinner /><Outlet /></>);
+  const ferme = zone.state !== 'open' && !LIBRES.test(path);
+  if (BARE.test(path) && !ferme) return (<ZoneProvider value={zone}><NavProgress /><PageSpinner /><Outlet /></ZoneProvider>);
   return (
-    <>
+    <ZoneProvider value={zone}>
       <NavProgress />
       <PageSpinner />
       <InstallPrompt />
+      {ailleurs && !ferme && <BandeauAilleurs pays={ailleurs} />}
       <Header me={me} cats={cats} />
-      <main className={`min-h-[60vh] transition-opacity duration-200 ${loading ? 'opacity-60 delay-150' : 'opacity-100'}`} aria-busy={loading}><Outlet /></main>
+      <main className={`min-h-[60vh] transition-opacity duration-200 ${loading ? 'opacity-60 delay-150' : 'opacity-100'}`} aria-busy={loading}>{ferme ? <Bientot /> : <Outlet />}</main>
       <Footer />
       <TabBar me={me} />
-    </>
+    </ZoneProvider>
   );
 }
 
 export function ErrorBoundary() {
+  const { tr } = useTr();
   const error = useRouteError();
+  const root = useRouteLoaderData<typeof loader>('root');
+  // Marché pas encore ouvert : l'API refuse ses pages, le visiteur voit l'annonce de l'ouverture
+  if (root && root.zone.state !== 'open') return <ZoneProvider value={root.zone}><main><Bientot /></main></ZoneProvider>;
   const status = isRouteErrorResponse(error) ? error.status : 500;
-  const msg = isRouteErrorResponse(error) ? (typeof error.data === 'string' ? error.data : error.statusText) : 'Une erreur inattendue est survenue.';
+  const msg = isRouteErrorResponse(error) ? tr(typeof error.data === 'string' ? error.data : error.statusText) : tr('Une erreur inattendue est survenue.');
   return (
     <main className="container-x py-20 text-center">
       <p className="font-display text-6xl font-bold text-accent">{status}</p>
-      <h1 className="font-display text-2xl font-bold text-titre mt-4">{status === 404 ? 'Page Introuvable' : 'Un Problème Est Survenu'}</h1>
-      <p className="text-muted mt-2">{status === 404 ? 'Cette page n’existe pas ou a été retirée.' : msg}</p>
-      <Link prefetch="intent" to="/" className="btn-primary mt-6">Retour À L’Accueil</Link>
+      <h1 className="font-display text-2xl font-bold text-titre mt-4">{status === 404 ? tr('Page Introuvable') : tr('Un Problème Est Survenu')}</h1>
+      <p className="text-muted mt-2">{status === 404 ? tr('Cette page n’existe pas ou a été retirée.') : msg}</p>
+      <Link prefetch="intent" to="/" className="btn-primary mt-6">{tr('Retour À L’Accueil')}</Link>
     </main>
   );
 }

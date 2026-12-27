@@ -66,3 +66,13 @@ Déploiement automatique sur PlanetHoster N0C par GitHub Actions (build, FTP, SS
 - Images en chargement différé, photos compressées par l'API.
 
 Pour juger la fluidité, utilisez `npm run preview` : le mode `dev` compile chaque page au premier affichage.
+
+## Pays & langues
+
+- Une adresse par marché et par langue : `/sn`, `/sn/en`, `/ci`, `/ci/en`… `server.cjs` sert la même application sous chaque adresse et envoie les adresses sans pays vers le dernier marché visité (cookie `tsena_zone`, le Sénégal par défaut).
+- `app/lib/zone.server.ts` lit le pays et la langue dans l'adresse et les transmet à l'API (`X-Pays`, `X-Langue`). `app/lib/session.server.ts` garde une connexion par pays.
+- Textes : le français est écrit dans le code, `tr('Texte français')` ; l'anglais est dans `app/i18n/en.json`. `npm run controle` refuse un texte sans traduction. Valeurs communes à tous les textes : `{abonnement}`, `{jour}`, `{mille}`, `{credits}`, `{devise}`, `{loi}`.
+- Montants, dates et numéros passent par `useTr()` (`fcfa`, `dateFr`, `telephone`…) : monnaie, fuseau et indicatif viennent du pays.
+- Un pays s'ouvre dans Espace Administrateur, Pays & Langues. Tant qu'il est fermé, son adresse affiche « Bientôt Disponible ».
+- `npm run dev` sert un seul marché, sans préfixe. Pour essayer les pays et l'anglais : `npm run preview`.
+- Parcours à rejouer avant une mise en ligne (base de test) : `scripts/parcours.mjs`, `scripts/parcours-pays.mjs`, et `scripts/controle-ecrans.mjs` avec `SITE=…/sn` puis `SITE=…/sn/en`.

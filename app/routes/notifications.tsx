@@ -1,13 +1,13 @@
 // P18 : notifications et préférences par canal
+import { titre, useTr } from '~/lib/i18n';
 import { Form, Link, useLoaderData, useFetcher } from 'react-router';
 import { useState } from 'react';
 import { ShoppingBag, MessageCircle, Sparkles, ShieldCheck, Bell, Smartphone, Coins, Gift, Star, Flag } from 'lucide-react';
 import { api, apiOrThrow, requireMe } from '~/lib/api.server';
-import { ago } from '~/lib/format';
 import { Empty } from '~/components/ui';
 import { stagger } from '~/components/motion';
 
-export const meta = () => [{ title: 'Notifications | Tsena Market' }];
+export const meta = titre('Notifications');
 export async function loader({ request }: any) {
   await requireMe(request, { verified: false });
   const [n, p] = await Promise.all([apiOrThrow(request, '/me/notifications'), apiOrThrow(request, '/me/notification-prefs')]);
@@ -30,6 +30,7 @@ const KIND_ICON: Record<string, [any, string]> = {
 };
 
 export default function Notifications() {
+  const { tr, ago } = useTr();
   const { items, groups } = useLoaderData<typeof loader>();
   const [prefs, setPrefs] = useState<any>(() => Object.fromEntries(Object.entries(groups).map(([k, g]: any) => [k, { app: g.app, sms: g.sms, whatsapp: g.whatsapp }])));
   const f = useFetcher();
@@ -37,8 +38,8 @@ export default function Notifications() {
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-2xl md:text-[28px] font-semibold text-ink animate-fade-up">Notifications</h1>
-        {unread && <Form method="post"><button className="text-[13px] font-semibold text-accent hover:underline">Tout Marquer Comme Lu</button></Form>}
+        <h1 className="font-display text-2xl md:text-[28px] font-semibold text-ink animate-fade-up">{tr('Notifications')}</h1>
+        {unread && <Form method="post"><button className="text-[13px] font-semibold text-accent hover:underline">{tr('Tout Marquer Comme Lu')}</button></Form>}
       </div>
       <div className="grid lg:grid-cols-[1fr_340px] gap-5 items-start">
         {items.length ? (
@@ -50,34 +51,34 @@ export default function Notifications() {
                   <span className={`size-10 rounded-xl shrink-0 flex items-center justify-center ${tone}`}><Icon className="size-5" /></span>
                   <div className="flex-1 min-w-0"><p className="font-semibold text-sm text-ink">{n.title}</p>{n.body && <p className="text-[13px] text-ink-2 mt-0.5">{n.body}</p>}
                     <p className="text-[12px] text-muted mt-1">{ago(n.created_at)}</p></div>
-                  {!n.read_at && <span className="size-2 rounded-full bg-orange mt-2 shrink-0" aria-label="Non lue" />}
+                  {!n.read_at && <span className="size-2 rounded-full bg-orange mt-2 shrink-0" aria-label={tr('Non lue')} />}
                 </div>
               );
               return <li key={n.id} {...stagger(i, 40)}>{n.link ? <Link prefetch="intent" to={n.link} className="block rounded-2xl">{inner}</Link> : inner}</li>;
             })}
           </ul>
-        ) : <Empty title="Aucune Notification" text="Vous serez prévenu ici des messages, commandes et décisions." />}
+        ) : <Empty title={tr('Aucune Notification')} text={tr('Vous serez prévenu ici des messages, commandes et décisions.')} />}
         <f.Form method="post" className="card p-5 lg:sticky lg:top-24" data-reveal="">
           <input type="hidden" name="intent" value="prefs" /><input type="hidden" name="prefs" value={JSON.stringify(prefs)} />
-          <h2 className="font-display font-semibold text-ink">Canaux</h2>
-          <p className="text-xs text-muted mt-0.5 mb-3">Choisissez comment être prévenu, sujet par sujet.</p>
+          <h2 className="font-display font-semibold text-ink">{tr('Canaux')}</h2>
+          <p className="text-xs text-muted mt-0.5 mb-3">{tr('Choisissez comment être prévenu, sujet par sujet.')}</p>
           <table className="w-full text-sm">
-            <thead className="text-[12px] text-muted"><tr><th className="pb-2 text-left align-bottom font-medium">Sujet</th>{CHANNELS.map(([c, l, I]) => <th key={c} className="w-[68px] pb-2 font-medium" title={l}><I className="size-4 mx-auto mb-0.5" aria-hidden />{l}</th>)}</tr></thead>
+            <thead className="text-[12px] text-muted"><tr><th className="pb-2 text-left align-bottom font-medium">{tr('Sujet')}</th>{CHANNELS.map(([c, l, I]) => <th key={c} className="w-[68px] pb-2 font-medium" title={tr(l)}><I className="size-4 mx-auto mb-0.5" aria-hidden />{tr(l)}</th>)}</tr></thead>
             <tbody className="divide-y divide-line">
               {Object.entries(groups).map(([k, g]: any) => (
                 <tr key={k}><td className="py-3 pr-2 text-ink-2">{g.label}</td>
                   {CHANNELS.map(([c, l]) => (
                     <td key={c} className="text-center align-middle leading-none">
-                      <Toggle on={!!prefs[k][c]} disabled={c === 'app'} label={`${g.label} par ${l}`} onChange={(v) => setPrefs({ ...prefs, [k]: { ...prefs[k], [c]: v } })} />
+                      <Toggle on={!!prefs[k][c]} disabled={c === 'app'} label={tr('{label} par {l}', { label: g.label, l })} onChange={(v) => setPrefs({ ...prefs, [k]: { ...prefs[k], [c]: v } })} />
                     </td>
                   ))}
                 </tr>
               ))}
-              <tr><td className="py-3 text-muted">E-mail</td><td colSpan={3} className="text-center text-[12px] text-muted">Bientôt Disponible</td></tr>
+              <tr><td className="py-3 text-muted">{tr('E-mail')}</td><td colSpan={3} className="text-center text-[12px] text-muted">{tr('Bientôt Disponible')}</td></tr>
             </tbody>
           </table>
-          <p className="text-[12px] text-muted mt-3">L’application reste toujours active. Envoi WhatsApp : bientôt disponible.</p>
-          <button className="btn-indigo btn-sm mt-3">{f.state !== 'idle' ? 'Enregistrement…' : (f.data as any)?.saved ? 'Enregistré' : 'Enregistrer'}</button>
+          <p className="text-[12px] text-muted mt-3">{tr('L’application reste toujours active. Envoi WhatsApp : bientôt disponible.')}</p>
+          <button className="btn-indigo btn-sm mt-3">{f.state !== 'idle' ? tr('Enregistrement…') : (f.data as any)?.saved ? tr('Enregistré') : tr('Enregistrer')}</button>
         </f.Form>
       </div>
     </>

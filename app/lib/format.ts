@@ -1,4 +1,3 @@
-export const fcfa = (n: number) => `${Number(n || 0).toLocaleString('fr-FR').replace(/ |\s/g, ' ')} FCFA`;
 
 export const CONDITION: Record<string, string> = { new: 'Neuf', like_new: 'Comme Neuf', good: 'Bon État', fair: 'État Correct' };
 export const PAY: Record<string, string> = { wave: 'Wave', orange_money: 'Orange Money', cash: 'Espèces' };
@@ -19,14 +18,5 @@ export const REPORT_REASON: Record<string, string> = {
 export const QUARTERS = ['Plateau', 'Médina', 'Fann', 'Point E', 'Mermoz', 'Sacré-Cœur', 'Ouakam', 'Ngor', 'Yoff', 'Almadies', 'Grand Yoff',
   'HLM', 'Liberté', 'Dieuppeul', 'Parcelles Assainies', 'Guédiawaye', 'Pikine', 'Thiaroye', 'Keur Massar', 'Rufisque', 'Autre'];
 
-export const dateFr = (d: string | Date) => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Dakar' });
-export const timeFr = (d: string | Date) => new Date(d).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Dakar' });
-export const ago = (d: string | Date) => {
-  const s = (Date.now() - new Date(d).getTime()) / 1000;
-  if (s < 60) return 'À l’instant';
-  if (s < 3600) return `Il y a ${Math.floor(s / 60)} min`;
-  if (s < 86400) return `Il y a ${Math.floor(s / 3600)} h`;
-  return dateFr(d);
-};
 // URL d'image : fichiers de l'API servis via /files (proxy), démo servie par le web
 export const img = (u?: string | null) => u || '/demo/basket_close.jpg';

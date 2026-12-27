@@ -4,13 +4,14 @@ import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
-const SITE = process.env.SITE || 'http://localhost:5173';
+const SITE = process.env.SITE || 'http://localhost:5173/sn';
+const BASE = new URL(SITE).pathname.replace(/\/$/, '');
 const browser = await chromium.launch();
 const open = async (phone, mobile) => {
   const c = await browser.newContext({ reducedMotion: 'reduce', serviceWorkers: 'block', viewport: mobile ? { width: 390, height: 844 } : { width: 1366, height: 900 } });
   const p = await c.newPage(); p.setDefaultTimeout(10000);
   await p.goto(`${SITE}/connexion`); await p.fill('input[name=phone]', phone); await p.fill('input[name=password]', process.env.MDP);
-  await p.click('form button.btn-primary'); await p.waitForURL((u) => !u.pathname.startsWith('/connexion'));
+  await p.click('form button.btn-primary'); await p.waitForURL((u) => !u.pathname.endsWith('/connexion'));
   return p;
 };
 const text = (p) => p.locator('main').innerText();
@@ -24,11 +25,11 @@ await seller.goto(`${SITE}/ma-boutique/annonces`);
 for (let n = 1; n <= Number(process.env.FOIS || 1); n++) {
   const t0 = Date.now();
   await buyer.goto(`${SITE}/b/${process.env.BOUTIQUE || 'moussa-tech'}`);
-  await buyer.locator('a[href^="/a/"]').first().click(); await buyer.waitForURL('**/a/*');
+  await buyer.locator(`a[href^="${BASE}/a/"]`).first().click(); await buyer.waitForURL('**/a/*');
   await buyer.click('a:has-text("Commander")'); await buyer.waitForURL('**/commander'); await buyer.waitForLoadState('networkidle');
   await buyer.click('text=Envoyer La Commande'); await buyer.waitForURL((u) => !u.pathname.endsWith('/commander'));
   await buyer.goto(`${SITE}/commandes`);
-  const id = (await buyer.locator('a[href^="/commandes/"]').first().getAttribute('href')).split('/').pop();
+  const id = (await buyer.locator(`a[href^="${BASE}/commandes/"]`).first().getAttribute('href')).split('/').pop();
   await seller.goto(`${SITE}/commandes/${id}`); await seller.waitForLoadState('networkidle');
   await seller.click('main button:has-text("Accepter")'); await seller.waitForSelector('text=Prévoir La Remise');
   await seller.click('text=Prévoir La Remise'); await seller.fill('input[name=meetingPlace]', 'Marché Sandaga'); await seller.click('text=Confirmer La Remise'); await seller.waitForSelector('text=Marché Sandaga');

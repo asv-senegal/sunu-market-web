@@ -1,17 +1,18 @@
+import { titre, useTr } from '~/lib/i18n';
 import { Link, useLoaderData, data } from 'react-router';
 import { BadgeCheck, MapPin, Star, ShoppingBag, Calendar, Tags } from 'lucide-react';
 import { api } from '~/lib/api.server';
 import { ListingCard, Grid, Empty, Auvent, Rating, ReviewsBlock, BlockTitle, shopTone } from '~/components/ui';
-import { dateFr } from '~/lib/format';
 
 export async function loader({ request, params }: any) {
   const [s, l] = await Promise.all([api(request, `/shops/${params.slug}`), api(request, `/listings?shop=${encodeURIComponent(params.slug)}&sort=recent`)]);
   if (!s.ok) throw data('Boutique introuvable.', { status: 404 });
   return { ...s.data, listings: l.data.items || [] };
 }
-export const meta = ({ data: d }: any) => [{ title: `${d?.shop?.name || 'Boutique'} | Tsena Market` }];
+export const meta = (args: any) => titre(args.data?.shop?.name || 'Boutique')(args);
 
 export default function Shop() {
+  const { tr, dateFr, pays } = useTr();
   const { shop, reviews, summary, listings } = useLoaderData<typeof loader>();
   return (
     <div>
@@ -28,18 +29,18 @@ export default function Shop() {
             <p className="text-sm text-muted mt-1">{shop.description}</p>
           </div>
           <dl className="flex gap-6 text-sm">
-            <Stat icon={ShoppingBag} label="Ventes" value={shop.sales} />
-            <Stat icon={MapPin} label="Quartier" value={shop.quarter || 'Sénégal'} />
-            <Stat icon={Calendar} label="Depuis" value={dateFr(shop.created_at)} />
+            <Stat icon={ShoppingBag} label={tr('Ventes')} value={shop.sales} />
+            <Stat icon={MapPin} label={tr('Quartier')} value={shop.quarter || pays} />
+            <Stat icon={Calendar} label={tr('Depuis')} value={dateFr(shop.created_at)} />
           </dl>
         </div>
         <section className="mt-9">
-          <BlockTitle icon={Tags} title={`Annonces (${listings.length})`} />
-          {listings.length ? <Grid>{listings.map((l: any) => <ListingCard key={l.id} l={l} />)}</Grid> : <Empty title="Aucune Annonce Pour Le Moment" />}
+          <BlockTitle icon={Tags} title={tr('Annonces ({length})', { length: listings.length })} />
+          {listings.length ? <Grid>{listings.map((l: any) => <ListingCard key={l.id} l={l} />)}</Grid> : <Empty title={tr('Aucune Annonce Pour Le Moment')} />}
         </section>
         <section className="mt-10 mb-10">
-          <BlockTitle icon={Star} title="Avis Des Acheteurs" />
-          <ReviewsBlock d={{ ...summary, items: reviews }} empty="Pas Encore D’Avis" />
+          <BlockTitle icon={Star} title={tr('Avis Des Acheteurs')} />
+          <ReviewsBlock d={{ ...summary, items: reviews }} empty={tr('Pas Encore D’Avis')} />
         </section>
       </div>
     </div>

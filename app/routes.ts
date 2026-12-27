@@ -19,6 +19,8 @@ export default [
   route('deconnexion', 'routes/logout.tsx'),
 
   route('mot-de-passe-oublie', 'routes/forgot.tsx'),
+  route('pays', 'routes/countries.tsx'),
+  route('ailleurs', 'routes/elsewhere.tsx'),
 
   route('messages', 'routes/messages.tsx', [route(':id', 'routes/messages.thread.tsx')]),
   route('paiement/:ref', 'routes/payment.tsx'),
@@ -31,6 +33,8 @@ export default [
     route('compte/avis', 'routes/account/reviews.tsx'),
     route('membres/:id', 'routes/account/member.tsx'),
     route('compte/securite', 'routes/account/security.tsx'),
+    route('compte/pays', 'routes/account/countries.tsx'),
+    route('compte/demenager', 'routes/account/move.tsx'),
     route('commandes', 'routes/orders.tsx'),
     route('commandes/:id', 'routes/order.tsx'),
     route('commandes/:id/avis', 'routes/order-review.tsx'),
@@ -65,6 +69,7 @@ export default [
     route('tsena-ia', 'routes/admin/smia.tsx'),
     route('journal', 'routes/admin/audit.tsx'),
     route('parametres', 'routes/admin/settings.tsx'),
+    route('pays', 'routes/admin/countries.tsx'),
     route('recherche', 'routes/admin/search.tsx'),
   ]),
 

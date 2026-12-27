@@ -3,8 +3,10 @@
 // - Compatible formulaires : champ caché `name`, `required` validé par le navigateur, `autoSubmit` pour les filtres.
 // - Contrôlé (value + onChange) ou non contrôlé (defaultValue).
 // - S'ouvre vers le haut s'il manque de place ; en panneau du bas sur téléphone.
+import { useTr } from '~/lib/i18n';
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { QUARTERS } from '~/lib/format';
 import { Check, ChevronDown, Search } from 'lucide-react';
 
 export type Option = { value: string; label: string; hint?: string; disabled?: boolean };
@@ -28,6 +30,7 @@ type Props = {
 const useIso = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 export function Select({ name, options, value, defaultValue, onChange, placeholder = 'Choisir…', required, disabled, autoSubmit, searchable, size = 'md', className = '', id, ...rest }: Props) {
+  const { tr } = useTr();
   const opts: Option[] = useMemo(() => (options as any[]).map((o) => (typeof o === 'string' ? { value: o, label: o } : o)), [options]);
   const controlled = value !== undefined;
   const [inner, setInner] = useState(defaultValue ?? '');
@@ -102,7 +105,7 @@ export function Select({ name, options, value, defaultValue, onChange, placehold
 
   const onKey = (e: React.KeyboardEvent) => {
     if (disabled) return;
-    if (!open && ['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(e.key)) { e.preventDefault(); setOpen(true); return; }
+    if (!open && [tr('ArrowDown'), tr('ArrowUp'), tr('Enter'), ' '].includes(e.key)) { e.preventDefault(); setOpen(true); return; }
     if (!open) return;
     if (e.key === 'ArrowDown') { e.preventDefault(); move(1); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
@@ -125,7 +128,7 @@ export function Select({ name, options, value, defaultValue, onChange, placehold
         aria-label={rest['aria-label']} onClick={() => setOpen((o) => !o)}
         className={`w-full ${h} rounded-xl border bg-surf pl-3 pr-9 text-left flex items-center transition-[border-color,box-shadow] duration-200 disabled:opacity-50 disabled:cursor-not-allowed
           ${open ? 'border-turquoise ring-4 ring-turquoise/15' : 'border-sable-dark hover:border-indigo/30'}`}>
-        <span className={`truncate ${selected ? 'text-ink' : 'text-muted'}`}>{selected ? selected.label : placeholder}</span>
+        <span className={`truncate ${selected ? 'text-ink' : 'text-muted'}`}>{tr(selected ? selected.label : placeholder)}</span>
         <ChevronDown className={`absolute right-3 size-4 text-muted transition-transform duration-200 ${open ? 'rotate-180 text-ok' : ''}`} />
       </button>
       {/* Valeur envoyée avec le formulaire ; reste « focusable » pour la validation required du navigateur */}
@@ -142,13 +145,13 @@ export function Select({ name, options, value, defaultValue, onChange, placehold
             {showSearch && (
               <div className="p-2 border-b border-sable-dark relative">
                 <Search className="absolute left-5 top-1/2 -translate-y-1/2 size-4 text-muted" />
-                <input autoFocus={desktop} value={q} onChange={(e) => { setQ(e.target.value); setActive(0); }} placeholder="Rechercher…" aria-label="Filtrer la liste"
+                <input autoFocus={desktop} value={q} onChange={(e) => { setQ(e.target.value); setActive(0); }} placeholder={tr('Rechercher…')} aria-label={tr('Filtrer la liste')}
                   className="w-full h-11 md:h-9 rounded-lg bg-sable pl-9 pr-3 text-sm outline-none focus:ring-2 focus:ring-turquoise/30" />
               </div>
             )}
             <ul ref={list} id={listId} role="listbox" aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
               className={`${desktop ? 'max-h-64' : 'max-h-[55vh]'} overflow-y-auto overscroll-contain p-2`}>
-              {shown.length === 0 && <li className="px-3 py-3 text-sm text-muted">Aucun résultat</li>}
+              {shown.length === 0 && <li className="px-3 py-3 text-sm text-muted">{tr('Aucun résultat')}</li>}
               {shown.map((o, i) => {
                 const sel = o.value === current;
                 return (
@@ -156,7 +159,7 @@ export function Select({ name, options, value, defaultValue, onChange, placehold
                     onMouseEnter={() => setActive(i)} onMouseDown={(e) => e.preventDefault()} onClick={() => choose(o)}
                     className={`flex items-center gap-2 rounded-lg px-3 ${desktop ? 'py-2' : 'py-3'} text-sm cursor-pointer select-none transition-colors duration-100
                       ${o.disabled ? 'opacity-40 cursor-not-allowed' : ''} ${i === active ? 'bg-indigo-50 text-titre' : 'text-ink'} ${sel ? 'font-semibold' : ''}`}>
-                    <span className="flex-1 min-w-0"><span className="block truncate">{o.label}</span>{o.hint && <span className="block text-xs text-muted truncate">{o.hint}</span>}</span>
+                    <span className="flex-1 min-w-0"><span className="block truncate">{tr(o.label)}</span>{o.hint && <span className="block text-xs text-muted truncate">{o.hint}</span>}</span>
                     {sel && <Check className="size-4 text-ok shrink-0 animate-pop" />}
                   </li>
                 );
@@ -168,4 +171,12 @@ export function Select({ name, options, value, defaultValue, onChange, placehold
       )}
     </div>
   );
+}
+
+/** Quartier : liste proposée à Dakar, texte libre dans les autres pays. « vide » : premier choix, sans quartier. */
+export function Quartier({ defaultValue = '', vide, label, autoSubmit }: { defaultValue?: string; vide?: string; label?: string; autoSubmit?: boolean }) {
+  const { tr, zone } = useTr();
+  const nom = label || tr('Quartier');
+  if (zone.code !== 'SN') return <input name="quarter" defaultValue={defaultValue} maxLength={80} placeholder={vide} aria-label={nom} className="input" />;
+  return <Select name="quarter" defaultValue={defaultValue} autoSubmit={autoSubmit} placeholder={tr('Choisir votre quartier')} aria-label={nom} options={vide ? [{ value: '', label: vide }, ...QUARTERS.map((q) => ({ value: q, label: q }))] : QUARTERS} />;
 }
